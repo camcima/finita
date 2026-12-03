@@ -1,0 +1,30 @@
+docs/observers.md
+  s_9009e3389e9a06::t_c490eced912ae4 228-229,245,268-269
+src/interfaces/StatefulInterface.ts
+  s_9009e3389e9a06::t_c490eced912ae4 1-2,5-11
+docs/factory.md
+  s_9009e3389e9a06::t_c490eced912ae4 250
+docs/interfaces.md
+  s_9009e3389e9a06::t_c490eced912ae4 372
+src/observer/StatefulStatusChanger.ts
+  s_9009e3389e9a06::t_c490eced912ae4 4,23-29
+tests/async-persistence.test.ts
+  s_9009e3389e9a06::t_6edf20e08d028d 1-93,95-104
+  s_9009e3389e9a06::t_c024e7cac218f6 94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3153be112b980ea72f6532f04852a15754deb77f",
+  "prompts": {},
+  "sessions": {
+    "s_9009e3389e9a06": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a9b916ca-4492-4543-8946-55584bfbf16f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Carlos Cima <camcima@users.noreply.github.com>"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+src/interfaces/Observer.ts
+  s_9009e3389e9a06::t_25c5c60675d171 3-15,31
+tests/event-observer-errors.test.ts
+  s_9009e3389e9a06::t_0be6fb453d792d 1-69
+docs/core.md
+  s_9009e3389e9a06::t_15074bc2744640 442
+docs/observers.md
+  s_9009e3389e9a06::t_2a7dd886e72793 165,523-532
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4165e421e4ac22396007a3c0e6b3e58c6c7482c4",
+  "prompts": {},
+  "sessions": {
+    "s_9009e3389e9a06": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a9b916ca-4492-4543-8946-55584bfbf16f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Carlos Cima <camcima@users.noreply.github.com>"
+    }
+  }
+}

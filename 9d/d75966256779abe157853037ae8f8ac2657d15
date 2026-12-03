@@ -1,0 +1,26 @@
+src/factory/StatefulStateNameDetector.ts
+  s_9009e3389e9a06::t_bed8cb7c2d8018 5-9,12-35,37
+tests/typed-throws.test.ts
+  s_9009e3389e9a06::t_bed8cb7c2d8018 234-252
+  s_9009e3389e9a06::t_0be6fb453d792d 228-233,253-265
+docs/errors.md
+  s_9009e3389e9a06::t_60722ea26f6e8a 458
+docs/factory.md
+  s_9009e3389e9a06::t_4e40a3cc777026 256-258
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9dd75966256779abe157853037ae8f8ac2657d15",
+  "prompts": {},
+  "sessions": {
+    "s_9009e3389e9a06": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a9b916ca-4492-4543-8946-55584bfbf16f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Carlos Cima <camcima@users.noreply.github.com>"
+    }
+  }
+}

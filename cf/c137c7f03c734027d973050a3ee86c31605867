@@ -1,0 +1,57 @@
+tests/chain-depth.test.ts
+  s_9009e3389e9a06::t_64e5930cfb828f 1-136
+src/Statemachine.ts
+  s_9009e3389e9a06::t_4cf0216b0436fe 26,42,44-45,82-88,191,198,251,259,307-318,340,433,513,517,533-536
+  s_9009e3389e9a06::t_fbea594fd342aa 537
+tests/on-enter-reentry.test.ts
+  s_9009e3389e9a06::t_9cd0c05787c406 1-50,76-125
+  s_9009e3389e9a06::t_8ee1f24bb176c4 51-75
+tests/operation-queue.test.ts
+  s_9009e3389e9a06::t_10f4feb65c89c6 8
+src/interfaces/AfterTransitionObserverInterface.ts
+  s_9009e3389e9a06::t_3270b2edbe2777 4-16,24-31,39-41,47
+docs/interfaces.md
+  s_9009e3389e9a06::t_779119f979d6f9 259,265,268-275,278
+  s_9009e3389e9a06::t_276860b36bd467 279
+docs/core.md
+  s_9009e3389e9a06::t_5f0723b4ad21ee 364-370,372-374
+  s_9009e3389e9a06::t_779119f979d6f9 371,433
+src/index.ts
+  s_9009e3389e9a06::t_07a472ee7a6879 131
+  s_9009e3389e9a06::t_3270b2edbe2777 26
+src/error/ChainDepthExceededError.ts
+  s_9009e3389e9a06::t_07a472ee7a6879 1-28
+src/interfaces/index.ts
+  s_9009e3389e9a06::t_3270b2edbe2777 9
+src/error/index.ts
+  s_9009e3389e9a06::t_07a472ee7a6879 18
+src/internal/OperationQueue.ts
+  s_9009e3389e9a06::t_3270b2edbe2777 7-10
+src/interfaces/StatemachineOptions.ts
+  s_9009e3389e9a06::t_3270b2edbe2777 33-45
+  s_9009e3389e9a06::t_ab8d7d9e82eb9c 32
+src/observer/OnEnterObserver.ts
+  s_9009e3389e9a06::t_4cf0216b0436fe 16-20,39
+docs/errors.md
+  s_9009e3389e9a06::t_779119f979d6f9 22,515-530
+  s_9009e3389e9a06::t_5f0723b4ad21ee 531-536
+  s_9009e3389e9a06::t_9d08869267a253 537-539
+docs/observers.md
+  s_9009e3389e9a06::t_779119f979d6f9 81-93,318,320-321,325
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cfc137c7f03c734027d973050a3ee86c31605867",
+  "prompts": {},
+  "sessions": {
+    "s_9009e3389e9a06": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a9b916ca-4492-4543-8946-55584bfbf16f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Carlos Cima <camcima@users.noreply.github.com>"
+    }
+  }
+}
