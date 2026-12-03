@@ -8,6 +8,7 @@ import type { BeforeTransitionObserver } from "../interfaces/BeforeTransitionObs
 import type { AfterTransitionObserver } from "../interfaces/AfterTransitionObserverInterface.js";
 import type { StatemachineOptions } from "../interfaces/StatemachineOptions.js";
 import { Statemachine } from "../Statemachine.js";
+import { MissingStateError } from "../error/MissingStateError.js";
 
 /**
  * Engine options applied to every machine the factory creates.
@@ -16,11 +17,29 @@ import { Statemachine } from "../Statemachine.js";
  * factory derives them per subject from the state-name detector, the mutex
  * factory and setTransitionSelector, so a template value could only
  * contradict them.
+ *
+ * `onMissingState` is factory-only: it decides what happens when the
+ * state-name detector returns null or undefined.
  */
 export type FactoryStatemachineOptions<TSubject = unknown> = Omit<
   StatemachineOptions<TSubject>,
   "initialStateName" | "mutex" | "transitionSelector"
->;
+> & {
+  /**
+   * What createStatemachine() does when a state-name detector is configured
+   * and returns null or undefined for the subject.
+   *
+   * - `"initial"` (default): start the machine in the process's initial
+   *   state. Right when "no state yet" means a brand-new subject.
+   * - `"throw"`: reject with MissingStateError. Use it when every subject
+   *   should already have a persisted state, so a missing one signals bad
+   *   data rather than a new subject; restarting it would let it repeat
+   *   transitions it has already taken.
+   *
+   * Has no effect without a state-name detector.
+   */
+  onMissingState?: "initial" | "throw";
+};
 
 export class Factory<TSubject = unknown> implements FactoryInterface<TSubject> {
   private readonly processDetector: ProcessDetectorInterface<TSubject>;
@@ -32,7 +51,11 @@ export class Factory<TSubject = unknown> implements FactoryInterface<TSubject> {
   private transitionSelector: TransitionSelectorInterface<TSubject> | null =
     null;
   private mutexFactory: MutexFactoryInterface<TSubject> | null = null;
-  private readonly options: FactoryStatemachineOptions<TSubject>;
+  private readonly options: Omit<
+    FactoryStatemachineOptions<TSubject>,
+    "onMissingState"
+  >;
+  private readonly onMissingState: "initial" | "throw";
 
   /**
    * @param options Engine options applied to every machine this factory
@@ -48,7 +71,14 @@ export class Factory<TSubject = unknown> implements FactoryInterface<TSubject> {
   ) {
     this.processDetector = processDetector;
     this.stateNameDetector = stateNameDetector ?? null;
-    this.options = { ...options };
+    const { onMissingState = "initial", ...engineOptions } = options;
+    if (onMissingState !== "initial" && onMissingState !== "throw") {
+      throw new RangeError(
+        `onMissingState must be "initial" or "throw"; got ${JSON.stringify(onMissingState)}`,
+      );
+    }
+    this.onMissingState = onMissingState;
+    this.options = engineOptions;
   }
 
   setMutexFactory(factory: MutexFactoryInterface<TSubject> | null): void {
@@ -82,6 +112,13 @@ export class Factory<TSubject = unknown> implements FactoryInterface<TSubject> {
     const stateName = this.stateNameDetector
       ? this.stateNameDetector.detectCurrentStateName(subject)
       : undefined;
+    if (
+      this.stateNameDetector &&
+      stateName == null &&
+      this.onMissingState === "throw"
+    ) {
+      throw new MissingStateError(process.getName());
+    }
     const mutex = this.mutexFactory
       ? await this.mutexFactory.createMutex(subject)
       : undefined;

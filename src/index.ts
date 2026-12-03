@@ -130,6 +130,7 @@ export {
   ReentrancyError,
   QueueLimitExceededError,
   ChainDepthExceededError,
+  MissingStateError,
 } from "./error/index.js";
 export type {
   GraphValidationCode,

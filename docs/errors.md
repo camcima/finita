@@ -21,6 +21,7 @@ Custom error classes thrown by the state machine.
 - [AmbiguousTransitionError](#ambiguoustransitionerror)
 - [AutomaticTransitionCycleError](#automatictransitioncycleerror)
 - [ChainDepthExceededError](#chaindepthexceedederror)
+- [MissingStateError](#missingstateerror)
 - [ReentrancyError](#reentrancyerror)
 
 ---
@@ -551,6 +552,22 @@ To allow a longer but still bounded chain, pass a higher limit: `new Statemachin
 | `eventName`  | `string \| null`       | The event of the rejected chained operation |
 | `depthLimit` | `number`               | The `maxChainDepth` value that was exceeded |
 | `name`       | `string`               | `'ChainDepthExceededError'`                 |
+
+---
+
+## MissingStateError
+
+**Import:** `import { MissingStateError } from '@camcima/finita'`
+
+Thrown by `Factory.createStatemachine()` when the factory was created with `onMissingState: "throw"` and its state-name detector returned `null` or `undefined` for the subject. Treat it as a data-integrity signal: the subject should have a persisted state but has none. With the default `onMissingState: "initial"`, the machine starts in the initial state instead. See [Missing persisted state](factory.md#missing-persisted-state).
+
+### Properties
+
+| Property      | Type             | Description                           |
+| ------------- | ---------------- | ------------------------------------- |
+| `code`        | `"missingState"` | Discriminator                         |
+| `processName` | `string`         | The process the subject was routed to |
+| `name`        | `string`         | `'MissingStateError'`                 |
 
 ---
 

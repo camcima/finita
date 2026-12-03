@@ -73,6 +73,31 @@ This matters most for the fleet use case the factory exists to serve: without
 it, a service creating one machine per order would silently run every machine
 on the defaults, with no back-pressure and no diagnostic sinks.
 
+### Missing persisted state
+
+One option is factory-only: `onMissingState` decides what happens when a
+state-name detector is configured and returns `null` or `undefined` for a
+subject.
+
+| Value                 | Behavior                                                |
+| --------------------- | ------------------------------------------------------- |
+| `"initial"` (default) | Start the machine in the process's initial state        |
+| `"throw"`             | `createStatemachine()` rejects with `MissingStateError` |
+
+The default suits subjects that are created before they have a state. Choose
+`"throw"` when every subject should already have one — a `NULL` state column, a
+cache miss or a mis-mapped field then fails loudly instead of silently
+restarting the subject's workflow, which would let it repeat transitions it has
+already taken.
+
+```typescript
+const factory = new Factory(
+  new SingleProcessDetector(orderProcess),
+  new StatefulStateNameDetector(),
+  { onMissingState: "throw" },
+);
+```
+
 ```typescript
 const factory = new Factory(
   new SingleProcessDetector(orderProcess),
