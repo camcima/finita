@@ -253,7 +253,7 @@ Detects the current state name from subjects that implement `StatefulInterface`.
 
 ### What It Does
 
-Checks if the subject has a `getCurrentStateName()` method. If yes, returns the state name. If not, throws `InvalidSubjectError`: with `missingMembers: ["getCurrentStateName"]` when the subject is an object without that method, or with an empty `missingMembers` and a message naming what was passed (`null`, `undefined`, a string, …) when the subject is not an object at all.
+Checks if the subject has a `getCurrentStateName()` method. If yes, returns the state name. If not, throws `InvalidSubjectError`: with `missingMembers: ["getCurrentStateName"]` when the subject is an object without that method, or with an empty `missingMembers` and a message naming what was passed (`null`, `undefined`, a string, …) when the subject is not an object at all. If `getCurrentStateName()` returns something other than a string (a number from a database row, for example), it throws `InvalidSubjectError` naming the type it got. `null` and `undefined` are returned as `null` — "no stored state" — and the Factory's [`onMissingState`](#missing-persisted-state) decides what happens next.
 
 Only the getter is required for detection, so read-only subjects work here. `setCurrentStateName()` is needed only if you also attach `StatefulStatusChanger`.
 

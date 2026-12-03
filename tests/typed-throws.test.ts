@@ -263,3 +263,39 @@ describe("StatefulStateNameDetector error accuracy", () => {
     ).toBe("pending");
   });
 });
+
+describe("StatefulStateNameDetector stored-state type", () => {
+  const detect = async (value: unknown) => {
+    const { StatefulStateNameDetector } =
+      await import("../src/factory/StatefulStateNameDetector.js");
+    return new StatefulStateNameDetector().detectCurrentStateName({
+      getCurrentStateName: () => value as string,
+      setCurrentStateName: () => undefined,
+    });
+  };
+
+  it.each([
+    ["a number", 42, /got number/],
+    ["a boolean", true, /got boolean/],
+    ["an object", { name: "pending" }, /got object/],
+  ])("rejects %s from getCurrentStateName()", async (_l, value, msg) => {
+    let caught: unknown;
+    try {
+      await detect(value);
+    } catch (err) {
+      caught = err;
+    }
+    expect(caught).toBeInstanceOf(InvalidSubjectError);
+    const e = caught as InvalidSubjectError;
+    expect(e.missingMembers).toEqual([]);
+    expect(e.message).toMatch(/getCurrentStateName\(\) must return a string/);
+    expect(e.message).toMatch(msg);
+  });
+
+  it.each([null, undefined])(
+    "returns null for %s, for the Factory's onMissingState to handle",
+    async (value) => {
+      expect(await detect(value)).toBeNull();
+    },
+  );
+});

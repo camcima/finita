@@ -34,6 +34,17 @@ export class StatefulStateNameDetector implements StateNameDetectorInterface<Sta
         "getCurrentStateName",
       ]);
     }
-    return (value as StatefulInterface).getCurrentStateName();
+    const stateName: unknown = (
+      value as StatefulInterface
+    ).getCurrentStateName();
+    // null/undefined pass through: the Factory's onMissingState decides.
+    if (stateName != null && typeof stateName !== "string") {
+      throw new InvalidSubjectError(
+        "StatefulInterface",
+        [],
+        `getCurrentStateName() must return a string (or null for no state); got ${typeof stateName}`,
+      );
+    }
+    return stateName ?? null;
   }
 }
