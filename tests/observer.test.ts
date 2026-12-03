@@ -192,10 +192,10 @@ describe("TransitionLogger (PHP-ported)", () => {
     expect(message).toContain("Transition");
     expect(message).toContain("stateName");
     expect(message).toContain("other");
-    // v3 frame-based context: fromState, toState, event, transition, machineName
+    // Names and scalars, never live graph objects (see transition-logger-context.test.ts).
     expect(context).toHaveProperty("fromState");
     expect(context).toHaveProperty("toState");
-    expect(context).toHaveProperty("transition");
+    expect(context).not.toHaveProperty("transition");
     // TransitionLogger does NOT forward "subject" to its log context object.
     expect(context).not.toHaveProperty("subject");
     expect(context).not.toHaveProperty("currentState");

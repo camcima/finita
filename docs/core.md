@@ -37,6 +37,12 @@ new ProcessBuilder<TSubject = unknown>(processName: string)
 | `addTransition(from, to, options?)` | `this`      | Declares a directed edge between two declared states                                                                                                                    |
 | `build(options?)`                   | `Process`   | Validates and freezes the graph. May only be called once **successfully** — a failed build leaves the builder open so the error can be corrected and `build()` retried. |
 
+### Name rules
+
+State, event and condition names must be non-empty, must not start or end with whitespace, and must not contain control characters or line breaks: C0 controls (including tab, `\n`, `\r` and NUL), DEL, C1 controls (including NEL, U+0085), U+2028 and U+2029. A name that breaks a rule throws `GraphValidationError` with code `invalidStateName`, `invalidEventName` or `invalidConditionName`. Names end up in diagrams, error messages and log lines, where a line break could forge content and a NUL could truncate it. Interior spaces, punctuation and non-ASCII letters are fine.
+
+> **Behavior change:** earlier versions accepted control characters and line breaks inside names.
+
 ### `addState` options
 
 | Option     | Type                      | Default | Description                              |
@@ -303,13 +309,13 @@ A process defines a complete workflow as a named, frozen collection of states. I
 
 ### Methods
 
-| Method              | Return Type                | Description               |
-| ------------------- | -------------------------- | ------------------------- |
-| `getName()`         | `string`                   | Returns the process name  |
-| `getInitialState()` | `StateInterface`           | Returns the initial state |
-| `getStates()`       | `Iterable<StateInterface>` | Returns all states        |
-| `getState(name)`    | `StateInterface`           | Returns a state by name   |
-| `hasState(name)`    | `boolean`                  | Checks if a state exists  |
+| Method              | Return Type                | Description                                  |
+| ------------------- | -------------------------- | -------------------------------------------- |
+| `getName()`         | `string`                   | Returns the process name                     |
+| `getInitialState()` | `StateInterface`           | Returns the initial state                    |
+| `getStates()`       | `Iterable<StateInterface>` | Returns a re-iterable snapshot of all states |
+| `getState(name)`    | `StateInterface`           | Returns a state by name                      |
+| `hasState(name)`    | `boolean`                  | Checks if a state exists                     |
 
 ### Immutability
 
@@ -361,16 +367,17 @@ new Statemachine<TSubject = unknown>(
 
 ### `StatemachineOptions`
 
-| Option                    | Type                                    | Default                               | Description                                                                                                                                      |
-| ------------------------- | --------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `initialStateName`        | `string`                                | `process.getInitialState().getName()` | Override the starting state                                                                                                                      |
-| `transitionSelector`      | `TransitionSelectorInterface<TSubject>` | `new OneOrNoneActiveTransition()`     | Strategy for selecting among active transitions                                                                                                  |
-| `mutex`                   | `MutexInterface`                        | `new NullMutex()`                     | Mutex for concurrency control                                                                                                                    |
-| `autoreleaseLock`         | `boolean`                               | `true`                                | When `true`, lock is released after each top-level operation                                                                                     |
-| `maxAutomaticHops`        | `number`                                | `100`                                 | Maximum automatic transitions one operation may take before `AutomaticTransitionCycleError`. Hops already committed are not rolled back          |
-| `maxQueueLength`          | `number`                                | `Infinity`                            | Maximum operations waiting in the queue. Further calls reject with `QueueLimitExceededError`                                                     |
-| `onChainedOperationError` | `(error, info: { eventName }) => void`  | none                                  | Receives failures of operations chained via `EnqueueContext.enqueue()`, which no caller awaits. May be async; failures of the hook are swallowed |
-| `onReleaseError`          | `(error) => void`                       | none                                  | Receives every failed lock release, including ones masked by an operation error. May be async; failures of the hook are swallowed                |
+| Option                    | Type                                    | Default                               | Description                                                                                                                                            |
+| ------------------------- | --------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `initialStateName`        | `string`                                | `process.getInitialState().getName()` | Override the starting state                                                                                                                            |
+| `transitionSelector`      | `TransitionSelectorInterface<TSubject>` | `new OneOrNoneActiveTransition()`     | Strategy for selecting among active transitions                                                                                                        |
+| `mutex`                   | `MutexInterface`                        | `new NullMutex()`                     | Mutex for concurrency control                                                                                                                          |
+| `autoreleaseLock`         | `boolean`                               | `true`                                | When `true`, lock is released after each top-level operation                                                                                           |
+| `maxAutomaticHops`        | `number`                                | `100`                                 | Maximum automatic transitions one operation may take before `AutomaticTransitionCycleError`. Hops already committed are not rolled back                |
+| `maxChainDepth`           | `number`                                | `100`                                 | Maximum length of a chain of operations enqueued by after-observers via `EnqueueContext.enqueue()`. A deeper op rejects with `ChainDepthExceededError` |
+| `maxQueueLength`          | `number`                                | `Infinity`                            | Maximum operations waiting in the queue. Further calls reject with `QueueLimitExceededError`                                                           |
+| `onChainedOperationError` | `(error, info: { eventName }) => void`  | none                                  | Receives failures of operations chained via `EnqueueContext.enqueue()`, which no caller awaits. May be async; failures of the hook are swallowed       |
+| `onReleaseError`          | `(error) => void`                       | none                                  | Receives every failed lock release, including ones masked by an operation error. May be async; failures of the hook are swallowed                      |
 
 ### Methods
 
@@ -397,6 +404,13 @@ Every `triggerEvent(name, context?)` and `checkTransitions(context?)` call
 becomes one operation on the machine's FIFO queue. A single runner executes
 operations one at a time, so a call made while another operation runs waits
 its turn. Each operation runs these steps:
+
+> **The context Map is passed by reference, not copied.** Event commands and
+> guards receive the very Map you passed, and they read it when the operation
+> _runs_, which may be after other queued operations. Do not mutate a Map, or
+> reuse it for another call, while its operation is still queued — pass a
+> fresh `new Map(...)` per call. (Observers see a per-transition copy in
+> `frame.context`; see below.)
 
 ```mermaid
 flowchart TD
@@ -429,9 +443,9 @@ flowchart TD
 ```
 
 1. **Uncertain lock ownership blocks the operation.** Once an earlier operation's release of a held lock has failed, every later operation rejects with `LockOwnershipUncertainError`. The operation whose release failed does not get this error; step 9 describes its outcome. See [Release Error Behavior](mutex.md#release-error-behavior).
-2. **Stale chained operations are skipped.** An operation chained with an expected state, such as an `onEnter` event, resolves without running if the machine has already left that state.
+2. **Stale chained operations are skipped, and runaway chains are cut.** An operation chained with an expected state, such as an `onEnter` event, resolves without running if the machine has already left that state (or, with `ifSameEntry`, left and re-entered it). A chained operation more than `maxChainDepth` links deep rejects with `ChainDepthExceededError`, reported to `onChainedOperationError`.
 3. **The lock is acquired first.** It is skipped if the mutex already holds it, as with manual lock management. A failed acquisition rejects with `LockCanNotBeAcquiredError`.
-4. **The event is validated after locking.** An event the current state does not declare fails with `WrongEventForStateError`. Observers attached directly to the event with `event.attach()` then run once, whether or not a transition fires.
+4. **The event is validated after locking.** An event the current state does not declare fails with `WrongEventForStateError`. Observers attached directly to the event with `event.attach()` then run once, in attach order, whether or not a transition fires. The first one that throws stops the rest and fails the operation before any guard runs; observers that already ran are not rolled back, and a retry runs them all again. See [Timing and errors](observers.md#timing-and-errors).
 5. **Guards are evaluated and one transition is selected.** Each transition's condition is checked, and the transition selector picks one active transition or none. The default selector throws `AmbiguousTransitionError` when several are active.
 6. **Before-observers can veto.** They see the frame while the machine is still in the source state. The first one that throws aborts the operation before the state changes. A self-transition skips the observers and the commit.
 7. **The transition commits, then after-observers run.** Every after-observer runs even if an earlier one throws. Their errors are then rethrown together, so the operation can reject after its transition has already committed.

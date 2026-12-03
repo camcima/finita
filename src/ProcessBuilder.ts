@@ -43,6 +43,10 @@ export interface BuildOptions {
   strictOrphans?: boolean;
 }
 
+/** C0 controls, DEL, C1 controls (incl. NEL), and the Unicode line/paragraph separators. */
+// eslint-disable-next-line no-control-regex
+const CONTROL_CHARACTER = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/;
+
 export class ProcessBuilder<TSubject = unknown> {
   private readonly processName: string;
   private readonly stateSpecs: Map<string, StateSpec> = new Map();
@@ -149,7 +153,12 @@ export class ProcessBuilder<TSubject = unknown> {
 
   // --- private helpers ---
 
-  /** One name rule for every named entity: non-empty, no leading/trailing whitespace. */
+  /**
+   * One name rule for every named entity: non-empty, no leading/trailing
+   * whitespace, and no control characters or line breaks (C0, DEL, C1,
+   * U+2028, U+2029). Names end up in diagrams, error messages and log lines,
+   * where a line break can forge content and a NUL can truncate it.
+   */
   private validateName(
     code: "invalidStateName" | "invalidEventName" | "invalidConditionName",
     raw: string,
@@ -160,6 +169,19 @@ export class ProcessBuilder<TSubject = unknown> {
       throw new GraphValidationError(
         code,
         `${description}: name ${JSON.stringify(raw)} is empty or whitespace-padded`,
+        details,
+      );
+    }
+    const control = CONTROL_CHARACTER.exec(raw);
+    if (control) {
+      const codePoint = control[0]
+        .charCodeAt(0)
+        .toString(16)
+        .toUpperCase()
+        .padStart(4, "0");
+      throw new GraphValidationError(
+        code,
+        `${description}: name ${JSON.stringify(raw)} contains a control character or line break (U+${codePoint})`,
         details,
       );
     }

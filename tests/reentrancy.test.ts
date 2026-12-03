@@ -201,3 +201,26 @@ describe("re-entrant triggerEvent from an observer", () => {
     expect(sm.getCurrentState().getName()).toBe("c");
   });
 });
+
+describe("re-entrant whenIdle() failure channel", () => {
+  it("rejects (does not throw synchronously), so .catch() handles it", async () => {
+    const process = new ProcessBuilder("p")
+      .addState("a", { initial: true })
+      .addState("b")
+      .addTransition("a", "b", { event: "go" })
+      .build();
+    const sm = new Statemachine({}, process);
+    let caught: unknown = null;
+    sm.attachAfter({
+      notify(): void {
+        void sm.whenIdle().catch((e: unknown) => {
+          caught = e;
+        });
+      },
+    });
+
+    await sm.triggerEvent("go"); // the observer swallowed the rejection
+    expect(caught).toBeInstanceOf(ReentrancyError);
+    expect(sm.getCurrentState().getName()).toBe("b");
+  });
+});

@@ -10,6 +10,7 @@ Custom error classes thrown by the state machine.
 - [LockCanNotBeReleasedError](#lockcannotbereleasederror)
 - [LockOwnershipUncertainError](#lockownershipuncertainerror)
 - [DuplicateStateError](#duplicatestateerror)
+- [DuplicateProcessError](#duplicateprocesserror)
 - [ProcessFinalizedError](#processfinalizederror)
 - [GraphValidationError](#graphvalidationerror)
 - [DuplicateTransitionError](#duplicatetransitionerror)
@@ -19,6 +20,8 @@ Custom error classes thrown by the state machine.
 - [InvalidSubjectError](#invalidsubjecterror)
 - [AmbiguousTransitionError](#ambiguoustransitionerror)
 - [AutomaticTransitionCycleError](#automatictransitioncycleerror)
+- [ChainDepthExceededError](#chaindepthexceedederror)
+- [MissingStateError](#missingstateerror)
 - [ReentrancyError](#reentrancyerror)
 
 ---
@@ -201,6 +204,22 @@ try {
 
 ---
 
+## DuplicateProcessError
+
+**Import:** `import { DuplicateProcessError } from '@camcima/finita'`
+
+Thrown by `AbstractNamedProcessDetector.addProcess()` when a **different** process is already registered under the same name. Silently replacing it would swap the workflow graph for every subject routed to that name. Registering the same instance again is a no-op.
+
+### Properties
+
+| Property      | Type                 | Description                    |
+| ------------- | -------------------- | ------------------------------ |
+| `code`        | `"duplicateProcess"` | Discriminator                  |
+| `processName` | `string`             | The name that is already taken |
+| `name`        | `string`             | `'DuplicateProcessError'`      |
+
+---
+
 ## ProcessFinalizedError
 
 **Import:** `import { ProcessFinalizedError } from '@camcima/finita'`
@@ -255,15 +274,16 @@ Thrown by `ProcessBuilder.build()` when the declared graph has a structural prob
 
 ### `GraphValidationCode` values
 
-| Code                    | When                                                                                       |
-| ----------------------- | ------------------------------------------------------------------------------------------ |
-| `missingInitialState`   | No state was declared with `{ initial: true }`                                             |
-| `multipleInitialStates` | More than one state declared with `{ initial: true }`                                      |
-| `unknownTarget`         | A transition's `toState` name was never passed to `addState`                               |
-| `unknownSource`         | A transition's `fromState` name was never passed to `addState`                             |
-| `invalidEventName`      | `addTransition` was called with an empty, whitespace-only, or whitespace-padded event name |
-| `invalidConditionName`  | `addTransition` was called with a condition whose `getName()` returns empty/whitespace     |
-| `orphanState`           | Unreachable state found (only when `strictOrphans: true`)                                  |
+| Code                    | When                                                                                |
+| ----------------------- | ----------------------------------------------------------------------------------- |
+| `missingInitialState`   | No state was declared with `{ initial: true }`                                      |
+| `multipleInitialStates` | More than one state declared with `{ initial: true }`                               |
+| `unknownTarget`         | A transition's `toState` name was never passed to `addState`                        |
+| `unknownSource`         | A transition's `fromState` name was never passed to `addState`                      |
+| `invalidStateName`      | `addState` was called with a name that breaks the [name rules](core.md#name-rules)  |
+| `invalidEventName`      | `addTransition` was called with an event name that breaks the name rules            |
+| `invalidConditionName`  | `addTransition` was called with a condition whose `getName()` breaks the name rules |
+| `orphanState`           | Unreachable state found (only when `strictOrphans: true`)                           |
 
 ### Example
 
@@ -436,7 +456,7 @@ Thrown by `AbstractNamedProcessDetector.detectProcess(subject)` when no process 
 
 **Import:** `import { InvalidSubjectError } from '@camcima/finita'`
 
-Thrown by `StatefulStateNameDetector.detectCurrentStateName(subject)` (and any future detector with a structural subject contract) when the subject does not satisfy the expected interface.
+Thrown by `StatefulStateNameDetector.detectCurrentStateName(subject)` and by the `Timeout` condition when the subject does not satisfy the expected interface. When a required member is missing, `missingMembers` lists it. When the problem is something else — the subject is not an object at all (`null`, a string, …), or (for `Timeout`) `getLastStateHasChangedDate()` does not return a valid `Date` — `missingMembers` is empty and the message names the problem.
 
 ### Properties
 
@@ -508,6 +528,47 @@ Concretely, the error is thrown on the automatic hop _after_ `maxAutomaticHops` 
 | `stateName` | `string`                     | The last target state when the hop limit was exceeded |
 | `hopLimit`  | `number`                     | The `maxAutomaticHops` value that was exceeded        |
 | `name`      | `string`                     | `'AutomaticTransitionCycleError'`                     |
+
+---
+
+## ChainDepthExceededError
+
+**Import:** `import { ChainDepthExceededError } from '@camcima/finita'`
+
+Rejects an operation chained via `EnqueueContext.enqueue()` when the chain it belongs to is longer than the `maxChainDepth` limit (default `100`). A chain starts with a caller's `triggerEvent()` / `checkTransitions()`; every operation an after-observer enqueues is one link deeper than the operation whose transition fired the observer. The first chained operation has depth `1`.
+
+This is the guard against after-observers that enqueue each other in a cycle — for example two states whose `onEnter` transitions lead back to each other. `maxAutomaticHops` cannot catch that (each link is a separate operation driven by a named event) and neither can `maxQueueLength` (each link enqueues exactly one successor, so at most one operation is ever pending).
+
+Chained operations are not awaited by any caller, so this error reaches you through the `onChainedOperationError` hook. The chain stops at the rejected operation; the machine stays usable.
+
+**Partial-commit caveat:** transitions committed by earlier links of the chain are **not** rolled back.
+
+To allow a longer but still bounded chain, pass a higher limit: `new Statemachine(subject, process, { maxChainDepth: 500 })`. The value must be a positive integer; constructing a `Statemachine` with a value below `1` (or a non-integer) throws a `RangeError`.
+
+### Properties
+
+| Property     | Type                   | Description                                 |
+| ------------ | ---------------------- | ------------------------------------------- |
+| `code`       | `"chainDepthExceeded"` | Discriminator                               |
+| `eventName`  | `string \| null`       | The event of the rejected chained operation |
+| `depthLimit` | `number`               | The `maxChainDepth` value that was exceeded |
+| `name`       | `string`               | `'ChainDepthExceededError'`                 |
+
+---
+
+## MissingStateError
+
+**Import:** `import { MissingStateError } from '@camcima/finita'`
+
+Thrown by `Factory.createStatemachine()` when the factory was created with `onMissingState: "throw"` and its state-name detector returned `null` or `undefined` for the subject. Treat it as a data-integrity signal: the subject should have a persisted state but has none. With the default `onMissingState: "initial"`, the machine starts in the initial state instead. See [Missing persisted state](factory.md#missing-persisted-state).
+
+### Properties
+
+| Property      | Type             | Description                           |
+| ------------- | ---------------- | ------------------------------------- |
+| `code`        | `"missingState"` | Discriminator                         |
+| `processName` | `string`         | The process the subject was routed to |
+| `name`        | `string`         | `'MissingStateError'`                 |
 
 ---
 

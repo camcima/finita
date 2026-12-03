@@ -211,6 +211,8 @@ const mermaid = builder.toMermaid({ direction: "TB" });
 
 Multiline edge labels (event, condition, weight) are joined with `/` for single-line display.
 
+Mermaid source is line-oriented, so every line break inside a state, event, condition or command name — `\n`, `\r`, `\u2028`, `\u2029` — is folded to `/` as well, in node and edge labels alike. A name therefore cannot end its statement and inject Mermaid of its own. `\`, `"` and `#` are written as the Mermaid entity codes `#92;`, `#quot;` and `#35;`.
+
 Example output:
 
 ```mermaid

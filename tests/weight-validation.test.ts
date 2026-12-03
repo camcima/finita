@@ -86,3 +86,35 @@ describe("WeightTransition defensive weight check", () => {
     expect(picked.map((t) => t.getWeight())).toEqual([5, 4.5]);
   });
 });
+
+describe("WeightTransition reads each weight once", () => {
+  const transition = (
+    name: string,
+    weights: number[],
+  ): TransitionInterface & { reads: number } => {
+    const t = {
+      reads: 0,
+      getWeight() {
+        return weights[Math.min(t.reads++, weights.length - 1)]!;
+      },
+      getName: () => name,
+    };
+    return t as unknown as TransitionInterface & { reads: number };
+  };
+  const passthrough: TransitionSelectorInterface = {
+    selectTransition: (ts) => {
+      const all = Array.from(ts);
+      return all.length === 1 ? all[0]! : null;
+    },
+  };
+
+  it("decides on the validated weight even if getWeight() changes between reads", () => {
+    // First read 5 (finite, the maximum); any later read NaN.
+    const a = transition("a", [5, Number.NaN]);
+    const b = transition("b", [1]);
+    const selected = new WeightTransition(passthrough).selectTransition([a, b]);
+    expect(selected).toBe(a);
+    expect(a.reads).toBe(1);
+    expect(b.reads).toBe(1);
+  });
+});

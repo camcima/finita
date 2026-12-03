@@ -23,6 +23,7 @@ import { LockOwnershipUncertainError } from "./error/LockOwnershipUncertainError
 import { AutomaticTransitionCycleError } from "./error/AutomaticTransitionCycleError.js";
 import { ReentrancyError } from "./error/ReentrancyError.js";
 import { QueueLimitExceededError } from "./error/QueueLimitExceededError.js";
+import { ChainDepthExceededError } from "./error/ChainDepthExceededError.js";
 import { isPromiseLike } from "./util/index.js";
 
 export class Statemachine<
@@ -38,7 +39,10 @@ export class Statemachine<
 
   private autoreleaseLock: boolean;
   private readonly maxAutomaticHops: number;
+  private readonly maxChainDepth: number;
   private readonly maxQueueLength: number;
+  /** Incremented on every committed transition; identifies the current state entry (EnqueueOptions.ifSameEntry). */
+  private entrySeq = 0;
 
   private readonly queue = new OperationQueue();
   private running = false;
@@ -46,6 +50,8 @@ export class Statemachine<
   private inSyncCallback = false;
   /** Set when releasing a held lock fails; see LockOwnershipUncertainError. */
   private ownershipUncertainty: { err: unknown } | null = null;
+  /** In-flight release shared by overlapping releaseMutex() calls. */
+  private pendingRelease: Promise<{ err: unknown } | null> | null = null;
 
   private readonly beforeObservers: BeforeTransitionObserver<TSubject>[] = [];
   private readonly afterObservers: AfterTransitionObserver<TSubject>[] = [];
@@ -75,6 +81,13 @@ export class Statemachine<
       );
     }
     this.maxAutomaticHops = hops;
+    const chainDepth = options.maxChainDepth ?? 100;
+    if (!Number.isInteger(chainDepth) || chainDepth < 1) {
+      throw new RangeError(
+        `maxChainDepth must be a positive integer; got ${String(options.maxChainDepth)}`,
+      );
+    }
+    this.maxChainDepth = chainDepth;
     const maxQueue = options.maxQueueLength ?? Infinity;
     if (
       maxQueue !== Infinity &&
@@ -161,7 +174,26 @@ export class Statemachine<
   }
 
   isLockAcquired(): boolean {
-    return this.mutex.isAcquired();
+    return this.mutexIsAcquired();
+  }
+
+  /**
+   * Reads mutex.isAcquired(), insisting on a synchronous boolean. The engine
+   * treats the result as "this machine already holds the lock" and skips
+   * acquisition when it is truthy, so an async implementation (a Promise is
+   * always truthy) would silently disable all mutual exclusion. Throwing
+   * makes that misuse fail closed: the operation rejects without running.
+   */
+  private mutexIsAcquired(): boolean {
+    const held: unknown = this.mutex.isAcquired();
+    if (typeof held !== "boolean") {
+      throw new TypeError(
+        `MutexInterface.isAcquired() must return a boolean synchronously; got ${
+          isPromiseLike(held) ? "a Promise" : typeof held
+        }. It reports whether this mutex instance holds the lock; use isLocked() for an async query.`,
+      );
+    }
+    return held;
   }
 
   isAutoreleaseLock(): boolean {
@@ -177,14 +209,14 @@ export class Statemachine<
   triggerEvent(name: string, context?: Map<string, unknown>): Promise<void> {
     return new Promise<void>((resolve, reject) => {
       this.assertNotReentrant(`triggerEvent("${name}")`);
-      this.enqueueOperation(name, context, resolve, reject);
+      this.enqueueOperation(name, context, resolve, reject, { chainDepth: 0 });
     });
   }
 
   checkTransitions(context?: Map<string, unknown>): Promise<void> {
     return new Promise<void>((resolve, reject) => {
       this.assertNotReentrant("checkTransitions()");
-      this.enqueueOperation(null, context, resolve, reject);
+      this.enqueueOperation(null, context, resolve, reject, { chainDepth: 0 });
     });
   }
 
@@ -201,7 +233,11 @@ export class Statemachine<
    * always deadlocks.
    */
   whenIdle(): Promise<void> {
-    this.assertNotReentrant("whenIdle()");
+    // Reject rather than throw, matching triggerEvent/checkTransitions, so
+    // `sm.whenIdle().catch(...)` handles the violation.
+    if (this.inSyncCallback) {
+      return Promise.reject(new ReentrancyError("whenIdle()"));
+    }
     if (!this.running && this.queue.isEmpty()) {
       return Promise.resolve();
     }
@@ -237,15 +273,18 @@ export class Statemachine<
     context: Map<string, unknown> | undefined,
     resolve: () => void,
     reject: (err: unknown) => void,
-    ifStateName?: string,
+    chain: Pick<QueuedOperation, "chainDepth" | "ifStateName" | "ifEntrySeq">,
   ): void {
     if (this.queue.size() >= this.maxQueueLength) {
       throw new QueueLimitExceededError(this.maxQueueLength, eventName);
     }
     this.queue.enqueue({
       eventName,
+      // Passed by reference, not copied: event commands and the caller may
+      // use it as a shared channel. Guards read it when the op RUNS, so a
+      // caller must not mutate or reuse a Map while its op is queued.
       context: context ?? new Map(),
-      ifStateName,
+      ...chain,
       resolve,
       reject,
     });
@@ -260,7 +299,15 @@ export class Statemachine<
     try {
       while (!this.queue.isEmpty()) {
         const op = this.queue.dequeue()!;
-        await this.runOperation(op);
+        try {
+          await this.runOperation(op);
+        } catch (err) {
+          // runOperation settles op itself; reaching here is an engine
+          // defect. Settle the op (a no-op if already settled) and keep
+          // draining rather than stranding the queue, leaking whenIdle()
+          // waiters and rejecting the fire-and-forget runIfIdle() promise.
+          op.reject(err);
+        }
       }
     } finally {
       this.running = false;
@@ -293,6 +340,18 @@ export class Statemachine<
       return;
     }
 
+    if (op.ifEntrySeq !== undefined && this.entrySeq !== op.ifEntrySeq) {
+      // Stale chained op — the machine committed another transition (it may
+      // have left and re-entered the same state) since the op was enqueued.
+      op.resolve();
+      return;
+    }
+
+    if (op.chainDepth > this.maxChainDepth) {
+      op.reject(new ChainDepthExceededError(op.eventName, this.maxChainDepth));
+      return;
+    }
+
     // If the caller has already acquired the mutex (e.g. manual lock
     // management with autoreleaseLock: false), don't reacquire — many
     // mutex implementations (database advisory locks, redis SET NX, etc.)
@@ -304,7 +363,7 @@ export class Statemachine<
     let acquiredHere = false;
     let failure: { err: unknown } | null = null;
     try {
-      if (!this.mutex.isAcquired()) {
+      if (!this.mutexIsAcquired()) {
         if (!(await this.mutex.acquireLock())) {
           throw new LockCanNotBeAcquiredError("Lock can not be acquired!");
         }
@@ -314,7 +373,7 @@ export class Statemachine<
       const event =
         op.eventName !== null ? this.resolveEvent(op.eventName) : null;
 
-      await this.processOperation(event, op.context);
+      await this.processOperation(event, op.context, op.chainDepth);
     } catch (err) {
       failure = { err };
     } finally {
@@ -350,12 +409,34 @@ export class Statemachine<
    * failed release of a lock the mutex did not claim (a defensive manual
    * release) is still reported but changes nothing.
    *
+   * Overlapping calls (a manual releaseLock() racing an operation's
+   * autorelease, or two manual calls) share one underlying release and its
+   * outcome. Otherwise each would decide on its own pre-await isAcquired()
+   * snapshot, and the loser — whose release a correct, owner-checked mutex
+   * refuses because the winner already freed the lock — would mark
+   * ownership uncertain although nothing is held.
+   *
    * @returns null on success, or the failure wrapped for the caller to raise.
    */
-  private async releaseMutex(): Promise<{ err: unknown } | null> {
-    const held = this.mutex.isAcquired();
+  private releaseMutex(): Promise<{ err: unknown } | null> {
+    if (!this.pendingRelease) {
+      const attempt = this.releaseMutexOnce();
+      this.pendingRelease = attempt;
+      const clear = (): void => {
+        if (this.pendingRelease === attempt) this.pendingRelease = null;
+      };
+      attempt.then(clear, clear);
+    }
+    return this.pendingRelease;
+  }
+
+  private async releaseMutexOnce(): Promise<{ err: unknown } | null> {
+    // A mutex whose isAcquired() throws cannot say whether it holds the
+    // lock; assume it does so a failed release fails closed.
+    let held = true;
     let failure: { err: unknown } | null = null;
     try {
+      held = this.mutexIsAcquired();
       if (!(await this.mutex.releaseLock())) {
         failure = { err: new LockCanNotBeReleasedError() };
       }
@@ -407,6 +488,7 @@ export class Statemachine<
   private async processOperation(
     initialEvent: EventInterface | null,
     context: Map<string, unknown>,
+    chainDepth: number,
   ): Promise<void> {
     let event = initialEvent;
     let automaticHops = 0;
@@ -486,10 +568,11 @@ export class Statemachine<
         // Commit.
         this.lastState = this.currentState;
         this.currentState = target;
+        const entrySeq = ++this.entrySeq;
 
         // After phase — collect errors, notify all, then rethrow.
         const enqueueCtx: EnqueueContext = {
-          enqueue: (chainedEventName, chainedCtx, ifStateName) => {
+          enqueue: (chainedEventName, chainedCtx, ifStateName, options) => {
             this.enqueueOperation(
               chainedEventName,
               chainedCtx,
@@ -505,7 +588,11 @@ export class Statemachine<
                   }),
                 );
               },
-              ifStateName,
+              {
+                chainDepth: chainDepth + 1,
+                ifStateName,
+                ifEntrySeq: options?.ifSameEntry ? entrySeq : undefined,
+              },
             );
           },
         };

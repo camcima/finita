@@ -2,17 +2,27 @@ import type { Named } from "../interfaces/Named.js";
 
 export function isNamed(obj: unknown): obj is Named {
   return (
-    typeof obj === "object" &&
+    (typeof obj === "object" || typeof obj === "function") &&
     obj !== null &&
     "getName" in obj &&
     typeof (obj as Named).getName === "function"
   );
 }
 
-/** Render any value by its getName() when present, String(value) otherwise. */
+/**
+ * Render any value by its getName() when present, String(value) otherwise.
+ * Total: always returns a string and never throws. A function without
+ * getName() is rendered by its name — String(fn) would be its source code,
+ * which must not leak into logs or published diagrams.
+ */
 export function nameOrString(obj: unknown): string {
-  if (isNamed(obj)) return obj.getName();
-  return String(obj);
+  try {
+    if (isNamed(obj)) return String(obj.getName());
+    if (typeof obj === "function") return obj.name || "[anonymous function]";
+    return String(obj);
+  } catch {
+    return "[unprintable]";
+  }
 }
 
 /**

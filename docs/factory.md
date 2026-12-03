@@ -73,6 +73,31 @@ This matters most for the fleet use case the factory exists to serve: without
 it, a service creating one machine per order would silently run every machine
 on the defaults, with no back-pressure and no diagnostic sinks.
 
+### Missing persisted state
+
+One option is factory-only: `onMissingState` decides what happens when a
+state-name detector is configured and returns `null` or `undefined` for a
+subject.
+
+| Value                 | Behavior                                                |
+| --------------------- | ------------------------------------------------------- |
+| `"initial"` (default) | Start the machine in the process's initial state        |
+| `"throw"`             | `createStatemachine()` rejects with `MissingStateError` |
+
+The default suits subjects that are created before they have a state. Choose
+`"throw"` when every subject should already have one — a `NULL` state column, a
+cache miss or a mis-mapped field then fails loudly instead of silently
+restarting the subject's workflow, which would let it repeat transitions it has
+already taken.
+
+```typescript
+const factory = new Factory(
+  new SingleProcessDetector(orderProcess),
+  new StatefulStateNameDetector(),
+  { onMissingState: "throw" },
+);
+```
+
 ```typescript
 const factory = new Factory(
   new SingleProcessDetector(orderProcess),
@@ -179,11 +204,11 @@ constructor();
 
 ### Methods
 
-| Method                   | Return Type        | Description                                               |
-| ------------------------ | ------------------ | --------------------------------------------------------- |
-| `addProcess(process)`    | `void`             | Registers a process (keyed by `process.getName()`)        |
-| `hasProcess(name)`       | `boolean`          | Checks if a process name is registered                    |
-| `detectProcess(subject)` | `ProcessInterface` | Detects the process name from the subject and looks it up |
+| Method                   | Return Type        | Description                                                                                                                                                                   |
+| ------------------------ | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `addProcess(process)`    | `void`             | Registers a process (keyed by `process.getName()`). Throws `DuplicateProcessError` if a different process already uses that name; re-registering the same instance is a no-op |
+| `hasProcess(name)`       | `boolean`          | Checks if a process name is registered                                                                                                                                        |
+| `detectProcess(subject)` | `ProcessInterface` | Detects the process name from the subject and looks it up                                                                                                                     |
 
 ### Abstract Method
 
@@ -228,7 +253,9 @@ Detects the current state name from subjects that implement `StatefulInterface`.
 
 ### What It Does
 
-Checks if the subject has a `getCurrentStateName()` method. If yes, returns the state name. If not, throws an `Error`.
+Checks if the subject has a `getCurrentStateName()` method. If yes, returns the state name. If not, throws `InvalidSubjectError`: with `missingMembers: ["getCurrentStateName"]` when the subject is an object without that method, or with an empty `missingMembers` and a message naming what was passed (`null`, `undefined`, a string, …) when the subject is not an object at all. If `getCurrentStateName()` returns something other than a string (a number from a database row, for example), it throws `InvalidSubjectError` naming the type it got. `null` and `undefined` are returned as `null` — "no stored state" — and the Factory's [`onMissingState`](#missing-persisted-state) decides what happens next.
+
+Only the getter is required for detection, so read-only subjects work here. `setCurrentStateName()` is needed only if you also attach `StatefulStatusChanger`.
 
 ### Constructor
 
@@ -247,7 +274,7 @@ new StatefulStateNameDetector();
 ```typescript
 interface StatefulInterface {
   getCurrentStateName(): string;
-  setCurrentStateName(name: string): void;
+  setCurrentStateName(name: string): MaybePromise<void>;
 }
 ```
 

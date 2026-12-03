@@ -27,13 +27,17 @@ export class TransitionLogger<
       if (conditionName) message += ` condition "${conditionName}"`;
     }
 
-    // frame.subject is intentionally omitted from the log context — callers
-    // who need subject identity attach a custom observer that closes over it.
+    // Names and scalars only. frame.subject is omitted (callers who need
+    // subject identity attach a custom observer that closes over it), and
+    // live graph objects are too: a structured logger serializing them walks
+    // into host-supplied condition instances and logs their fields — API
+    // tokens included.
     this.logger.log(this.loggerLevel, message, {
-      fromState: frame.fromState,
-      toState: frame.toState,
-      event: frame.event,
-      transition: frame.transition,
+      fromState: nameOrString(frame.fromState),
+      toState: nameOrString(frame.toState),
+      event: eventName,
+      condition: conditionName,
+      weight: frame.transition.getWeight(),
       machineName: frame.machineName,
     });
   }

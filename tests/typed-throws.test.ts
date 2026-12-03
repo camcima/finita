@@ -225,3 +225,77 @@ describe("typed throws", () => {
     });
   });
 });
+
+describe("StatefulStateNameDetector error accuracy", () => {
+  it.each([
+    ["null", null, /got null/],
+    ["undefined", undefined, /got undefined/],
+    ["a string", "pending", /got a string/],
+  ])(
+    "reports %s as the wrong kind of value, not a missing member",
+    async (_l, subject, msg) => {
+      const { StatefulStateNameDetector } =
+        await import("../src/factory/StatefulStateNameDetector.js");
+      let caught: unknown;
+      try {
+        new StatefulStateNameDetector().detectCurrentStateName(
+          subject as never,
+        );
+      } catch (err) {
+        caught = err;
+      }
+      expect(caught).toBeInstanceOf(InvalidSubjectError);
+      const e = caught as InvalidSubjectError;
+      expect(e.missingMembers).toEqual([]);
+      expect(e.message).toMatch(msg);
+    },
+  );
+
+  it("accepts a callable subject that implements the getter", async () => {
+    const { StatefulStateNameDetector } =
+      await import("../src/factory/StatefulStateNameDetector.js");
+    const subject = Object.assign(() => undefined, {
+      getCurrentStateName: () => "pending",
+      setCurrentStateName: () => undefined,
+    });
+    expect(
+      new StatefulStateNameDetector().detectCurrentStateName(subject),
+    ).toBe("pending");
+  });
+});
+
+describe("StatefulStateNameDetector stored-state type", () => {
+  const detect = async (value: unknown) => {
+    const { StatefulStateNameDetector } =
+      await import("../src/factory/StatefulStateNameDetector.js");
+    return new StatefulStateNameDetector().detectCurrentStateName({
+      getCurrentStateName: () => value as string,
+      setCurrentStateName: () => undefined,
+    });
+  };
+
+  it.each([
+    ["a number", 42, /got number/],
+    ["a boolean", true, /got boolean/],
+    ["an object", { name: "pending" }, /got object/],
+  ])("rejects %s from getCurrentStateName()", async (_l, value, msg) => {
+    let caught: unknown;
+    try {
+      await detect(value);
+    } catch (err) {
+      caught = err;
+    }
+    expect(caught).toBeInstanceOf(InvalidSubjectError);
+    const e = caught as InvalidSubjectError;
+    expect(e.missingMembers).toEqual([]);
+    expect(e.message).toMatch(/getCurrentStateName\(\) must return a string/);
+    expect(e.message).toMatch(msg);
+  });
+
+  it.each([null, undefined])(
+    "returns null for %s, for the Factory's onMissingState to handle",
+    async (value) => {
+      expect(await detect(value)).toBeNull();
+    },
+  );
+});

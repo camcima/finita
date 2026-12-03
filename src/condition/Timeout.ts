@@ -19,6 +19,13 @@ export class Timeout implements ConditionInterface {
   private readonly label: string;
 
   constructor(timeoutMs: number, label?: string) {
+    // A negative value would pass the instant the state is entered, and NaN
+    // (e.g. an unset env var through Number()) or a string would never pass.
+    if (!Number.isFinite(timeoutMs) || timeoutMs < 0) {
+      throw new RangeError(
+        `Timeout timeoutMs must be a non-negative finite number; got ${String(timeoutMs)}`,
+      );
+    }
     this.timeoutMs = timeoutMs;
     this.label = label ?? `${timeoutMs}ms`;
   }
@@ -32,7 +39,23 @@ export class Timeout implements ConditionInterface {
     _context: Map<string, unknown>,
   ): Date {
     if (isLastStateHasChangedDate(subject)) {
-      return subject.getLastStateHasChangedDate();
+      const date: unknown = subject.getLastStateHasChangedDate();
+      // An Invalid Date would make the guard silently never pass; a number
+      // or string would throw a bare TypeError from getTime().
+      if (!(date instanceof Date) || !Number.isFinite(date.getTime())) {
+        throw new InvalidSubjectError(
+          "LastStateHasChangedDateInterface",
+          [],
+          `getLastStateHasChangedDate() must return a valid Date; got ${
+            date instanceof Date
+              ? "Invalid Date"
+              : typeof date === "string"
+                ? JSON.stringify(date)
+                : String(date)
+          }`,
+        );
+      }
+      return date;
     }
     throw new InvalidSubjectError("LastStateHasChangedDateInterface", [
       "getLastStateHasChangedDate",

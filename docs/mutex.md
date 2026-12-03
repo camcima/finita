@@ -16,6 +16,8 @@ interface MutexInterface {
 }
 ```
 
+`isAcquired()` reports whether **this mutex instance** holds the lock and must return a boolean **synchronously**. The engine skips acquisition whenever it is truthy, so an async implementation (a Promise is always truthy) would silently disable locking; instead, a non-boolean result makes the operation reject with a `TypeError` before anything runs. Use `isLocked()` to ask whether anyone holds the lock.
+
 ## Table of Contents
 
 - [NullMutex](#nullmutex)
@@ -420,6 +422,10 @@ To recover:
 2. If it still fails, ownership cannot be confirmed. This is expected when the first unlock actually happened, because an ownership-checked unlock then removes nothing. Discard the machine and build a new one from persisted state, for example with `Factory.createStatemachine()`.
 
 A manual `releaseLock()` of a lock the mutex does not claim to hold is still reported to `onReleaseError`, but it never blocks the machine, so defensive releases in `finally` blocks stay safe.
+
+Overlapping releases — two manual `releaseLock()` calls, or a manual call racing an operation's automatic release — share one underlying release and its outcome, in both `Statemachine` and `LockAdapterMutex`. Without this, the second call would release again, an ownership-checked lock would refuse it (the first call already freed the lock), and the machine would be left blocked although it holds nothing.
+
+A mutex whose `isAcquired()` throws during a release is treated as holding the lock: the release failure is reported as above and later operations reject with `LockOwnershipUncertainError` until a release succeeds.
 
 ## Manual Lock Management
 

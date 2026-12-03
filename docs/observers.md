@@ -78,6 +78,19 @@ ctx.enqueue("nextEvent", new Map([["key", "value"]]));
 
 `enqueue()` never runs inline — the event is appended to the FIFO queue and runs as its own top-level operation after the current operation (and all queued auto-follow-on transitions) completes.
 
+Two optional guards skip an enqueued event that has gone stale by the time it is dequeued:
+
+```typescript
+// Skip unless the machine is still in "b" (compares the state name only).
+ctx.enqueue("next", undefined, "b");
+
+// Skip unless the machine is still in the very entry of the state this frame
+// entered — leaving "b" and coming back, even within one operation, makes it stale.
+ctx.enqueue("next", undefined, frame.toState.getName(), { ifSameEntry: true });
+```
+
+Each enqueued operation is one link deeper in a chain. A chain longer than `maxChainDepth` (default `100`) is cut with `ChainDepthExceededError`, reported to `onChainedOperationError` — this is what stops observers that enqueue each other in a cycle, which neither `maxAutomaticHops` nor `maxQueueLength` can bound.
+
 ### Completion boundary
 
 `await sm.triggerEvent(...)` (and `checkTransitions`) resolves when **that
@@ -149,7 +162,7 @@ sequenceDiagram
 
 **Import:** `import { CallbackObserver } from '@camcima/finita'`
 
-Wraps a plain function as an event observer. This is the standard way to attach commands to state events.
+Wraps a plain function as an event observer. This is the standard way to attach commands to state events. Event commands run before guards, and the first one that throws stops the rest; see [Timing and errors](#timing-and-errors).
 
 ### What It Does
 
@@ -212,6 +225,8 @@ An `AfterTransitionObserver` that synchronizes the current state name back to th
 
 On every state change, this observer calls `subject.setCurrentStateName()` with the new state name. This is useful for persisting state to a database or keeping the subject's status property in sync.
 
+`setCurrentStateName()` may be async. The observer returns its promise, so the engine awaits the write before the operation releases the lock and before `await sm.triggerEvent(...)` resolves — another worker cannot acquire the lock and read the old state while the write is in flight. A rejected write rejects the caller's promise like any after-observer error; the transition stays committed.
+
 ### Constructor
 
 ```typescript
@@ -227,7 +242,7 @@ new StatefulStatusChanger<TSubject extends StatefulInterface>(subject?: TSubject
 ```typescript
 interface StatefulInterface {
   getCurrentStateName(): string;
-  setCurrentStateName(name: string): void;
+  setCurrentStateName(name: string): MaybePromise<void>;
 }
 ```
 
@@ -250,7 +265,8 @@ class Order implements StatefulInterface {
 
   setCurrentStateName(name: string): void {
     this.status = name;
-    // Could also persist to database here
+    // May also be async (e.g. `async ... { await db.save(...) }`): the
+    // engine awaits it before releasing the lock.
   }
 }
 
@@ -302,13 +318,14 @@ new OnEnterObserver(eventName?: string)
 
 1. After a state change, `notify(frame, ctx)` is called
 2. It checks if `frame.toState.hasEvent(eventName)` is `true`
-3. If yes, it calls `ctx.enqueue(eventName, context, frame.toState.getName())` to schedule the event
+3. If yes, it calls `ctx.enqueue(eventName, context, frame.toState.getName(), { ifSameEntry: true })` to schedule the event
 4. The enqueued event runs after the current top-level operation drains
-5. **The event only fires if the machine is still in `frame.toState` when the queue drains** — states passed through transiently by automatic transitions in the same operation do not fire `onEnter`
+5. **The event only fires if the machine is still in the same entry of `frame.toState` when the queue drains** — states passed through transiently by automatic transitions in the same operation do not fire `onEnter`, and a state left and re-entered several times (such as a retry loop) fires it once, for the entry the machine comes to rest in
+6. `onEnter` transitions that lead back to each other form an endless chain; `maxChainDepth` cuts it with `ChainDepthExceededError`
 
 > **v3 behavior change:** In v2, `OnEnterObserver` ran the chained event inline (with potential reentrancy). In v3 it enqueues — observers registered after `OnEnterObserver` see the original transition's frame, not the chained one. The final state after the full queue drains is identical, but intermediate observer state differs.
 >
-> The `ifStateName` guard (`frame.toState.getName()`) prevents a stale `onEnter` from firing when the machine was carried through that state by an automatic transition and has since moved on.
+> The `ifStateName` guard (`frame.toState.getName()`) together with `ifSameEntry` prevents a stale `onEnter` from firing when the machine was carried through that state by an automatic transition and has since moved on, or has re-entered it since.
 
 ### Example: Running Commands on State Entry
 
@@ -389,6 +406,23 @@ An `AfterTransitionObserver` that logs every state change to a `LoggerInterface`
 ### What It Does
 
 On every state change, it constructs a descriptive log message including the source state, target state, event name, and condition name, reading these from the `TransitionFrame`. It passes this to the logger along with a context object.
+
+### Log Context
+
+The context holds names and scalars only, so it is safe to serialize:
+
+| Key           | Type             | Value                                             |
+| ------------- | ---------------- | ------------------------------------------------- |
+| `fromState`   | `string`         | Source state name                                 |
+| `toState`     | `string`         | Target state name                                 |
+| `event`       | `string \| null` | Event name, or `null` for an automatic transition |
+| `condition`   | `string \| null` | Condition name, or `null` if unguarded            |
+| `weight`      | `number`         | Transition weight                                 |
+| `machineName` | `string \| null` | The process name                                  |
+
+The subject and the live state, event and transition objects are deliberately left out. A structured logger that serializes its context would otherwise walk into host-supplied condition instances and log their fields, such as API tokens. To log subject identity, attach a custom observer that closes over the subject.
+
+> **Behavior change:** earlier versions put the live `fromState`, `toState`, `event` and `transition` objects in the context. Code that read properties of those objects from the log context must switch to the names above.
 
 ### Constructor
 
@@ -485,6 +519,16 @@ class SendEmailCommand implements Observer {
 
 process.getState("shipped").getEvent("ship").attach(new SendEmailCommand());
 ```
+
+### Timing and errors
+
+Event observers run when the machine resolves the event, **before any guard is evaluated** and whether or not a transition then fires. They run one at a time, in attach order.
+
+- **The first observer that throws stops the rest.** The operation rejects with that error, and no guard or transition runs.
+- **Nothing is rolled back.** Observers that already ran keep their side effects.
+- **A retry runs every observer again**, including the ones that succeeded the first time.
+
+So make event commands idempotent, or move side effects that must happen exactly once per committed transition (charging a card, sending an email) into an [`AfterTransitionObserver`](#aftertransitionobserver), which runs only after a transition commits. Note that the `SendEmailCommand` above also runs when the event fires but no transition commits — for example when a guard rejects it.
 
 > **Event observers are shared by every machine built from the process.** `Event` objects live on the `Process` graph, and neither `Statemachine` nor `Factory` clones it. Attaching a command "for one order" attaches it to every machine that uses that process, so attach event commands once at setup and read the per-transition subject from `args[0]` (as above) rather than closing over one subject. For behavior that belongs to a single machine, use `attachAfter`/`attachBefore` on that machine instead.
 

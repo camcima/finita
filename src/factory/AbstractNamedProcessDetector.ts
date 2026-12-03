@@ -1,6 +1,7 @@
 import type { ProcessDetectorInterface } from "../interfaces/ProcessDetectorInterface.js";
 import type { ProcessInterface } from "../interfaces/ProcessInterface.js";
 import { ProcessNotFoundError } from "../error/ProcessNotFoundError.js";
+import { DuplicateProcessError } from "../error/DuplicateProcessError.js";
 
 export abstract class AbstractNamedProcessDetector<
   TSubject = unknown,
@@ -9,8 +10,18 @@ export abstract class AbstractNamedProcessDetector<
 
   protected abstract detectProcessName(subject: TSubject): string;
 
+  /**
+   * Registers a process under process.getName(). Re-registering the same
+   * instance is a no-op; registering a different process under a name that
+   * is already taken throws DuplicateProcessError.
+   */
   addProcess(process: ProcessInterface): void {
-    this.processes.set(process.getName(), process);
+    const name = process.getName();
+    const existing = this.processes.get(name);
+    if (existing !== undefined && existing !== process) {
+      throw new DuplicateProcessError(name);
+    }
+    this.processes.set(name, process);
   }
 
   hasProcess(name: string): boolean {

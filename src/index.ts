@@ -23,6 +23,7 @@ export type {
   ObservableSubject,
   AfterTransitionObserver,
   EnqueueContext,
+  EnqueueOptions,
   BeforeTransitionObserver,
   ConditionInterface,
   EventInterface,
@@ -116,6 +117,7 @@ export {
   LockCanNotBeReleasedError,
   LockOwnershipUncertainError,
   DuplicateStateError,
+  DuplicateProcessError,
   ProcessFinalizedError,
   GraphValidationError,
   DuplicateTransitionError,
@@ -127,6 +129,8 @@ export {
   AutomaticTransitionCycleError,
   ReentrancyError,
   QueueLimitExceededError,
+  ChainDepthExceededError,
+  MissingStateError,
 } from "./error/index.js";
 export type {
   GraphValidationCode,
