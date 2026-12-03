@@ -158,7 +158,8 @@ Detailed documentation for every component:
 - **[Graph](https://github.com/camcima/finita/blob/main/docs/graph.md)** -- GraphBuilder
 - **[Errors](https://github.com/camcima/finita/blob/main/docs/errors.md)** -- WrongEventForStateError, LockCanNotBeAcquiredError, DuplicateStateError, ProcessFinalizedError, GraphValidationError, DuplicateTransitionError
 - **[Interfaces](https://github.com/camcima/finita/blob/main/docs/interfaces.md)** -- All TypeScript interfaces
-- **[Migration Guide](https://github.com/camcima/finita/blob/main/docs/migration/v2-to-v3.md)** -- Upgrading from v2 to v3
+- **[Migration Guide (v4 to v5)](https://github.com/camcima/finita/blob/main/docs/migration/v4-to-v5.md)** -- Upgrading from v4 to v5
+- **[Migration Guide (v2 to v3)](https://github.com/camcima/finita/blob/main/docs/migration/v2-to-v3.md)** -- Upgrading from v2 to v3
 
 ## Examples
 

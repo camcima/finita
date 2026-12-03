@@ -1,5 +1,42 @@
 # Changelog
 
+## [5.0.0](https://github.com/camcima/finita/compare/v4.3.0...v5.0.0) (2026-12-03)
+
+Remediation of the 2026-12 deepsec scan ([#97](https://github.com/camcima/finita/pull/97)), plus dropping Node.js 20 ([#89](https://github.com/camcima/finita/pull/89)). Upgrade notes: [v4 to v5 migration guide](https://github.com/camcima/finita/blob/main/docs/migration/v4-to-v5.md).
+
+### ⚠ BREAKING CHANGES
+
+* Node.js 20 is no longer supported; the minimum is now Node.js 22 ([dc7018d](https://github.com/camcima/finita/commit/dc7018d515b4fe315e2cfddeeecd919dd200c616))
+* `TransitionLogger`'s log context holds names and scalars only — `{ fromState, toState, event, condition, weight, machineName }` — instead of the live state, event and transition objects, which leaked host condition internals into structured logs ([42295da](https://github.com/camcima/finita/commit/42295da6483179f62e5a829871df3e0389faa77e))
+* `ProcessBuilder` rejects state, event and condition names containing control characters or line breaks (tab, `\n`, `\r`, NUL, DEL, NEL, U+2028, U+2029) ([42295da](https://github.com/camcima/finita/commit/42295da6483179f62e5a829871df3e0389faa77e))
+
+### Features
+
+* add `maxChainDepth` and `ChainDepthExceededError`: operations chained by after-observers (such as `onEnter` cycles) are cut off after 100 links instead of looping forever ([42295da](https://github.com/camcima/finita/commit/42295da6483179f62e5a829871df3e0389faa77e))
+* add `EnqueueOptions.ifSameEntry` to skip a chained operation once the machine has committed another transition ([42295da](https://github.com/camcima/finita/commit/42295da6483179f62e5a829871df3e0389faa77e))
+* add opt-in `onMissingState: "throw"` to `Factory`, rejecting subjects with no stored state with the new `MissingStateError` ([42295da](https://github.com/camcima/finita/commit/42295da6483179f62e5a829871df3e0389faa77e))
+* add `DuplicateProcessError`: `addProcess` rejects a different process registered under a taken name ([42295da](https://github.com/camcima/finita/commit/42295da6483179f62e5a829871df3e0389faa77e))
+
+### Bug Fixes
+
+* fire `onEnter` once per entry, not once per pass through a re-entered state ([42295da](https://github.com/camcima/finita/commit/42295da6483179f62e5a829871df3e0389faa77e))
+* share overlapping lock releases, so a racing second release no longer leaves the machine stuck with `LockOwnershipUncertainError` ([42295da](https://github.com/camcima/finita/commit/42295da6483179f62e5a829871df3e0389faa77e))
+* settle the caller's promise, keep draining the queue and avoid an unhandled rejection when a mutex's `isAcquired()` throws during release ([42295da](https://github.com/camcima/finita/commit/42295da6483179f62e5a829871df3e0389faa77e))
+* await an async `setCurrentStateName` inside the lock window, so a database write cannot land after the lock is released ([42295da](https://github.com/camcima/finita/commit/42295da6483179f62e5a829871df3e0389faa77e))
+* fail closed when `MutexInterface.isAcquired()` does not return a boolean, instead of silently skipping the lock ([42295da](https://github.com/camcima/finita/commit/42295da6483179f62e5a829871df3e0389faa77e))
+* reject a re-entrant `whenIdle()` instead of throwing synchronously ([42295da](https://github.com/camcima/finita/commit/42295da6483179f62e5a829871df3e0389faa77e))
+* return a re-iterable snapshot from `getStates()`, and make filter results re-iterable ([42295da](https://github.com/camcima/finita/commit/42295da6483179f62e5a829871df3e0389faa77e))
+* validate `Timeout`'s duration and the subject's last-change date instead of failing silently ([42295da](https://github.com/camcima/finita/commit/42295da6483179f62e5a829871df3e0389faa77e))
+* fold every line break in Mermaid labels and escape `#`, so names cannot inject Mermaid statements ([42295da](https://github.com/camcima/finita/commit/42295da6483179f62e5a829871df3e0389faa77e))
+* decide `WeightTransition` on the weight it validated ([42295da](https://github.com/camcima/finita/commit/42295da6483179f62e5a829871df3e0389faa77e))
+* keep function source code out of diagram labels and log messages ([42295da](https://github.com/camcima/finita/commit/42295da6483179f62e5a829871df3e0389faa77e))
+* report what is actually wrong with a subject `StatefulStateNameDetector` rejects, including a non-string stored state ([42295da](https://github.com/camcima/finita/commit/42295da6483179f62e5a829871df3e0389faa77e))
+
+### Documentation
+
+* add the [v4 to v5 migration guide](https://github.com/camcima/finita/blob/main/docs/migration/v4-to-v5.md)
+* document the error contract for event observers, and that the operation context `Map` is passed by reference ([42295da](https://github.com/camcima/finita/commit/42295da6483179f62e5a829871df3e0389faa77e))
+
 ## [4.3.0](https://github.com/camcima/finita/compare/v4.2.0...v4.3.0) (2026-09-27)
 
 Remediation of the 2026-09 principal architecture review ([#74](https://github.com/camcima/finita/pull/74), [#76](https://github.com/camcima/finita/pull/76)). Full notes: [v4.3.0 release](https://github.com/camcima/finita/releases/tag/v4.3.0).
