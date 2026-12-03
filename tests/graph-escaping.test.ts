@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { ProcessBuilder, GraphBuilder } from "../src/index.js";
+import type { StateInterface, TransitionInterface } from "../src/index.js";
 
 describe("GraphBuilder escaping", () => {
   it("escapes backslashes in DOT output", () => {
@@ -29,57 +30,84 @@ describe("GraphBuilder escaping", () => {
   });
 });
 
-describe("Mermaid line-terminator injection", () => {
-  const injected = "Draft\n  s_x --> s_y : FORGED\n  %%";
+/**
+ * ProcessBuilder rejects control characters in names, but GraphBuilder also
+ * renders states, transitions and observers that never went through the
+ * builder (custom StateInterface implementations). These tests feed it such
+ * names directly by wrapping real graph objects.
+ */
+const renamedState = (
+  state: StateInterface,
+  name: string,
+  transitions?: TransitionInterface[],
+): StateInterface =>
+  Object.create(state, {
+    getName: { value: () => name },
+    ...(transitions ? { getTransitions: { value: () => transitions } } : {}),
+  }) as StateInterface;
 
-  const mermaidFor = (build: (b: ProcessBuilder) => ProcessBuilder) => {
+const withEventName = (
+  transition: TransitionInterface,
+  eventName: string,
+): TransitionInterface =>
+  Object.create(transition, {
+    getEventName: { value: () => eventName },
+  }) as TransitionInterface;
+
+describe("Mermaid line-terminator injection", () => {
+  const base = () =>
+    new ProcessBuilder("p")
+      .addState("a", { initial: true })
+      .addState("b")
+      .addTransition("a", "b", { event: "go" })
+      .build();
+
+  const mermaidOf = (...states: StateInterface[]) => {
     const gb = new GraphBuilder();
-    gb.addStates(build(new ProcessBuilder("p")).build().getStates());
+    gb.addStates(states);
     return gb.toMermaid();
   };
+
+  const lines = (out: string) => out.split(/\r\n|[\n\r\u2028\u2029]/);
 
   it.each(["\n", "\r", "\r\n", "\u2028", "\u2029"])(
     "keeps a node label containing %j on one line",
     (eol) => {
-      const out = mermaidFor((b) =>
-        b.addState(`Draft${eol}  s_x --> s_y : FORGED`, { initial: true }),
+      const p = new ProcessBuilder("p")
+        .addState("a", { initial: true })
+        .build();
+      const out = mermaidOf(
+        renamedState(p.getState("a"), `Draft${eol}  s_x --> s_y : FORGED`),
       );
       // stateDiagram-v2, direction, one node: exactly three lines.
-      expect(out.split(/\r\n|[\n\r\u2028\u2029]/)).toHaveLength(3);
+      expect(lines(out)).toHaveLength(3);
       expect(out).not.toMatch(/^\s*s_x --> s_y/m);
     },
   );
 
   it("keeps an edge label with injected statements on one line", () => {
-    const out = mermaidFor((b) =>
-      b
-        .addState("a", { initial: true })
-        .addState("b")
-        .addTransition("a", "b", { event: "go\r  s_x --> s_y : FORGED" }),
+    const p = base();
+    const a = p.getState("a");
+    const [go] = Array.from(a.getTransitions());
+    const out = mermaidOf(
+      renamedState(a, "a", [withEventName(go!, "go\r  s_x --> s_y : FORGED")]),
     );
-    const lines = out.split(/\r\n|[\n\r\u2028\u2029]/);
+    const all = lines(out);
     // header (2) + two nodes + one edge
-    expect(lines).toHaveLength(5);
-    expect(lines[4]).toMatch(/^ {2}s_a --> s_b : /);
+    expect(all).toHaveLength(5);
+    expect(all[4]).toMatch(/^ {2}s_a --> s_b : /);
   });
 
   it("still joins multi-part edge labels with ' / '", () => {
-    const out = mermaidFor((b) =>
-      b
-        .addState("a", { initial: true })
-        .addState("b")
-        .addTransition("a", "b", { event: "go" }),
+    expect(mermaidOf(base().getState("a"))).toContain(
+      "s_a --> s_b : E: go / W: 1",
     );
-    expect(out).toContain("s_a --> s_b : E: go / W: 1");
   });
 
   it("escapes # so a literal entity in a name is not decoded", () => {
-    const out = mermaidFor((b) => b.addState("a#quot;b", { initial: true }));
-    expect(out).toContain('"a#35;quot;b"');
-  });
-
-  it("does not let a node label inject, regression sample", () => {
-    const out = mermaidFor((b) => b.addState(injected, { initial: true }));
-    expect(out).not.toContain("\n  s_x --> s_y : FORGED");
+    const p = new ProcessBuilder("p")
+      .addState("a#quot;b", { initial: true })
+      .build();
+    expect(mermaidOf(p.getState("a#quot;b"))).toContain('"a#35;quot;b"');
   });
 });

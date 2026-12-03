@@ -37,6 +37,12 @@ new ProcessBuilder<TSubject = unknown>(processName: string)
 | `addTransition(from, to, options?)` | `this`      | Declares a directed edge between two declared states                                                                                                                    |
 | `build(options?)`                   | `Process`   | Validates and freezes the graph. May only be called once **successfully** — a failed build leaves the builder open so the error can be corrected and `build()` retried. |
 
+### Name rules
+
+State, event and condition names must be non-empty, must not start or end with whitespace, and must not contain control characters or line breaks: C0 controls (including tab, `\n`, `\r` and NUL), DEL, C1 controls (including NEL, U+0085), U+2028 and U+2029. A name that breaks a rule throws `GraphValidationError` with code `invalidStateName`, `invalidEventName` or `invalidConditionName`. Names end up in diagrams, error messages and log lines, where a line break could forge content and a NUL could truncate it. Interior spaces, punctuation and non-ASCII letters are fine.
+
+> **Behavior change:** earlier versions accepted control characters and line breaks inside names.
+
 ### `addState` options
 
 | Option     | Type                      | Default | Description                              |
