@@ -25,9 +25,14 @@ export class WeightTransition<
   selectTransition(
     transitions: Iterable<TransitionInterface<TSubject>>,
   ): TransitionInterface<TSubject> | null {
-    const all = Array.from(transitions);
+    // Read each weight exactly once: the value that is validated must be the
+    // value that decides, even for a custom getWeight() that is not pure.
+    const weighed: Array<{
+      transition: TransitionInterface<TSubject>;
+      weight: number;
+    }> = [];
     let maxWeight = Number.NEGATIVE_INFINITY;
-    for (const transition of all) {
+    for (const transition of transitions) {
       const weight = transition.getWeight();
       if (!Number.isFinite(weight)) {
         throw new RangeError(
@@ -35,10 +40,11 @@ export class WeightTransition<
         );
       }
       if (weight > maxWeight) maxWeight = weight;
+      weighed.push({ transition, weight });
     }
-    const best = all.filter(
-      (transition) => maxWeight - transition.getWeight() < this.epsilon,
-    );
+    const best = weighed
+      .filter(({ weight }) => maxWeight - weight < this.epsilon)
+      .map(({ transition }) => transition);
     return this.innerSelector.selectTransition(best);
   }
 }
