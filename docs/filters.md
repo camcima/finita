@@ -1,6 +1,6 @@
 # Filters
 
-Filters are static functions that produce subsets of states or transitions based on specific criteria. Most filters are sync generators (`function*`) that return `Iterable<T>`, making them lazy and composable. The exception is `ActiveTransitionFilter`, which is an async method returning `Promise<TransitionInterface[]>` because transition conditions may be asynchronous.
+Filters are static functions that produce subsets of states or transitions based on specific criteria. Most filters return a lazy `Iterable<T>`, making them composable. The result is also re-iterable: each `for...of` (or `Array.from`) re-reads the input, so it can be traversed any number of times as long as the input can — `process.getStates()` and `state.getTransitions()` both return re-iterable snapshots. The exception is `ActiveTransitionFilter`, which is an async method returning `Promise<TransitionInterface[]>` because transition conditions may be asynchronous.
 
 All filters follow the same pattern: a static `filter()` method that takes an iterable and returns matching items.
 

@@ -303,13 +303,13 @@ A process defines a complete workflow as a named, frozen collection of states. I
 
 ### Methods
 
-| Method              | Return Type                | Description               |
-| ------------------- | -------------------------- | ------------------------- |
-| `getName()`         | `string`                   | Returns the process name  |
-| `getInitialState()` | `StateInterface`           | Returns the initial state |
-| `getStates()`       | `Iterable<StateInterface>` | Returns all states        |
-| `getState(name)`    | `StateInterface`           | Returns a state by name   |
-| `hasState(name)`    | `boolean`                  | Checks if a state exists  |
+| Method              | Return Type                | Description                                  |
+| ------------------- | -------------------------- | -------------------------------------------- |
+| `getName()`         | `string`                   | Returns the process name                     |
+| `getInitialState()` | `StateInterface`           | Returns the initial state                    |
+| `getStates()`       | `Iterable<StateInterface>` | Returns a re-iterable snapshot of all states |
+| `getState(name)`    | `StateInterface`           | Returns a state by name                      |
+| `hasState(name)`    | `boolean`                  | Checks if a state exists                     |
 
 ### Immutability
 

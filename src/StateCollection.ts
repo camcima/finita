@@ -13,8 +13,9 @@ export class StateCollection implements StateCollectionInterface {
     this.states = map;
   }
 
+  /** Snapshot — re-iterable, and mutating it does not change the collection. */
   getStates(): Iterable<StateInterface> {
-    return this.states.values();
+    return Array.from(this.states.values());
   }
 
   getState(name: string): StateInterface {
