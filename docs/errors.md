@@ -455,7 +455,7 @@ Thrown by `AbstractNamedProcessDetector.detectProcess(subject)` when no process 
 
 **Import:** `import { InvalidSubjectError } from '@camcima/finita'`
 
-Thrown by `StatefulStateNameDetector.detectCurrentStateName(subject)` and by the `Timeout` condition when the subject does not satisfy the expected interface — a required member is missing, or (for `Timeout`) `getLastStateHasChangedDate()` does not return a valid `Date`, in which case `missingMembers` is empty and the message names the problem.
+Thrown by `StatefulStateNameDetector.detectCurrentStateName(subject)` and by the `Timeout` condition when the subject does not satisfy the expected interface. When a required member is missing, `missingMembers` lists it. When the problem is something else — the subject is not an object at all (`null`, a string, …), or (for `Timeout`) `getLastStateHasChangedDate()` does not return a valid `Date` — `missingMembers` is empty and the message names the problem.
 
 ### Properties
 

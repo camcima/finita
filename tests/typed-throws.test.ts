@@ -225,3 +225,41 @@ describe("typed throws", () => {
     });
   });
 });
+
+describe("StatefulStateNameDetector error accuracy", () => {
+  it.each([
+    ["null", null, /got null/],
+    ["undefined", undefined, /got undefined/],
+    ["a string", "pending", /got a string/],
+  ])(
+    "reports %s as the wrong kind of value, not a missing member",
+    async (_l, subject, msg) => {
+      const { StatefulStateNameDetector } =
+        await import("../src/factory/StatefulStateNameDetector.js");
+      let caught: unknown;
+      try {
+        new StatefulStateNameDetector().detectCurrentStateName(
+          subject as never,
+        );
+      } catch (err) {
+        caught = err;
+      }
+      expect(caught).toBeInstanceOf(InvalidSubjectError);
+      const e = caught as InvalidSubjectError;
+      expect(e.missingMembers).toEqual([]);
+      expect(e.message).toMatch(msg);
+    },
+  );
+
+  it("accepts a callable subject that implements the getter", async () => {
+    const { StatefulStateNameDetector } =
+      await import("../src/factory/StatefulStateNameDetector.js");
+    const subject = Object.assign(() => undefined, {
+      getCurrentStateName: () => "pending",
+      setCurrentStateName: () => undefined,
+    });
+    expect(
+      new StatefulStateNameDetector().detectCurrentStateName(subject),
+    ).toBe("pending");
+  });
+});

@@ -2,20 +2,38 @@ import type { StateNameDetectorInterface } from "../interfaces/StateNameDetector
 import type { StatefulInterface } from "../interfaces/StatefulInterface.js";
 import { InvalidSubjectError } from "../error/InvalidSubjectError.js";
 
-function isStateful(obj: unknown): obj is StatefulInterface {
-  return (
-    typeof obj === "object" &&
-    obj !== null &&
-    "getCurrentStateName" in obj &&
-    typeof (obj as StatefulInterface).getCurrentStateName === "function"
-  );
-}
-
+/**
+ * Only the getter is required here: detection reads the state, and
+ * StatefulStatusChanger (which needs the setter) is attached separately, so
+ * read-only subjects stay valid for detection.
+ */
 export class StatefulStateNameDetector implements StateNameDetectorInterface<StatefulInterface> {
   detectCurrentStateName(subject: StatefulInterface): string | null {
-    if (isStateful(subject)) {
-      return subject.getCurrentStateName();
+    const value: unknown = subject;
+    if (
+      (typeof value !== "object" && typeof value !== "function") ||
+      value === null
+    ) {
+      // Not an object at all: say what it is rather than reporting a
+      // missing member, which would point at the wrong problem.
+      const got =
+        value === null || value === undefined
+          ? String(value)
+          : `a ${typeof value}`;
+      throw new InvalidSubjectError(
+        "StatefulInterface",
+        [],
+        `expected an object with getCurrentStateName(); got ${got}`,
+      );
     }
-    throw new InvalidSubjectError("StatefulInterface", ["getCurrentStateName"]);
+    if (
+      typeof (value as Partial<StatefulInterface>).getCurrentStateName !==
+      "function"
+    ) {
+      throw new InvalidSubjectError("StatefulInterface", [
+        "getCurrentStateName",
+      ]);
+    }
+    return (value as StatefulInterface).getCurrentStateName();
   }
 }
