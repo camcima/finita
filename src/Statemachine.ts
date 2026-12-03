@@ -50,6 +50,8 @@ export class Statemachine<
   private inSyncCallback = false;
   /** Set when releasing a held lock fails; see LockOwnershipUncertainError. */
   private ownershipUncertainty: { err: unknown } | null = null;
+  /** In-flight release shared by overlapping releaseMutex() calls. */
+  private pendingRelease: Promise<{ err: unknown } | null> | null = null;
 
   private readonly beforeObservers: BeforeTransitionObserver<TSubject>[] = [];
   private readonly afterObservers: AfterTransitionObserver<TSubject>[] = [];
@@ -271,7 +273,15 @@ export class Statemachine<
     try {
       while (!this.queue.isEmpty()) {
         const op = this.queue.dequeue()!;
-        await this.runOperation(op);
+        try {
+          await this.runOperation(op);
+        } catch (err) {
+          // runOperation settles op itself; reaching here is an engine
+          // defect. Settle the op (a no-op if already settled) and keep
+          // draining rather than stranding the queue, leaking whenIdle()
+          // waiters and rejecting the fire-and-forget runIfIdle() promise.
+          op.reject(err);
+        }
       }
     } finally {
       this.running = false;
@@ -373,12 +383,34 @@ export class Statemachine<
    * failed release of a lock the mutex did not claim (a defensive manual
    * release) is still reported but changes nothing.
    *
+   * Overlapping calls (a manual releaseLock() racing an operation's
+   * autorelease, or two manual calls) share one underlying release and its
+   * outcome. Otherwise each would decide on its own pre-await isAcquired()
+   * snapshot, and the loser — whose release a correct, owner-checked mutex
+   * refuses because the winner already freed the lock — would mark
+   * ownership uncertain although nothing is held.
+   *
    * @returns null on success, or the failure wrapped for the caller to raise.
    */
-  private async releaseMutex(): Promise<{ err: unknown } | null> {
-    const held = this.mutex.isAcquired();
+  private releaseMutex(): Promise<{ err: unknown } | null> {
+    if (!this.pendingRelease) {
+      const attempt = this.releaseMutexOnce();
+      this.pendingRelease = attempt;
+      const clear = (): void => {
+        if (this.pendingRelease === attempt) this.pendingRelease = null;
+      };
+      attempt.then(clear, clear);
+    }
+    return this.pendingRelease;
+  }
+
+  private async releaseMutexOnce(): Promise<{ err: unknown } | null> {
+    // A mutex whose isAcquired() throws cannot say whether it holds the
+    // lock; assume it does so a failed release fails closed.
+    let held = true;
     let failure: { err: unknown } | null = null;
     try {
+      held = this.mutex.isAcquired();
       if (!(await this.mutex.releaseLock())) {
         failure = { err: new LockCanNotBeReleasedError() };
       }

@@ -6,6 +6,7 @@ export class LockAdapterMutex implements MutexInterface {
   private readonly resourceName: string;
   private acquired = false;
   private pendingAcquire: Promise<boolean> | null = null;
+  private pendingRelease: Promise<boolean> | null = null;
 
   constructor(lockAdapter: LockAdapterInterface, resourceName: string) {
     this.lockAdapter = lockAdapter;
@@ -42,15 +43,34 @@ export class LockAdapterMutex implements MutexInterface {
     return this.pendingAcquire;
   }
 
+  /**
+   * Overlapping calls share one underlying release, mirroring acquireLock():
+   * `acquired` is only cleared after the adapter resolves, so without this a
+   * second caller would still see it set and release a second time. An
+   * owner-checked adapter refuses that second release (the lock is no longer
+   * ours), which reads as a failed release of a held lock and leaves the
+   * machine permanently in the lock-ownership-uncertain state.
+   */
   async releaseLock(): Promise<boolean> {
-    if (this.acquired) {
+    if (this.pendingRelease) {
+      return this.pendingRelease;
+    }
+    if (!this.acquired) {
+      return false;
+    }
+    const attempt = (async () => {
       const result = await this.lockAdapter.releaseLock(this.resourceName);
       if (result) {
         this.acquired = false;
       }
       return result;
-    }
-    return false;
+    })();
+    this.pendingRelease = attempt;
+    const clear = (): void => {
+      if (this.pendingRelease === attempt) this.pendingRelease = null;
+    };
+    attempt.then(clear, clear);
+    return attempt;
   }
 
   isAcquired(): boolean {

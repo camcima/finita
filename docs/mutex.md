@@ -421,6 +421,10 @@ To recover:
 
 A manual `releaseLock()` of a lock the mutex does not claim to hold is still reported to `onReleaseError`, but it never blocks the machine, so defensive releases in `finally` blocks stay safe.
 
+Overlapping releases — two manual `releaseLock()` calls, or a manual call racing an operation's automatic release — share one underlying release and its outcome, in both `Statemachine` and `LockAdapterMutex`. Without this, the second call would release again, an ownership-checked lock would refuse it (the first call already freed the lock), and the machine would be left blocked although it holds nothing.
+
+A mutex whose `isAcquired()` throws during a release is treated as holding the lock: the release failure is reported as above and later operations reject with `LockOwnershipUncertainError` until a release succeeds.
+
 ## Manual Lock Management
 
 By default, the state machine acquires and releases the lock automatically around each `triggerEvent()` or `checkTransitions()` call. You can disable this for batch operations:
