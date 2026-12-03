@@ -369,7 +369,7 @@ Implemented by subjects that persist their current state name.
 ```typescript
 interface StatefulInterface {
   getCurrentStateName(): string;
-  setCurrentStateName(name: string): void;
+  setCurrentStateName(name: string): MaybePromise<void>;
 }
 ```
 

@@ -225,6 +225,8 @@ An `AfterTransitionObserver` that synchronizes the current state name back to th
 
 On every state change, this observer calls `subject.setCurrentStateName()` with the new state name. This is useful for persisting state to a database or keeping the subject's status property in sync.
 
+`setCurrentStateName()` may be async. The observer returns its promise, so the engine awaits the write before the operation releases the lock and before `await sm.triggerEvent(...)` resolves — another worker cannot acquire the lock and read the old state while the write is in flight. A rejected write rejects the caller's promise like any after-observer error; the transition stays committed.
+
 ### Constructor
 
 ```typescript
@@ -240,7 +242,7 @@ new StatefulStatusChanger<TSubject extends StatefulInterface>(subject?: TSubject
 ```typescript
 interface StatefulInterface {
   getCurrentStateName(): string;
-  setCurrentStateName(name: string): void;
+  setCurrentStateName(name: string): MaybePromise<void>;
 }
 ```
 
@@ -263,7 +265,8 @@ class Order implements StatefulInterface {
 
   setCurrentStateName(name: string): void {
     this.status = name;
-    // Could also persist to database here
+    // May also be async (e.g. `async ... { await db.save(...) }`): the
+    // engine awaits it before releasing the lock.
   }
 }
 

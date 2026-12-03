@@ -247,7 +247,7 @@ new StatefulStateNameDetector();
 ```typescript
 interface StatefulInterface {
   getCurrentStateName(): string;
-  setCurrentStateName(name: string): void;
+  setCurrentStateName(name: string): MaybePromise<void>;
 }
 ```
 
