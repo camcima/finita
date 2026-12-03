@@ -108,6 +108,18 @@ Two things to know before releasing:
 - **`GITHUB_TOKEN` must be set** for release-it to create the GitHub release. Without it, it falls back to opening a browser URL, and the release has to be created manually (`gh release create`).
 - **Preview first** with `npx release-it <version> --dry-run`, which prints every step and the generated changelog without writing anything.
 
+### Curated changelog entries
+
+A squash-merged PR becomes a single changelog line, which undersells a large PR. To ship a hand-written entry instead, commit the `## [<version>]` section to `CHANGELOG.md` (in the generated format, above the previous release) before releasing, then release with the plugin's file writing turned off and the GitHub release notes taken from that section:
+
+```bash
+GITHUB_TOKEN=$(gh auth token) pnpm release <version> \
+  --plugins.@release-it/conventional-changelog.infile=false \
+  --github.releaseNotes='node scripts/release-notes.mjs ${version}'
+```
+
+Without `infile=false` the plugin would prepend a generated section above yours. The single quotes keep the shell from expanding `${version}`; release-it fills it in. `scripts/release-notes.mjs` fails if the section is missing, so the release stops rather than publishing empty notes. Preview with `--dry-run` as usual.
+
 ## Git Hooks
 
 This project uses [Lefthook](https://github.com/evilmartians/lefthook) to run automated checks on commits. Hooks are installed automatically via the `prepare` script when you run `pnpm install`.
