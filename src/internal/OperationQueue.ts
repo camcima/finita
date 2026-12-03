@@ -4,6 +4,10 @@ export interface QueuedOperation {
   context: Map<string, unknown>;
   /** When set, the op is silently skipped unless the machine is still in this state when the op is dispatched (top of runOperation). */
   ifStateName?: string;
+  /** When set, the op is silently skipped unless the machine's entry sequence still equals this value (EnqueueOptions.ifSameEntry). */
+  ifEntrySeq?: number;
+  /** 0 for caller-initiated operations; parent depth + 1 for ops enqueued via EnqueueContext. */
+  chainDepth: number;
   resolve: () => void;
   reject: (err: unknown) => void;
 }

@@ -6,6 +6,7 @@ export type { Observer, ObservableSubject } from "./Observer.js";
 export type {
   AfterTransitionObserver,
   EnqueueContext,
+  EnqueueOptions,
 } from "./AfterTransitionObserverInterface.js";
 export type { BeforeTransitionObserver } from "./BeforeTransitionObserverInterface.js";
 export type { ConditionInterface } from "./ConditionInterface.js";

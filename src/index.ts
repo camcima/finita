@@ -23,6 +23,7 @@ export type {
   ObservableSubject,
   AfterTransitionObserver,
   EnqueueContext,
+  EnqueueOptions,
   BeforeTransitionObserver,
   ConditionInterface,
   EventInterface,
@@ -127,6 +128,7 @@ export {
   AutomaticTransitionCycleError,
   ReentrancyError,
   QueueLimitExceededError,
+  ChainDepthExceededError,
 } from "./error/index.js";
 export type {
   GraphValidationCode,

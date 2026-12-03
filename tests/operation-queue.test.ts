@@ -5,6 +5,7 @@ import type { QueuedOperation } from "../src/internal/OperationQueue.js";
 const op = (eventName: string): QueuedOperation => ({
   eventName,
   context: new Map(),
+  chainDepth: 0,
   resolve: () => undefined,
   reject: () => undefined,
 });

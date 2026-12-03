@@ -13,9 +13,11 @@ import type { TransitionFrame } from "../interfaces/TransitionFrameInterface.js"
  * after-observers registered after OnEnterObserver still see the original
  * frame, not the chained one.
  *
- * The chained event only fires if the machine is still in the entered state
- * when the queue drains — states passed through transiently by automatic
- * transitions do not fire onEnter.
+ * The chained event only fires if the machine is still in the same entry of
+ * the entered state when the queue drains — states passed through
+ * transiently by automatic transitions do not fire onEnter, and a state the
+ * machine leaves and re-enters several times (e.g. a retry loop) fires it
+ * once, for the entry it comes to rest in.
  */
 export class OnEnterObserver<
   TSubject = unknown,
@@ -34,6 +36,7 @@ export class OnEnterObserver<
         this.eventName,
         new Map(frame.context),
         frame.toState.getName(),
+        { ifSameEntry: true },
       );
     }
   }

@@ -30,6 +30,20 @@ export interface StatemachineOptions<TSubject = unknown> {
    */
   maxAutomaticHops?: number;
   /**
+   * Maximum length of a chain of operations enqueued via
+   * EnqueueContext.enqueue(), where each link is enqueued by an
+   * after-observer of the previous link's transition (OnEnterObserver is
+   * the built-in example). The first chained op has depth 1; an op deeper
+   * than this limit is rejected with ChainDepthExceededError, reported
+   * through onChainedOperationError, and the chain ends there. Guards
+   * against observers that enqueue each other in a cycle, which neither
+   * maxAutomaticHops nor maxQueueLength bounds. Transitions committed
+   * before the limit is hit are NOT rolled back. Must be a positive
+   * integer; constructing a Statemachine with a value < 1 throws a
+   * RangeError. Defaults to 100.
+   */
+  maxChainDepth?: number;
+  /**
    * Called when an operation chained via EnqueueContext.enqueue() fails.
    * Chained operations are not awaited by the caller whose transition
    * enqueued them, so without this hook their errors are discarded.

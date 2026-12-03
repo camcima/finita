@@ -19,6 +19,7 @@ Custom error classes thrown by the state machine.
 - [InvalidSubjectError](#invalidsubjecterror)
 - [AmbiguousTransitionError](#ambiguoustransitionerror)
 - [AutomaticTransitionCycleError](#automatictransitioncycleerror)
+- [ChainDepthExceededError](#chaindepthexceedederror)
 - [ReentrancyError](#reentrancyerror)
 
 ---
@@ -508,6 +509,31 @@ Concretely, the error is thrown on the automatic hop _after_ `maxAutomaticHops` 
 | `stateName` | `string`                     | The last target state when the hop limit was exceeded |
 | `hopLimit`  | `number`                     | The `maxAutomaticHops` value that was exceeded        |
 | `name`      | `string`                     | `'AutomaticTransitionCycleError'`                     |
+
+---
+
+## ChainDepthExceededError
+
+**Import:** `import { ChainDepthExceededError } from '@camcima/finita'`
+
+Rejects an operation chained via `EnqueueContext.enqueue()` when the chain it belongs to is longer than the `maxChainDepth` limit (default `100`). A chain starts with a caller's `triggerEvent()` / `checkTransitions()`; every operation an after-observer enqueues is one link deeper than the operation whose transition fired the observer. The first chained operation has depth `1`.
+
+This is the guard against after-observers that enqueue each other in a cycle — for example two states whose `onEnter` transitions lead back to each other. `maxAutomaticHops` cannot catch that (each link is a separate operation driven by a named event) and neither can `maxQueueLength` (each link enqueues exactly one successor, so at most one operation is ever pending).
+
+Chained operations are not awaited by any caller, so this error reaches you through the `onChainedOperationError` hook. The chain stops at the rejected operation; the machine stays usable.
+
+**Partial-commit caveat:** transitions committed by earlier links of the chain are **not** rolled back.
+
+To allow a longer but still bounded chain, pass a higher limit: `new Statemachine(subject, process, { maxChainDepth: 500 })`. The value must be a positive integer; constructing a `Statemachine` with a value below `1` (or a non-integer) throws a `RangeError`.
+
+### Properties
+
+| Property     | Type                   | Description                                 |
+| ------------ | ---------------------- | ------------------------------------------- |
+| `code`       | `"chainDepthExceeded"` | Discriminator                               |
+| `eventName`  | `string \| null`       | The event of the rejected chained operation |
+| `depthLimit` | `number`               | The `maxChainDepth` value that was exceeded |
+| `name`       | `string`               | `'ChainDepthExceededError'`                 |
 
 ---
 

@@ -15,6 +15,7 @@ export { AmbiguousTransitionError } from "./AmbiguousTransitionError.js";
 export { AutomaticTransitionCycleError } from "./AutomaticTransitionCycleError.js";
 export { ReentrancyError } from "./ReentrancyError.js";
 export { QueueLimitExceededError } from "./QueueLimitExceededError.js";
+export { ChainDepthExceededError } from "./ChainDepthExceededError.js";
 export type { GraphValidationCode } from "./GraphValidationError.js";
 export type { DuplicateTransitionConflict } from "./DuplicateTransitionError.js";
 export type { AmbiguousTransitionCandidate } from "./AmbiguousTransitionError.js";

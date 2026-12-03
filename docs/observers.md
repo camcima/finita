@@ -78,6 +78,19 @@ ctx.enqueue("nextEvent", new Map([["key", "value"]]));
 
 `enqueue()` never runs inline — the event is appended to the FIFO queue and runs as its own top-level operation after the current operation (and all queued auto-follow-on transitions) completes.
 
+Two optional guards skip an enqueued event that has gone stale by the time it is dequeued:
+
+```typescript
+// Skip unless the machine is still in "b" (compares the state name only).
+ctx.enqueue("next", undefined, "b");
+
+// Skip unless the machine is still in the very entry of the state this frame
+// entered — leaving "b" and coming back, even within one operation, makes it stale.
+ctx.enqueue("next", undefined, frame.toState.getName(), { ifSameEntry: true });
+```
+
+Each enqueued operation is one link deeper in a chain. A chain longer than `maxChainDepth` (default `100`) is cut with `ChainDepthExceededError`, reported to `onChainedOperationError` — this is what stops observers that enqueue each other in a cycle, which neither `maxAutomaticHops` nor `maxQueueLength` can bound.
+
 ### Completion boundary
 
 `await sm.triggerEvent(...)` (and `checkTransitions`) resolves when **that
@@ -302,13 +315,14 @@ new OnEnterObserver(eventName?: string)
 
 1. After a state change, `notify(frame, ctx)` is called
 2. It checks if `frame.toState.hasEvent(eventName)` is `true`
-3. If yes, it calls `ctx.enqueue(eventName, context, frame.toState.getName())` to schedule the event
+3. If yes, it calls `ctx.enqueue(eventName, context, frame.toState.getName(), { ifSameEntry: true })` to schedule the event
 4. The enqueued event runs after the current top-level operation drains
-5. **The event only fires if the machine is still in `frame.toState` when the queue drains** — states passed through transiently by automatic transitions in the same operation do not fire `onEnter`
+5. **The event only fires if the machine is still in the same entry of `frame.toState` when the queue drains** — states passed through transiently by automatic transitions in the same operation do not fire `onEnter`, and a state left and re-entered several times (such as a retry loop) fires it once, for the entry the machine comes to rest in
+6. `onEnter` transitions that lead back to each other form an endless chain; `maxChainDepth` cuts it with `ChainDepthExceededError`
 
 > **v3 behavior change:** In v2, `OnEnterObserver` ran the chained event inline (with potential reentrancy). In v3 it enqueues — observers registered after `OnEnterObserver` see the original transition's frame, not the chained one. The final state after the full queue drains is identical, but intermediate observer state differs.
 >
-> The `ifStateName` guard (`frame.toState.getName()`) prevents a stale `onEnter` from firing when the machine was carried through that state by an automatic transition and has since moved on.
+> The `ifStateName` guard (`frame.toState.getName()`) together with `ifSameEntry` prevents a stale `onEnter` from firing when the machine was carried through that state by an automatic transition and has since moved on, or has re-entered it since.
 
 ### Example: Running Commands on State Entry
 

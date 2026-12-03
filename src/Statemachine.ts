@@ -23,6 +23,7 @@ import { LockOwnershipUncertainError } from "./error/LockOwnershipUncertainError
 import { AutomaticTransitionCycleError } from "./error/AutomaticTransitionCycleError.js";
 import { ReentrancyError } from "./error/ReentrancyError.js";
 import { QueueLimitExceededError } from "./error/QueueLimitExceededError.js";
+import { ChainDepthExceededError } from "./error/ChainDepthExceededError.js";
 import { isPromiseLike } from "./util/index.js";
 
 export class Statemachine<
@@ -38,7 +39,10 @@ export class Statemachine<
 
   private autoreleaseLock: boolean;
   private readonly maxAutomaticHops: number;
+  private readonly maxChainDepth: number;
   private readonly maxQueueLength: number;
+  /** Incremented on every committed transition; identifies the current state entry (EnqueueOptions.ifSameEntry). */
+  private entrySeq = 0;
 
   private readonly queue = new OperationQueue();
   private running = false;
@@ -75,6 +79,13 @@ export class Statemachine<
       );
     }
     this.maxAutomaticHops = hops;
+    const chainDepth = options.maxChainDepth ?? 100;
+    if (!Number.isInteger(chainDepth) || chainDepth < 1) {
+      throw new RangeError(
+        `maxChainDepth must be a positive integer; got ${String(options.maxChainDepth)}`,
+      );
+    }
+    this.maxChainDepth = chainDepth;
     const maxQueue = options.maxQueueLength ?? Infinity;
     if (
       maxQueue !== Infinity &&
@@ -177,14 +188,14 @@ export class Statemachine<
   triggerEvent(name: string, context?: Map<string, unknown>): Promise<void> {
     return new Promise<void>((resolve, reject) => {
       this.assertNotReentrant(`triggerEvent("${name}")`);
-      this.enqueueOperation(name, context, resolve, reject);
+      this.enqueueOperation(name, context, resolve, reject, { chainDepth: 0 });
     });
   }
 
   checkTransitions(context?: Map<string, unknown>): Promise<void> {
     return new Promise<void>((resolve, reject) => {
       this.assertNotReentrant("checkTransitions()");
-      this.enqueueOperation(null, context, resolve, reject);
+      this.enqueueOperation(null, context, resolve, reject, { chainDepth: 0 });
     });
   }
 
@@ -237,7 +248,7 @@ export class Statemachine<
     context: Map<string, unknown> | undefined,
     resolve: () => void,
     reject: (err: unknown) => void,
-    ifStateName?: string,
+    chain: Pick<QueuedOperation, "chainDepth" | "ifStateName" | "ifEntrySeq">,
   ): void {
     if (this.queue.size() >= this.maxQueueLength) {
       throw new QueueLimitExceededError(this.maxQueueLength, eventName);
@@ -245,7 +256,7 @@ export class Statemachine<
     this.queue.enqueue({
       eventName,
       context: context ?? new Map(),
-      ifStateName,
+      ...chain,
       resolve,
       reject,
     });
@@ -293,6 +304,18 @@ export class Statemachine<
       return;
     }
 
+    if (op.ifEntrySeq !== undefined && this.entrySeq !== op.ifEntrySeq) {
+      // Stale chained op — the machine committed another transition (it may
+      // have left and re-entered the same state) since the op was enqueued.
+      op.resolve();
+      return;
+    }
+
+    if (op.chainDepth > this.maxChainDepth) {
+      op.reject(new ChainDepthExceededError(op.eventName, this.maxChainDepth));
+      return;
+    }
+
     // If the caller has already acquired the mutex (e.g. manual lock
     // management with autoreleaseLock: false), don't reacquire — many
     // mutex implementations (database advisory locks, redis SET NX, etc.)
@@ -314,7 +337,7 @@ export class Statemachine<
       const event =
         op.eventName !== null ? this.resolveEvent(op.eventName) : null;
 
-      await this.processOperation(event, op.context);
+      await this.processOperation(event, op.context, op.chainDepth);
     } catch (err) {
       failure = { err };
     } finally {
@@ -407,6 +430,7 @@ export class Statemachine<
   private async processOperation(
     initialEvent: EventInterface | null,
     context: Map<string, unknown>,
+    chainDepth: number,
   ): Promise<void> {
     let event = initialEvent;
     let automaticHops = 0;
@@ -486,10 +510,11 @@ export class Statemachine<
         // Commit.
         this.lastState = this.currentState;
         this.currentState = target;
+        const entrySeq = ++this.entrySeq;
 
         // After phase — collect errors, notify all, then rethrow.
         const enqueueCtx: EnqueueContext = {
-          enqueue: (chainedEventName, chainedCtx, ifStateName) => {
+          enqueue: (chainedEventName, chainedCtx, ifStateName, options) => {
             this.enqueueOperation(
               chainedEventName,
               chainedCtx,
@@ -505,7 +530,11 @@ export class Statemachine<
                   }),
                 );
               },
-              ifStateName,
+              {
+                chainDepth: chainDepth + 1,
+                ifStateName,
+                ifEntrySeq: options?.ifSameEntry ? entrySeq : undefined,
+              },
             );
           },
         };

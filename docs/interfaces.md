@@ -256,14 +256,26 @@ interface EnqueueContext {
   /**
    * @param ifStateName When provided, the enqueued event is silently skipped
    * unless the machine is still in that state when the operation is dequeued.
+   * Only the name is compared: leaving and re-entering the state satisfies it.
    */
   enqueue(
     event: string,
     context?: Map<string, unknown>,
     ifStateName?: string,
+    options?: EnqueueOptions,
   ): void;
 }
+
+interface EnqueueOptions {
+  /**
+   * Skip the event if the machine has committed any transition since the one
+   * whose observer received this EnqueueContext. Defaults to false.
+   */
+  ifSameEntry?: boolean;
+}
 ```
+
+An operation enqueued here is one link deeper than the operation whose transition fired the observer. Links deeper than `maxChainDepth` (default `100`) are rejected with `ChainDepthExceededError`.
 
 ### TransitionFrame / ProposedTransitionFrame
 
