@@ -407,6 +407,23 @@ An `AfterTransitionObserver` that logs every state change to a `LoggerInterface`
 
 On every state change, it constructs a descriptive log message including the source state, target state, event name, and condition name, reading these from the `TransitionFrame`. It passes this to the logger along with a context object.
 
+### Log Context
+
+The context holds names and scalars only, so it is safe to serialize:
+
+| Key           | Type             | Value                                             |
+| ------------- | ---------------- | ------------------------------------------------- |
+| `fromState`   | `string`         | Source state name                                 |
+| `toState`     | `string`         | Target state name                                 |
+| `event`       | `string \| null` | Event name, or `null` for an automatic transition |
+| `condition`   | `string \| null` | Condition name, or `null` if unguarded            |
+| `weight`      | `number`         | Transition weight                                 |
+| `machineName` | `string \| null` | The process name                                  |
+
+The subject and the live state, event and transition objects are deliberately left out. A structured logger that serializes its context would otherwise walk into host-supplied condition instances and log their fields, such as API tokens. To log subject identity, attach a custom observer that closes over the subject.
+
+> **Behavior change:** earlier versions put the live `fromState`, `toState`, `event` and `transition` objects in the context. Code that read properties of those objects from the log context must switch to the names above.
+
 ### Constructor
 
 ```typescript
