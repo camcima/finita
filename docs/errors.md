@@ -10,6 +10,7 @@ Custom error classes thrown by the state machine.
 - [LockCanNotBeReleasedError](#lockcannotbereleasederror)
 - [LockOwnershipUncertainError](#lockownershipuncertainerror)
 - [DuplicateStateError](#duplicatestateerror)
+- [DuplicateProcessError](#duplicateprocesserror)
 - [ProcessFinalizedError](#processfinalizederror)
 - [GraphValidationError](#graphvalidationerror)
 - [DuplicateTransitionError](#duplicatetransitionerror)
@@ -199,6 +200,22 @@ try {
 ### When It's Thrown
 
 - `ProcessBuilder.addState()` is called with a name that was already declared
+
+---
+
+## DuplicateProcessError
+
+**Import:** `import { DuplicateProcessError } from '@camcima/finita'`
+
+Thrown by `AbstractNamedProcessDetector.addProcess()` when a **different** process is already registered under the same name. Silently replacing it would swap the workflow graph for every subject routed to that name. Registering the same instance again is a no-op.
+
+### Properties
+
+| Property      | Type                 | Description                    |
+| ------------- | -------------------- | ------------------------------ |
+| `code`        | `"duplicateProcess"` | Discriminator                  |
+| `processName` | `string`             | The name that is already taken |
+| `name`        | `string`             | `'DuplicateProcessError'`      |
 
 ---
 

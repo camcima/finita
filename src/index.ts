@@ -117,6 +117,7 @@ export {
   LockCanNotBeReleasedError,
   LockOwnershipUncertainError,
   DuplicateStateError,
+  DuplicateProcessError,
   ProcessFinalizedError,
   GraphValidationError,
   DuplicateTransitionError,

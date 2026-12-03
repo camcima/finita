@@ -179,11 +179,11 @@ constructor();
 
 ### Methods
 
-| Method                   | Return Type        | Description                                               |
-| ------------------------ | ------------------ | --------------------------------------------------------- |
-| `addProcess(process)`    | `void`             | Registers a process (keyed by `process.getName()`)        |
-| `hasProcess(name)`       | `boolean`          | Checks if a process name is registered                    |
-| `detectProcess(subject)` | `ProcessInterface` | Detects the process name from the subject and looks it up |
+| Method                   | Return Type        | Description                                                                                                                                                                   |
+| ------------------------ | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `addProcess(process)`    | `void`             | Registers a process (keyed by `process.getName()`). Throws `DuplicateProcessError` if a different process already uses that name; re-registering the same instance is a no-op |
+| `hasProcess(name)`       | `boolean`          | Checks if a process name is registered                                                                                                                                        |
+| `detectProcess(subject)` | `ProcessInterface` | Detects the process name from the subject and looks it up                                                                                                                     |
 
 ### Abstract Method
 
