@@ -16,6 +16,8 @@ interface MutexInterface {
 }
 ```
 
+`isAcquired()` reports whether **this mutex instance** holds the lock and must return a boolean **synchronously**. The engine skips acquisition whenever it is truthy, so an async implementation (a Promise is always truthy) would silently disable locking; instead, a non-boolean result makes the operation reject with a `TypeError` before anything runs. Use `isLocked()` to ask whether anyone holds the lock.
+
 ## Table of Contents
 
 - [NullMutex](#nullmutex)

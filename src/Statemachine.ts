@@ -174,7 +174,26 @@ export class Statemachine<
   }
 
   isLockAcquired(): boolean {
-    return this.mutex.isAcquired();
+    return this.mutexIsAcquired();
+  }
+
+  /**
+   * Reads mutex.isAcquired(), insisting on a synchronous boolean. The engine
+   * treats the result as "this machine already holds the lock" and skips
+   * acquisition when it is truthy, so an async implementation (a Promise is
+   * always truthy) would silently disable all mutual exclusion. Throwing
+   * makes that misuse fail closed: the operation rejects without running.
+   */
+  private mutexIsAcquired(): boolean {
+    const held: unknown = this.mutex.isAcquired();
+    if (typeof held !== "boolean") {
+      throw new TypeError(
+        `MutexInterface.isAcquired() must return a boolean synchronously; got ${
+          isPromiseLike(held) ? "a Promise" : typeof held
+        }. It reports whether this mutex instance holds the lock; use isLocked() for an async query.`,
+      );
+    }
+    return held;
   }
 
   isAutoreleaseLock(): boolean {
@@ -344,7 +363,7 @@ export class Statemachine<
     let acquiredHere = false;
     let failure: { err: unknown } | null = null;
     try {
-      if (!this.mutex.isAcquired()) {
+      if (!this.mutexIsAcquired()) {
         if (!(await this.mutex.acquireLock())) {
           throw new LockCanNotBeAcquiredError("Lock can not be acquired!");
         }
@@ -417,7 +436,7 @@ export class Statemachine<
     let held = true;
     let failure: { err: unknown } | null = null;
     try {
-      held = this.mutex.isAcquired();
+      held = this.mutexIsAcquired();
       if (!(await this.mutex.releaseLock())) {
         failure = { err: new LockCanNotBeReleasedError() };
       }
