@@ -113,12 +113,18 @@ Two things to know before releasing:
 A squash-merged PR becomes a single changelog line, which undersells a large PR. To ship a hand-written entry instead, commit the `## [<version>]` section to `CHANGELOG.md` (in the generated format, above the previous release) before releasing, then release with the plugin's file writing turned off and the GitHub release notes taken from that section:
 
 ```bash
-GITHUB_TOKEN=$(gh auth token) pnpm release <version> \
-  --plugins.@release-it/conventional-changelog.infile=false \
+GITHUB_TOKEN=$(gh auth token) npx release-it <version> \
+  --no-plugins.@release-it/conventional-changelog.infile \
   --github.releaseNotes='node scripts/release-notes.mjs ${version}'
 ```
 
-Without `infile=false` the plugin would prepend a generated section above yours. The single quotes keep the shell from expanding `${version}`; release-it fills it in. `scripts/release-notes.mjs` fails if the section is missing, so the release stops rather than publishing empty notes. Preview with `--dry-run` as usual.
+Three details matter, and a dry run will not catch the first two:
+
+- **Use the `--no-` form to turn `infile` off.** `--plugins.…infile=false` is read as the file name `"false"`: the plugin writes the generated changelog to a new file called `false`, and the release commit would pick it up. The dry-run line `Writing changelog to false` means exactly that file name.
+- **Call `npx release-it` directly, not `pnpm release`.** pnpm passes the arguments through another shell inside double quotes, which expands `${version}` to an empty string, so the notes script receives no version. The single quotes keep your own shell from expanding it; release-it fills it in when it runs the command.
+- **Run it interactively (no `--ci`).** Publishing requires npm two-factor authentication, which release-it prompts for at the publish step. A code passed up front with `--npm.otp` expires while lint, tests and the build run.
+
+Without turning `infile` off, the plugin would prepend a generated section above yours. `scripts/release-notes.mjs` fails if the section is missing, so the release stops rather than publishing empty notes. Run the script yourself (`node scripts/release-notes.mjs <version>`) to preview the notes: `--dry-run` skips it.
 
 ## Git Hooks
 
