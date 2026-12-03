@@ -162,7 +162,7 @@ sequenceDiagram
 
 **Import:** `import { CallbackObserver } from '@camcima/finita'`
 
-Wraps a plain function as an event observer. This is the standard way to attach commands to state events.
+Wraps a plain function as an event observer. This is the standard way to attach commands to state events. Event commands run before guards, and the first one that throws stops the rest; see [Timing and errors](#timing-and-errors).
 
 ### What It Does
 
@@ -519,6 +519,16 @@ class SendEmailCommand implements Observer {
 
 process.getState("shipped").getEvent("ship").attach(new SendEmailCommand());
 ```
+
+### Timing and errors
+
+Event observers run when the machine resolves the event, **before any guard is evaluated** and whether or not a transition then fires. They run one at a time, in attach order.
+
+- **The first observer that throws stops the rest.** The operation rejects with that error, and no guard or transition runs.
+- **Nothing is rolled back.** Observers that already ran keep their side effects.
+- **A retry runs every observer again**, including the ones that succeeded the first time.
+
+So make event commands idempotent, or move side effects that must happen exactly once per committed transition (charging a card, sending an email) into an [`AfterTransitionObserver`](#aftertransitionobserver), which runs only after a transition commits. Note that the `SendEmailCommand` above also runs when the event fires but no transition commits — for example when a guard rejects it.
 
 > **Event observers are shared by every machine built from the process.** `Event` objects live on the `Process` graph, and neither `Statemachine` nor `Factory` clones it. Attaching a command "for one order" attaches it to every machine that uses that process, so attach event commands once at setup and read the per-transition subject from `args[0]` (as above) rather than closing over one subject. For behavior that belongs to a single machine, use `attachAfter`/`attachBefore` on that machine instead.
 
