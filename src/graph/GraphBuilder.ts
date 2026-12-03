@@ -35,8 +35,19 @@ function toMermaidId(name: string): string {
   );
 }
 
+/**
+ * Mermaid source is line-oriented, so every line terminator (including the
+ * \r, \u2028 and \u2029 that JavaScript treats as one) is folded to " / "
+ * — otherwise a name could end the statement and inject arbitrary Mermaid.
+ * `#` is escaped first so the entity mapping stays injective: a name that
+ * literally contains "#quot;" must not render as a quote.
+ */
 function escapeMermaidLabel(str: string): string {
-  return str.replace(/\\/g, "#92;").replace(/"/g, "#quot;");
+  return str
+    .replace(/\r\n|[\r\n\u2028\u2029]/g, " / ")
+    .replace(/#/g, "#35;")
+    .replace(/\\/g, "#92;")
+    .replace(/"/g, "#quot;");
 }
 
 export type GraphDirection = "TB" | "BT" | "LR" | "RL";
@@ -181,7 +192,7 @@ export class GraphBuilder {
     for (const edge of graph.edges) {
       const source = toMermaidId(edge.source);
       const target = toMermaidId(edge.target);
-      const label = escapeMermaidLabel(edge.label.replace(/\n/g, " / "));
+      const label = escapeMermaidLabel(edge.label);
       lines.push(`  ${source} --> ${target} : ${label}`);
     }
     return lines.join("\n");
