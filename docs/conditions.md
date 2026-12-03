@@ -233,10 +233,10 @@ A time-based condition that returns `true` when a specified duration has elapsed
 new Timeout(timeoutMs: number, label?: string)
 ```
 
-| Parameter   | Type     | Default            | Description                          |
-| ----------- | -------- | ------------------ | ------------------------------------ |
-| `timeoutMs` | `number` | (required)         | Timeout in milliseconds              |
-| `label`     | `string` | `'${timeoutMs}ms'` | Human-readable label for the timeout |
+| Parameter   | Type     | Default            | Description                                                                                                    |
+| ----------- | -------- | ------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `timeoutMs` | `number` | (required)         | Timeout in milliseconds. Must be a non-negative finite number, otherwise the constructor throws a `RangeError` |
+| `label`     | `string` | `'${timeoutMs}ms'` | Human-readable label for the timeout                                                                           |
 
 ### Required Subject Interface
 
@@ -246,7 +246,7 @@ interface LastStateHasChangedDateInterface {
 }
 ```
 
-If the subject does not implement this interface, `checkCondition()` throws an error.
+If the subject does not implement this interface, or `getLastStateHasChangedDate()` returns anything other than a valid `Date` (an Invalid Date, an epoch number, a string), `checkCondition()` throws `InvalidSubjectError`. Convert database values to a `Date` in the getter, and handle a missing timestamp there rather than returning `new Date(undefined)`.
 
 ### Example
 

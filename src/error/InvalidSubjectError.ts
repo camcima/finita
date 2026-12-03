@@ -5,11 +5,21 @@ export class InvalidSubjectError extends FinitaError {
   readonly expectedInterface: string;
   readonly missingMembers: readonly string[];
 
-  constructor(expectedInterface: string, missingMembers: Iterable<string>) {
+  /**
+   * @param detail When given, describes a member that is present but
+   * misbehaves (e.g. returns the wrong type) and replaces the
+   * missing-members text in the message; pass an empty missingMembers.
+   */
+  constructor(
+    expectedInterface: string,
+    missingMembers: Iterable<string>,
+    detail?: string,
+  ) {
     const members = Array.from(missingMembers);
     const memberList = members.map((m) => `"${m}"`).join(", ");
     super(
-      `Subject does not satisfy ${expectedInterface}; missing member(s): ${memberList || "(unknown)"}`,
+      `Subject does not satisfy ${expectedInterface}; ` +
+        (detail ?? `missing member(s): ${memberList || "(unknown)"}`),
     );
     this.name = "InvalidSubjectError";
     this.expectedInterface = expectedInterface;
