@@ -399,6 +399,13 @@ becomes one operation on the machine's FIFO queue. A single runner executes
 operations one at a time, so a call made while another operation runs waits
 its turn. Each operation runs these steps:
 
+> **The context Map is passed by reference, not copied.** Event commands and
+> guards receive the very Map you passed, and they read it when the operation
+> _runs_, which may be after other queued operations. Do not mutate a Map, or
+> reuse it for another call, while its operation is still queued — pass a
+> fresh `new Map(...)` per call. (Observers see a per-transition copy in
+> `frame.context`; see below.)
+
 ```mermaid
 flowchart TD
     A[Dequeue operation] --> U{Lock ownership\nuncertain?}

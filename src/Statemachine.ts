@@ -214,7 +214,11 @@ export class Statemachine<
    * always deadlocks.
    */
   whenIdle(): Promise<void> {
-    this.assertNotReentrant("whenIdle()");
+    // Reject rather than throw, matching triggerEvent/checkTransitions, so
+    // `sm.whenIdle().catch(...)` handles the violation.
+    if (this.inSyncCallback) {
+      return Promise.reject(new ReentrancyError("whenIdle()"));
+    }
     if (!this.running && this.queue.isEmpty()) {
       return Promise.resolve();
     }
@@ -257,6 +261,9 @@ export class Statemachine<
     }
     this.queue.enqueue({
       eventName,
+      // Passed by reference, not copied: event commands and the caller may
+      // use it as a shared channel. Guards read it when the op RUNS, so a
+      // caller must not mutate or reuse a Map while its op is queued.
       context: context ?? new Map(),
       ...chain,
       resolve,
