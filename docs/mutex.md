@@ -196,6 +196,8 @@ interface LockAdapterInterface {
 
 Implement this interface to plug in your own locking mechanism. Methods can return `boolean` directly for synchronous implementations or `Promise<boolean>` for asynchronous ones.
 
+`LockAdapterMutex` converts each reply to a boolean by truthiness, so an adapter that passes a client's raw reply through still works: Redis `SET NX` returning `"OK"` or `null` reads as acquired or not, and `DEL` returning `1` or `0` as released or not. Returning a real boolean is still clearer.
+
 ---
 
 ## One machine per mutex instance
@@ -425,7 +427,7 @@ A manual `releaseLock()` of a lock the mutex does not claim to hold is still rep
 
 Overlapping releases — two manual `releaseLock()` calls, or a manual call racing an operation's automatic release — share one underlying release and its outcome, in both `Statemachine` and `LockAdapterMutex`. Without this, the second call would release again, an ownership-checked lock would refuse it (the first call already freed the lock), and the machine would be left blocked although it holds nothing.
 
-A mutex whose `isAcquired()` throws during a release is treated as holding the lock: the release failure is reported as above and later operations reject with `LockOwnershipUncertainError` until a release succeeds.
+A mutex whose `isAcquired()` throws during a release is assumed to hold the lock, and the release is still attempted, so the lock is not orphaned. The `isAcquired()` error is reported as above. Later operations are blocked with `LockOwnershipUncertainError` only if the release itself also fails.
 
 ## Manual Lock Management
 

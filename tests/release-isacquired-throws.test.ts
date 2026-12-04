@@ -1,9 +1,5 @@
 import { describe, it, expect, afterEach } from "vitest";
-import {
-  ProcessBuilder,
-  Statemachine,
-  LockOwnershipUncertainError,
-} from "../src/index.js";
+import { ProcessBuilder, Statemachine } from "../src/index.js";
 import type { MutexInterface } from "../src/index.js";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -87,8 +83,9 @@ describe("a mutex whose isAcquired() throws during the autorelease", () => {
 
     expect(settled).not.toBe("hung");
     const [, secondErr, idleResult] = settled as unknown[];
-    // Ownership could not be confirmed, so the queued op fails closed.
-    expect(secondErr).toBeInstanceOf(LockOwnershipUncertainError);
+    // The release itself went through, but the mutex is still broken: the
+    // queued op fails closed on its isAcquired() check, before running.
+    expect((secondErr as Error).message).toBe("client closed");
     expect(idleResult).toBe("idle");
     expect(unhandled).toEqual([]);
   });

@@ -432,11 +432,18 @@ export class Statemachine<
 
   private async releaseMutexOnce(): Promise<{ err: unknown } | null> {
     // A mutex whose isAcquired() throws cannot say whether it holds the
-    // lock; assume it does so a failed release fails closed.
+    // lock; assume it does, so a failed release fails closed. The probe runs
+    // separately from the release: a throwing probe must not stop the
+    // release from being attempted, or the lock would be orphaned.
     let held = true;
-    let failure: { err: unknown } | null = null;
+    let probeFailure: { err: unknown } | null = null;
     try {
       held = this.mutexIsAcquired();
+    } catch (err) {
+      probeFailure = { err };
+    }
+    let failure: { err: unknown } | null = null;
+    try {
       if (!(await this.mutex.releaseLock())) {
         failure = { err: new LockCanNotBeReleasedError() };
       }
@@ -445,12 +452,17 @@ export class Statemachine<
     }
     if (failure) {
       if (held) this.ownershipUncertainty = failure;
-      const err = failure.err;
-      this.callDiagnosticHook(() => this.onReleaseError?.(err));
     } else {
+      // The release went through, so ownership is known again — even if
+      // the probe failed.
       this.ownershipUncertainty = null;
     }
-    return failure;
+    const reported = failure ?? probeFailure;
+    if (reported) {
+      const err = reported.err;
+      this.callDiagnosticHook(() => this.onReleaseError?.(err));
+    }
+    return reported;
   }
 
   /**

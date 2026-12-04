@@ -31,7 +31,12 @@ export class LockAdapterMutex implements MutexInterface {
     }
     if (!this.pendingAcquire) {
       const attempt = (async () => {
-        this.acquired = await this.lockAdapter.acquireLock(this.resourceName);
+        // Normalize at the trust boundary: adapters often return a client's
+        // raw reply (Redis SET NX gives "OK" or null), and storing that
+        // would hand the engine a non-boolean isAcquired().
+        this.acquired = Boolean(
+          await this.lockAdapter.acquireLock(this.resourceName),
+        );
         return this.acquired;
       })();
       this.pendingAcquire = attempt;
@@ -59,7 +64,9 @@ export class LockAdapterMutex implements MutexInterface {
       return false;
     }
     const attempt = (async () => {
-      const result = await this.lockAdapter.releaseLock(this.resourceName);
+      const result = Boolean(
+        await this.lockAdapter.releaseLock(this.resourceName),
+      );
       if (result) {
         this.acquired = false;
       }
@@ -78,6 +85,6 @@ export class LockAdapterMutex implements MutexInterface {
   }
 
   async isLocked(): Promise<boolean> {
-    return this.lockAdapter.isLocked(this.resourceName);
+    return Boolean(await this.lockAdapter.isLocked(this.resourceName));
   }
 }
