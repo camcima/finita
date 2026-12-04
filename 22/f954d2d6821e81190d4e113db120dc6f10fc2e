@@ -1,0 +1,21 @@
+tests/filter-transition-by-event-type.test.ts
+  s_9009e3389e9a06::t_5384da7cd1e978 1-33
+src/filter/FilterTransitionByEvent.ts
+  s_9009e3389e9a06::t_809689e0ca353c 13-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "22f954d2d6821e81190d4e113db120dc6f10fc2e",
+  "prompts": {},
+  "sessions": {
+    "s_9009e3389e9a06": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a9b916ca-4492-4543-8946-55584bfbf16f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Carlos Cima <camcima@users.noreply.github.com>"
+    }
+  }
+}
