@@ -24,6 +24,7 @@ Names in error messages are quoted with JSON-style escaping: control characters 
 - [AutomaticTransitionCycleError](#automatictransitioncycleerror)
 - [ChainDepthExceededError](#chaindepthexceedederror)
 - [ChainedOperationsExceededError](#chainedoperationsexceedederror)
+- [ChainedOperationDiscardedError](#chainedoperationdiscardederror)
 - [MissingStateError](#missingstateerror)
 - [ReentrancyError](#reentrancyerror)
 
@@ -366,11 +367,20 @@ try {
 
 ## FinitaError
 
-**Import:** `import { FinitaError } from '@camcima/finita'`
+**Import:** `import { FinitaError, isFinitaError } from '@camcima/finita'`
 
 Abstract base class for every error thrown by `@camcima/finita`. Every typed
 error class in this document extends `FinitaError`. Use `instanceof FinitaError`
-to catch any library-thrown error in one branch.
+(or the `isFinitaError(err)` type guard) to catch any library-thrown error in
+one branch, then tell errors apart by `err.code`.
+
+**Two copies of the library.** The package ships separate ESM and CommonJS
+builds, and an application can load both, for example when an ESM dependency
+imports the library and your CommonJS code `require`s it. Each copy defines
+its own classes. `instanceof FinitaError` and `isFinitaError()` still
+recognize errors from either copy, through a shared brand. Subclass checks
+such as `instanceof WrongEventForStateError` only match errors from the same
+copy, so switch on `err.code` instead, as below.
 
 ### Properties
 
@@ -383,12 +393,12 @@ to catch any library-thrown error in one branch.
 ### Example
 
 ```typescript
-import { FinitaError } from "@camcima/finita";
+import { isFinitaError } from "@camcima/finita";
 
 try {
   await statemachine.triggerEvent("go");
 } catch (err) {
-  if (err instanceof FinitaError) {
+  if (isFinitaError(err)) {
     switch (err.code) {
       case "wrongEventForState":
         /* ... */ break;
@@ -581,6 +591,25 @@ To allow a larger but still bounded chain, pass a higher limit: `new Statemachin
 | `eventName`      | `string`                      | The event whose enqueue was refused           |
 | `operationLimit` | `number`                      | The `maxChainedOperations` value that was hit |
 | `name`           | `string`                      | `'ChainedOperationsExceededError'`            |
+
+---
+
+## ChainedOperationDiscardedError
+
+**Import:** `import { ChainedOperationDiscardedError } from '@camcima/finita'`
+
+Reported through `onChainedOperationError` for an event an after-observer enqueued during a transition whose after-phase failed — another after-observer of the same transition threw, for example because persisting the new state failed, or `enqueue()` itself threw because a limit was reached.
+
+Events enqueued during the after-phase are held until every after-observer has run. When one of them fails, the caller's promise rejects and the operation's automatic transitions stop; discarding the held events keeps the chain from continuing past a transition the caller was told failed. The transition itself stays committed, as after-observer errors never roll back.
+
+### Properties
+
+| Property    | Type                          | Description                                                                 |
+| ----------- | ----------------------------- | --------------------------------------------------------------------------- |
+| `code`      | `"chainedOperationDiscarded"` | Discriminator                                                               |
+| `eventName` | `string`                      | The discarded event                                                         |
+| `cause`     | `unknown`                     | The after-observer error (an `AggregateError` when several observers threw) |
+| `name`      | `string`                      | `'ChainedOperationDiscardedError'`                                          |
 
 ---
 

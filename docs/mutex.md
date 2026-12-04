@@ -196,6 +196,11 @@ interface LockAdapterInterface {
 
 Implement this interface to plug in your own locking mechanism. Methods can return `boolean` directly for synchronous implementations or `Promise<boolean>` for asynchronous ones.
 
+All exclusion comes from the adapter, even between two machines in the same process: `MutexFactory` gives each machine its own `LockAdapterMutex` over the shared adapter. So the adapter must follow two rules:
+
+- **`acquireLock(name)` returns `false` while the lock is held by anyone**, including another caller in the same process, connection or session. It must not be re-entrant or reference-counted. PostgreSQL session advisory locks break this rule unless each held lock gets its own connection; see the [database adapter](#database-lock-adapter) below.
+- **`releaseLock(name)` releases only a lock this adapter acquired**, and returns `false` if it could not. It must never release another holder's lock.
+
 `LockAdapterMutex` converts each reply to a boolean by truthiness, so an adapter that passes a client's raw reply through still works: Redis `SET NX` returning `"OK"` or `null` reads as acquired or not, and `DEL` returning `1` or `0` as released or not. Returning a real boolean is still clearer.
 
 ---
@@ -330,42 +335,73 @@ class RedisLockAdapter implements LockAdapterInterface {
 
 ### Database Lock Adapter
 
-An async adapter using `Promise<boolean>`. Synchronous adapters that return `boolean` directly also work since `MaybePromise<boolean>` accepts both. The example uses `pg_try_advisory_lock` (non-blocking, boolean-returning) so it matches the `acquireLock` contract, and parameterizes the lock name via the database driver — never interpolate a name into a SQL string:
+An async adapter on PostgreSQL advisory locks, using the `pg` driver's `Pool`. `pg_try_advisory_lock` is non-blocking and returns a boolean, so it fits the `acquireLock` contract. The lock name is passed as a query parameter — never interpolate a name into a SQL string.
+
+Session advisory locks need care, because they belong to a connection:
+
+- **They are re-entrant and counted within a session.** If two machines shared one connection, the second `pg_try_advisory_lock` for the same name would succeed while the first machine holds it, and both would run.
+- **They must be released on the connection that took them.** With a pool, `acquireLock` and `releaseLock` could otherwise run on different connections, the unlock would fail, and the lock would stay held.
+
+So the adapter checks out a dedicated pooled connection for each lock it holds, and releases the lock on that same connection:
 
 ```typescript
-class DatabaseLockAdapter implements LockAdapterInterface {
-  constructor(private db: Database) {}
+import type { Pool, PoolClient } from "pg";
+import type { LockAdapterInterface } from "@camcima/finita";
+
+class PostgresLockAdapter implements LockAdapterInterface {
+  // One dedicated connection per held lock (see above).
+  private readonly held = new Map<string, PoolClient>();
+
+  constructor(private readonly pool: Pool) {}
 
   async acquireLock(name: string): Promise<boolean> {
-    // pg_try_advisory_lock returns boolean: true if the lock was acquired
-    // immediately, false if held by another session. Non-blocking — fits
-    // the boolean acquireLock contract.
-    const { rows } = await this.db.query(
-      "SELECT pg_try_advisory_lock(hashtext($1)) AS locked",
-      [name],
-    );
-    return rows[0].locked === true;
+    // Already held through this adapter: refuse instead of re-entering.
+    if (this.held.has(name)) return false;
+    const client = await this.pool.connect();
+    let locked = false;
+    try {
+      const { rows } = await client.query(
+        "SELECT pg_try_advisory_lock(hashtext($1)) AS locked",
+        [name],
+      );
+      locked = rows[0].locked === true;
+    } finally {
+      if (locked) this.held.set(name, client);
+      else client.release();
+    }
+    return locked;
   }
 
   async releaseLock(name: string): Promise<boolean> {
-    const { rows } = await this.db.query(
-      "SELECT pg_advisory_unlock(hashtext($1)) AS released",
-      [name],
-    );
-    return rows[0].released === true;
+    const client = this.held.get(name);
+    if (!client) return false; // not ours to release
+    let released = false;
+    try {
+      const { rows } = await client.query(
+        "SELECT pg_advisory_unlock(hashtext($1)) AS released",
+        [name],
+      );
+      released = rows[0].released === true;
+    } finally {
+      this.held.delete(name);
+      // On failure, destroy the connection instead of returning it to the
+      // pool: ending its session drops any advisory lock it still holds.
+      client.release(!released);
+    }
+    return released;
   }
 
   async isLocked(name: string): Promise<boolean> {
-    // Advisory-lock visibility depends on your pg_locks query strategy
-    // and concurrency model; pg_locks columns for advisory keys vary
-    // by single- vs two-argument lock form. Stubbed here — implement
-    // as your operations team requires (e.g. via a session bookkeeping
-    // table).
+    // Whether *anyone* holds the lock needs a pg_locks query, whose columns
+    // for advisory keys depend on the one- vs two-argument lock form.
+    // Stubbed here; implement it as your operations team requires.
     void name;
     return false;
   }
 }
 ```
+
+A transaction-scoped lock (`pg_try_advisory_xact_lock`) avoids the session issues, but only fits when the whole operation runs inside one database transaction.
 
 ---
 

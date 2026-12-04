@@ -1,4 +1,4 @@
-export { FinitaError } from "./FinitaError.js";
+export { FinitaError, isFinitaError } from "./FinitaError.js";
 export { WrongEventForStateError } from "./WrongEventForStateError.js";
 export { LockCanNotBeAcquiredError } from "./LockCanNotBeAcquiredError.js";
 export { LockCanNotBeReleasedError } from "./LockCanNotBeReleasedError.js";
@@ -19,6 +19,7 @@ export { QueueLimitExceededError } from "./QueueLimitExceededError.js";
 export { MissingStateError } from "./MissingStateError.js";
 export { ChainDepthExceededError } from "./ChainDepthExceededError.js";
 export { ChainedOperationsExceededError } from "./ChainedOperationsExceededError.js";
+export { ChainedOperationDiscardedError } from "./ChainedOperationDiscardedError.js";
 export type { GraphValidationCode } from "./GraphValidationError.js";
 export type { DuplicateTransitionConflict } from "./DuplicateTransitionError.js";
 export type { AmbiguousTransitionCandidate } from "./AmbiguousTransitionError.js";

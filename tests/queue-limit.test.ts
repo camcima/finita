@@ -3,6 +3,7 @@ import {
   ProcessBuilder,
   Statemachine,
   QueueLimitExceededError,
+  ChainedOperationDiscardedError,
 } from "../src/index.js";
 import type {
   ConditionInterface,
@@ -94,7 +95,11 @@ describe("maxQueueLength", () => {
       .addTransition("a", "b", { event: "go" })
       .addTransition("b", "c", { event: "next" })
       .build();
-    const sm = new Statemachine({}, process, { maxQueueLength: 1 });
+    const chainedErrors: unknown[] = [];
+    const sm = new Statemachine({}, process, {
+      maxQueueLength: 1,
+      onChainedOperationError: (err) => chainedErrors.push(err),
+    });
 
     // Captured synchronously from inside the after-observer, before either
     // enqueue() call — proves the transition commits before after-observers
@@ -123,16 +128,13 @@ describe("maxQueueLength", () => {
     // The transition had already committed before the after-observer ran.
     expect(stateWhileAfterObserverRan).toBe("b");
 
-    // By the time the rejection reaches the caller, the drain loop has
-    // already dequeued and run the successfully-enqueued chained "next" op
-    // (that continuation is scheduled ahead of the caller's own rejection
-    // handler), so the machine has moved on past "b" already. This is the
-    // exact scenario the JSDoc warns about: the rejection alone does not
-    // tell the caller where the machine ended up.
-    expect(sm.getCurrentState().getName()).toBe("c");
-
+    // The throw failed the after-phase, so the chained "next" that was
+    // enqueued before it is discarded rather than run: the machine stays at
+    // the committed transition the rejected operation left it in.
     await sm.whenIdle();
-    expect(sm.getCurrentState().getName()).toBe("c");
+    expect(sm.getCurrentState().getName()).toBe("b");
+    expect(chainedErrors).toHaveLength(1);
+    expect(chainedErrors[0]).toBeInstanceOf(ChainedOperationDiscardedError);
   });
 
   it("defaults to unbounded", async () => {

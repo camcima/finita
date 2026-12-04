@@ -112,6 +112,7 @@ export type {
 // Errors
 export {
   FinitaError,
+  isFinitaError,
   WrongEventForStateError,
   LockCanNotBeAcquiredError,
   LockCanNotBeReleasedError,
@@ -131,6 +132,7 @@ export {
   QueueLimitExceededError,
   ChainDepthExceededError,
   ChainedOperationsExceededError,
+  ChainedOperationDiscardedError,
   MissingStateError,
 } from "./error/index.js";
 export type {
