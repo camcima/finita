@@ -445,6 +445,8 @@ interface LoggerInterface {
 
 This is compatible with common logging libraries. You can use any logger that has a `log(level, message, context?)` method, or create a simple adapter.
 
+`log()` may also be async. `TransitionLogger` returns its promise to the engine, which awaits it before the operation settles. A logger that throws or rejects therefore fails the operation like any after-observer error: the caller's promise rejects, and the transition stays committed. Wrap the call in your adapter if logging failures should be ignored.
+
 ### Log Message Format
 
 The message is built dynamically from the frame:
