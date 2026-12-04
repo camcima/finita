@@ -217,6 +217,14 @@ export class Statemachine<
 
   triggerEvent(name: string, context?: Map<string, unknown>): Promise<void> {
     return new Promise<void>((resolve, reject) => {
+      // The queue uses a null event name for checkTransitions(), so a
+      // non-string from an untyped caller (null from a JSON body) must not
+      // slip through and run the automatic transitions instead.
+      if (typeof name !== "string") {
+        throw new TypeError(
+          `triggerEvent() expects an event name string; got ${name === null ? "null" : typeof name}`,
+        );
+      }
       this.assertNotReentrant(`triggerEvent("${name}")`);
       this.enqueueOperation(name, context, resolve, reject, { chainDepth: 0 });
     });
