@@ -5,6 +5,7 @@ import type { InternalConstructionKey } from "./internal/InternalConstruction.js
 import { INTERNAL_CONSTRUCTION_KEY } from "./internal/InternalConstruction.js";
 import { Event } from "./Event.js";
 import { StateEventNotFoundError } from "./error/StateEventNotFoundError.js";
+import { formatName } from "./util/index.js";
 
 export class State implements StateInterface {
   private readonly name: string;
@@ -44,7 +45,7 @@ export class State implements StateInterface {
       throw new Error("_initTransitions is internal");
     }
     if (this._transitions !== null) {
-      throw new Error(`State "${this.name}" transitions already set`);
+      throw new Error(`State ${formatName(this.name)} transitions already set`);
     }
     this._transitions = new Set(transitions);
     Object.freeze(this);

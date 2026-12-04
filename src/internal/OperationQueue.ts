@@ -8,6 +8,12 @@ export interface QueuedOperation {
   ifEntrySeq?: number;
   /** 0 for caller-initiated operations; parent depth + 1 for ops enqueued via EnqueueContext. */
   chainDepth: number;
+  /**
+   * Shared by every op chained from the same caller-started op: how many
+   * have been enqueued so far (maxChainedOperations). Created lazily when
+   * the first op of a chain is enqueued.
+   */
+  chainBudget?: { enqueued: number };
   resolve: () => void;
   reject: (err: unknown) => void;
 }

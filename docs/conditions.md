@@ -296,11 +296,11 @@ new AndComposite<TSubject = unknown>(condition: ConditionInterface<TSubject>)
 
 ### Methods
 
-| Method                             | Return Type             | Description                                                           |
-| ---------------------------------- | ----------------------- | --------------------------------------------------------------------- |
-| `addAnd(condition)`                | `this`                  | Adds another condition to the AND chain. Returns `this` for chaining. |
-| `getName()`                        | `string`                | Returns `'(A and B and ...)'`                                         |
-| `checkCondition(subject, context)` | `MaybePromise<boolean>` | Returns `true` if all conditions are `true`                           |
+| Method                             | Return Type             | Description                                                                                                                                        |
+| ---------------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `addAnd(condition)`                | `this`                  | Adds another condition to the AND chain. Returns `this` for chaining. An evaluation already in progress is not affected; the next one includes it. |
+| `getName()`                        | `string`                | Returns `'(A and B and ...)'`                                                                                                                      |
+| `checkCondition(subject, context)` | `MaybePromise<boolean>` | Returns `true` if all conditions are `true`                                                                                                        |
 
 Children are evaluated in order. A child that returns a plain `boolean` is
 consumed synchronously, and the composite itself returns a plain `boolean`
@@ -341,11 +341,11 @@ new OrComposite<TSubject = unknown>(condition: ConditionInterface<TSubject>)
 
 ### Methods
 
-| Method                             | Return Type             | Description                                                          |
-| ---------------------------------- | ----------------------- | -------------------------------------------------------------------- |
-| `addOr(condition)`                 | `this`                  | Adds another condition to the OR chain. Returns `this` for chaining. |
-| `getName()`                        | `string`                | Returns `'(A or B or ...)'`                                          |
-| `checkCondition(subject, context)` | `MaybePromise<boolean>` | Returns `true` if any condition is `true`                            |
+| Method                             | Return Type             | Description                                                                                                                                       |
+| ---------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `addOr(condition)`                 | `this`                  | Adds another condition to the OR chain. Returns `this` for chaining. An evaluation already in progress is not affected; the next one includes it. |
+| `getName()`                        | `string`                | Returns `'(A or B or ...)'`                                                                                                                       |
+| `checkCondition(subject, context)` | `MaybePromise<boolean>` | Returns `true` if any condition is `true`                                                                                                         |
 
 ### Example
 

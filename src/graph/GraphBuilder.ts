@@ -21,8 +21,31 @@ export interface Graph {
   edges: GraphEdge[];
 }
 
+/** Every line break: CRLF, CR, LF, and the Unicode line/paragraph separators. */
+const DOT_LINE_BREAK = new RegExp(
+  `\\r\\n|[\\r\\n${String.fromCharCode(0x2028, 0x2029)}]`,
+  "g",
+);
+/** Remaining C0 controls, DEL and the C1 controls (including NEL). */
+const DOT_CONTROL = new RegExp(
+  `[${String.fromCharCode(0)}-${String.fromCharCode(0x1f)}${String.fromCharCode(0x7f)}-${String.fromCharCode(0x9f)}]`,
+  "g",
+);
+
+/**
+ * Escape a string for a DOT quoted string. Backslashes and quotes first;
+ * then every line break becomes DOT's own `\n` escape, the form docs/graph.md
+ * documents (Graphviz renders a raw newline in a label the same way, but the
+ * escape keeps each statement on one source line); then any other control
+ * character becomes a space. The order matters: the `\n` escapes must not be
+ * doubled by the backslash pass.
+ */
 function escapeDotString(str: string): string {
-  return str.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  return str
+    .replace(/\\/g, "\\\\")
+    .replace(/"/g, '\\"')
+    .replace(DOT_LINE_BREAK, "\\n")
+    .replace(DOT_CONTROL, " ");
 }
 
 function toMermaidId(name: string): string {
@@ -124,7 +147,18 @@ export class GraphBuilder {
       const metadata: Record<string, unknown> = {};
       const eventName = transition.getEventName();
       if (eventName && state.hasEvent(eventName)) {
-        Object.assign(metadata, state.getEvent(eventName).getMetadata());
+        // defineProperty, not Object.assign: assigning a "__proto__" key
+        // would invoke the setter and replace the object's prototype.
+        for (const [key, value] of Object.entries(
+          state.getEvent(eventName).getMetadata(),
+        )) {
+          Object.defineProperty(metadata, key, {
+            value,
+            enumerable: true,
+            writable: true,
+            configurable: true,
+          });
+        }
       }
       this.edges.push({
         source: sourceNode.id,

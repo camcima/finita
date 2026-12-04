@@ -1,4 +1,5 @@
 import { FinitaError } from "./FinitaError.js";
+import { formatName } from "../util/index.js";
 
 /**
  * Thrown by Factory.createStatemachine() when the factory was configured
@@ -13,7 +14,7 @@ export class MissingStateError extends FinitaError {
 
   constructor(processName: string) {
     super(
-      `The state-name detector returned no state for a subject of process "${processName}". ` +
+      `The state-name detector returned no state for a subject of process ${formatName(processName)}. ` +
         `Refusing to fall back to the initial state (onMissingState: "throw").`,
     );
     this.name = "MissingStateError";

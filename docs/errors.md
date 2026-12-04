@@ -2,6 +2,8 @@
 
 Custom error classes thrown by the state machine.
 
+Names in error messages are quoted with JSON-style escaping: control characters and line breaks appear as escapes such as `\n` or `\u2028`, so a name that arrives at runtime (an event passed to `triggerEvent()`, a stored state name, a detected process name) cannot forge or truncate a log line. Ordinary names read as before, for example `"draft"`. The error's own properties (`eventName`, `stateName`, …) hold the original, unescaped values.
+
 ## Table of Contents
 
 - [FinitaError](#finitaerror)
@@ -21,6 +23,7 @@ Custom error classes thrown by the state machine.
 - [AmbiguousTransitionError](#ambiguoustransitionerror)
 - [AutomaticTransitionCycleError](#automatictransitioncycleerror)
 - [ChainDepthExceededError](#chaindepthexceedederror)
+- [ChainedOperationsExceededError](#chainedoperationsexceedederror)
 - [MissingStateError](#missingstateerror)
 - [ReentrancyError](#reentrancyerror)
 
@@ -172,15 +175,15 @@ Every operation queued behind, chained from, or started after a failed release o
 
 **Import:** `import { DuplicateStateError } from '@camcima/finita'`
 
-Thrown when a `StateCollection` or `Process` constructor encounters a different state instance with the same name. Since `Process` is immutable after construction, this error occurs during the constructor's automatic graph discovery when two distinct state objects share a name.
+Thrown by `ProcessBuilder.addState()` when a state with the same name has already been declared on that builder.
 
 ### Properties
 
-| Property    | Type     | Description                                                                       |
-| ----------- | -------- | --------------------------------------------------------------------------------- |
-| `stateName` | `string` | The duplicate state name                                                          |
-| `message`   | `string` | `'There is already a different state with name "{stateName}" in this collection'` |
-| `name`      | `string` | `'DuplicateStateError'`                                                           |
+| Property    | Type     | Description                                                         |
+| ----------- | -------- | ------------------------------------------------------------------- |
+| `stateName` | `string` | The duplicate state name                                            |
+| `message`   | `string` | `'A state named "{stateName}" is already declared in this process'` |
+| `name`      | `string` | `'DuplicateStateError'`                                             |
 
 ### Example
 
@@ -556,11 +559,36 @@ To allow a longer but still bounded chain, pass a higher limit: `new Statemachin
 
 ---
 
+## ChainedOperationsExceededError
+
+**Import:** `import { ChainedOperationsExceededError } from '@camcima/finita'`
+
+Thrown by `EnqueueContext.enqueue()` when the operations chained from one caller-started `triggerEvent()` / `checkTransitions()` call would exceed `maxChainedOperations` (default `1000`). Every operation descending from that call counts, however deep.
+
+`maxChainDepth` limits how deep a chain goes, but not how wide: an after-observer that enqueues two events per transition doubles the work at every level, so a chain within the depth limit can still grow without bound. This limit caps its total size.
+
+Like `QueueLimitExceededError`, the error is thrown into the enqueuing after-observer's error path: the enqueuing operation rejects even though its own transition committed. If that operation was itself chained, the rejection reaches you through `onChainedOperationError`. Each caller-started operation gets its own budget.
+
+**Partial-commit caveat:** transitions committed by the chain before the limit was hit are **not** rolled back.
+
+To allow a larger but still bounded chain, pass a higher limit: `new Statemachine(subject, process, { maxChainedOperations: 10_000 })`. The value must be a positive integer; constructing a `Statemachine` with a value below `1` (or a non-integer) throws a `RangeError`.
+
+### Properties
+
+| Property         | Type                          | Description                                   |
+| ---------------- | ----------------------------- | --------------------------------------------- |
+| `code`           | `"chainedOperationsExceeded"` | Discriminator                                 |
+| `eventName`      | `string`                      | The event whose enqueue was refused           |
+| `operationLimit` | `number`                      | The `maxChainedOperations` value that was hit |
+| `name`           | `string`                      | `'ChainedOperationsExceededError'`            |
+
+---
+
 ## MissingStateError
 
 **Import:** `import { MissingStateError } from '@camcima/finita'`
 
-Thrown by `Factory.createStatemachine()` when the factory was created with `onMissingState: "throw"` and its state-name detector returned `null` or `undefined` for the subject. Treat it as a data-integrity signal: the subject should have a persisted state but has none. With the default `onMissingState: "initial"`, the machine starts in the initial state instead. See [Missing persisted state](factory.md#missing-persisted-state).
+Thrown by `Factory.createStatemachine()` when the factory was created with `onMissingState: "throw"` and its state-name detector returned `null`, `undefined` or an empty string for the subject. Treat it as a data-integrity signal: the subject should have a persisted state but has none. With the default `onMissingState: "initial"`, the machine starts in the initial state instead. See [Missing persisted state](factory.md#missing-persisted-state).
 
 ### Properties
 

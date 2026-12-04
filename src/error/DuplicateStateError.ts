@@ -1,4 +1,5 @@
 import { FinitaError } from "./FinitaError.js";
+import { formatName } from "../util/index.js";
 
 export class DuplicateStateError extends FinitaError {
   readonly code = "duplicateState";
@@ -6,7 +7,7 @@ export class DuplicateStateError extends FinitaError {
 
   constructor(stateName: string) {
     super(
-      `There is already a different state with name "${stateName}" in this collection`,
+      `A state named ${formatName(stateName)} is already declared in this process`,
     );
     this.name = "DuplicateStateError";
     this.stateName = stateName;

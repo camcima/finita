@@ -42,9 +42,12 @@ export abstract class CompositeCondition<
     context: Map<string, unknown>,
     shortCircuitOn: boolean,
   ): MaybePromise<boolean> {
+    // Snapshot: addAnd()/addOr() are public, and an async child yields
+    // mid-evaluation, so the live array could change under this loop.
+    const conditions = [...this.conditions];
     const from = (start: number): MaybePromise<boolean> => {
-      for (let i = start; i < this.conditions.length; i++) {
-        const result = this.conditions[i]!.checkCondition(subject, context);
+      for (let i = start; i < conditions.length; i++) {
+        const result = conditions[i]!.checkCondition(subject, context);
         if (isPromiseLike<boolean>(result)) {
           return Promise.resolve(result).then((value) =>
             Boolean(value) === shortCircuitOn ? shortCircuitOn : from(i + 1),

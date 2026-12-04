@@ -24,7 +24,8 @@ import { AutomaticTransitionCycleError } from "./error/AutomaticTransitionCycleE
 import { ReentrancyError } from "./error/ReentrancyError.js";
 import { QueueLimitExceededError } from "./error/QueueLimitExceededError.js";
 import { ChainDepthExceededError } from "./error/ChainDepthExceededError.js";
-import { isPromiseLike } from "./util/index.js";
+import { ChainedOperationsExceededError } from "./error/ChainedOperationsExceededError.js";
+import { isPromiseLike, formatName } from "./util/index.js";
 
 export class Statemachine<
   TSubject = unknown,
@@ -40,6 +41,7 @@ export class Statemachine<
   private autoreleaseLock: boolean;
   private readonly maxAutomaticHops: number;
   private readonly maxChainDepth: number;
+  private readonly maxChainedOperations: number;
   private readonly maxQueueLength: number;
   /** Incremented on every committed transition; identifies the current state entry (EnqueueOptions.ifSameEntry). */
   private entrySeq = 0;
@@ -88,6 +90,13 @@ export class Statemachine<
       );
     }
     this.maxChainDepth = chainDepth;
+    const chainedOps = options.maxChainedOperations ?? 1000;
+    if (!Number.isInteger(chainedOps) || chainedOps < 1) {
+      throw new RangeError(
+        `maxChainedOperations must be a positive integer; got ${String(options.maxChainedOperations)}`,
+      );
+    }
+    this.maxChainedOperations = chainedOps;
     const maxQueue = options.maxQueueLength ?? Infinity;
     if (
       maxQueue !== Infinity &&
@@ -208,7 +217,15 @@ export class Statemachine<
 
   triggerEvent(name: string, context?: Map<string, unknown>): Promise<void> {
     return new Promise<void>((resolve, reject) => {
-      this.assertNotReentrant(`triggerEvent("${name}")`);
+      // The queue uses a null event name for checkTransitions(), so a
+      // non-string from an untyped caller (null from a JSON body) must not
+      // slip through and run the automatic transitions instead.
+      if (typeof name !== "string") {
+        throw new TypeError(
+          `triggerEvent() expects an event name string; got ${name === null ? "null" : typeof name}`,
+        );
+      }
+      this.assertNotReentrant(`triggerEvent(${formatName(name)})`);
       this.enqueueOperation(name, context, resolve, reject, { chainDepth: 0 });
     });
   }
@@ -273,7 +290,10 @@ export class Statemachine<
     context: Map<string, unknown> | undefined,
     resolve: () => void,
     reject: (err: unknown) => void,
-    chain: Pick<QueuedOperation, "chainDepth" | "ifStateName" | "ifEntrySeq">,
+    chain: Pick<
+      QueuedOperation,
+      "chainDepth" | "chainBudget" | "ifStateName" | "ifEntrySeq"
+    >,
   ): void {
     if (this.queue.size() >= this.maxQueueLength) {
       throw new QueueLimitExceededError(this.maxQueueLength, eventName);
@@ -322,6 +342,14 @@ export class Statemachine<
   }
 
   private async runOperation(op: QueuedOperation): Promise<void> {
+    // Let an in-flight release (a manual releaseLock(), or the previous
+    // operation's autorelease) finish first. Deciding whether to acquire
+    // while the lock is being handed back would read a stale "held" flag
+    // and run this operation with no lock at all.
+    if (this.pendingRelease) {
+      await this.pendingRelease;
+    }
+
     // After a failed release the ownership flag is unreliable: the unlock
     // may have happened remotely with its reply lost. Running on it would
     // skip acquisition and execute under a lock another machine may now
@@ -361,6 +389,10 @@ export class Statemachine<
     // The caller's promise settles only AFTER the release completes, so
     // `await sm.triggerEvent(...)` guarantees the lock is free again.
     let acquiredHere = false;
+    // Whether to release is decided when the lock is acquired: a callback
+    // calling setAutoreleaseLock() mid-operation must not strand the lock
+    // the engine took. The new setting applies from the next operation.
+    let releaseAfter = false;
     let failure: { err: unknown } | null = null;
     try {
       if (!this.mutexIsAcquired()) {
@@ -368,16 +400,21 @@ export class Statemachine<
           throw new LockCanNotBeAcquiredError("Lock can not be acquired!");
         }
         acquiredHere = true;
+        releaseAfter = this.autoreleaseLock;
       }
 
       const event =
         op.eventName !== null ? this.resolveEvent(op.eventName) : null;
 
-      await this.processOperation(event, op.context, op.chainDepth);
+      await this.processOperation(event, op.context, op);
     } catch (err) {
       failure = { err };
     } finally {
-      if (acquiredHere && this.autoreleaseLock) {
+      // Always release a lock this operation took, even if the mutex now
+      // reports it is no longer held: that means it was released or lost
+      // (an expired lease) while the operation ran, so part of it ran
+      // without exclusion, and the caller must hear about it.
+      if (acquiredHere && releaseAfter) {
         const releaseFailure = await this.releaseMutex();
         // A release failure must not mask an operation error, but when the
         // operation succeeded the caller must learn the lock may still be
@@ -432,25 +469,43 @@ export class Statemachine<
 
   private async releaseMutexOnce(): Promise<{ err: unknown } | null> {
     // A mutex whose isAcquired() throws cannot say whether it holds the
-    // lock; assume it does so a failed release fails closed.
+    // lock; assume it does, so a failed release fails closed. The probe runs
+    // separately from the release: a throwing probe must not stop the
+    // release from being attempted, or the lock would be orphaned.
     let held = true;
-    let failure: { err: unknown } | null = null;
+    let probeFailure: { err: unknown } | null = null;
     try {
       held = this.mutexIsAcquired();
+    } catch (err) {
+      probeFailure = { err };
+    }
+    let failure: { err: unknown } | null = null;
+    try {
       if (!(await this.mutex.releaseLock())) {
-        failure = { err: new LockCanNotBeReleasedError() };
+        failure = {
+          err: held
+            ? new LockCanNotBeReleasedError()
+            : new LockCanNotBeReleasedError(
+                "Lock can not be released: it was no longer held. It was released or lost (for example an expired lease) before this release, so any operation still running on it ran without the lock.",
+              ),
+        };
       }
     } catch (err) {
       failure = { err };
     }
     if (failure) {
       if (held) this.ownershipUncertainty = failure;
-      const err = failure.err;
-      this.callDiagnosticHook(() => this.onReleaseError?.(err));
     } else {
+      // The release went through, so ownership is known again — even if
+      // the probe failed.
       this.ownershipUncertainty = null;
     }
-    return failure;
+    const reported = failure ?? probeFailure;
+    if (reported) {
+      const err = reported.err;
+      this.callDiagnosticHook(() => this.onReleaseError?.(err));
+    }
+    return reported;
   }
 
   /**
@@ -488,7 +543,7 @@ export class Statemachine<
   private async processOperation(
     initialEvent: EventInterface | null,
     context: Map<string, unknown>,
-    chainDepth: number,
+    op: Pick<QueuedOperation, "chainDepth" | "chainBudget">,
   ): Promise<void> {
     let event = initialEvent;
     let automaticHops = 0;
@@ -573,6 +628,15 @@ export class Statemachine<
         // After phase — collect errors, notify all, then rethrow.
         const enqueueCtx: EnqueueContext = {
           enqueue: (chainedEventName, chainedCtx, ifStateName, options) => {
+            // One budget per caller-started operation, shared by every op
+            // chained from it (created by the first enqueue of the chain).
+            const budget = (op.chainBudget ??= { enqueued: 0 });
+            if (budget.enqueued >= this.maxChainedOperations) {
+              throw new ChainedOperationsExceededError(
+                chainedEventName,
+                this.maxChainedOperations,
+              );
+            }
             this.enqueueOperation(
               chainedEventName,
               chainedCtx,
@@ -589,11 +653,13 @@ export class Statemachine<
                 );
               },
               {
-                chainDepth: chainDepth + 1,
+                chainDepth: op.chainDepth + 1,
+                chainBudget: budget,
                 ifStateName,
                 ifEntrySeq: options?.ifSameEntry ? entrySeq : undefined,
               },
             );
+            budget.enqueued++;
           },
         };
 

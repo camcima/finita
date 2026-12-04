@@ -1,4 +1,5 @@
 import { FinitaError } from "./FinitaError.js";
+import { formatName } from "../util/index.js";
 
 export class InvalidSubjectError extends FinitaError {
   readonly code = "invalidSubject";
@@ -16,7 +17,7 @@ export class InvalidSubjectError extends FinitaError {
     detail?: string,
   ) {
     const members = Array.from(missingMembers);
-    const memberList = members.map((m) => `"${m}"`).join(", ");
+    const memberList = members.map((m) => formatName(m)).join(", ");
     super(
       `Subject does not satisfy ${expectedInterface}; ` +
         (detail ?? `missing member(s): ${memberList || "(unknown)"}`),

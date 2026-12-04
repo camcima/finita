@@ -1,4 +1,5 @@
 import { FinitaError } from "./FinitaError.js";
+import { formatName } from "../util/index.js";
 
 export class ProcessFinalizedError extends FinitaError {
   readonly code = "processFinalized";
@@ -6,7 +7,7 @@ export class ProcessFinalizedError extends FinitaError {
 
   constructor(processName: string) {
     super(
-      `Process "${processName}" has already been built; ProcessBuilder.build() may only be called once`,
+      `Process ${formatName(processName)} has already been built; ProcessBuilder.build() may only be called once`,
     );
     this.name = "ProcessFinalizedError";
     this.processName = processName;

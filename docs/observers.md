@@ -89,7 +89,7 @@ ctx.enqueue("next", undefined, "b");
 ctx.enqueue("next", undefined, frame.toState.getName(), { ifSameEntry: true });
 ```
 
-Each enqueued operation is one link deeper in a chain. A chain longer than `maxChainDepth` (default `100`) is cut with `ChainDepthExceededError`, reported to `onChainedOperationError` — this is what stops observers that enqueue each other in a cycle, which neither `maxAutomaticHops` nor `maxQueueLength` can bound.
+Each enqueued operation is one link deeper in a chain. A chain longer than `maxChainDepth` (default `100`) is cut with `ChainDepthExceededError`, reported to `onChainedOperationError` — this is what stops observers that enqueue each other in a cycle, which neither `maxAutomaticHops` nor `maxQueueLength` can bound. A chain is also limited in total size: once `maxChainedOperations` (default `1000`) operations have been chained from one caller-started operation, `enqueue()` throws `ChainedOperationsExceededError`, so an observer that enqueues several events per transition cannot grow the chain exponentially.
 
 ### Completion boundary
 
@@ -444,6 +444,8 @@ interface LoggerInterface {
 ```
 
 This is compatible with common logging libraries. You can use any logger that has a `log(level, message, context?)` method, or create a simple adapter.
+
+`log()` may also be async. `TransitionLogger` returns its promise to the engine, which awaits it before the operation settles. A logger that throws or rejects therefore fails the operation like any after-observer error: the caller's promise rejects, and the transition stays committed. Wrap the call in your adapter if logging failures should be ignored.
 
 ### Log Message Format
 

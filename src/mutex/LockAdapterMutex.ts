@@ -26,12 +26,23 @@ export class LockAdapterMutex implements MutexInterface {
    * would then leave the rejected promise cached forever.
    */
   async acquireLock(): Promise<boolean> {
+    // Never start an acquire while a release is in flight: the lock is
+    // still held at the adapter, and the stale `acquired` flag would let
+    // this call report success for a lock that is being handed back.
+    if (this.pendingRelease) {
+      await this.pendingRelease.catch(() => false);
+    }
     if (this.acquired) {
       return true;
     }
     if (!this.pendingAcquire) {
       const attempt = (async () => {
-        this.acquired = await this.lockAdapter.acquireLock(this.resourceName);
+        // Normalize at the trust boundary: adapters often return a client's
+        // raw reply (Redis SET NX gives "OK" or null), and storing that
+        // would hand the engine a non-boolean isAcquired().
+        this.acquired = Boolean(
+          await this.lockAdapter.acquireLock(this.resourceName),
+        );
         return this.acquired;
       })();
       this.pendingAcquire = attempt;
@@ -55,11 +66,21 @@ export class LockAdapterMutex implements MutexInterface {
     if (this.pendingRelease) {
       return this.pendingRelease;
     }
+    // A release issued while an acquire is in flight waits for it, so a
+    // lock that is about to be taken is released rather than leaked.
+    if (this.pendingAcquire) {
+      await this.pendingAcquire.catch(() => false);
+      if (this.pendingRelease) {
+        return this.pendingRelease;
+      }
+    }
     if (!this.acquired) {
       return false;
     }
     const attempt = (async () => {
-      const result = await this.lockAdapter.releaseLock(this.resourceName);
+      const result = Boolean(
+        await this.lockAdapter.releaseLock(this.resourceName),
+      );
       if (result) {
         this.acquired = false;
       }
@@ -73,11 +94,16 @@ export class LockAdapterMutex implements MutexInterface {
     return attempt;
   }
 
+  /**
+   * Whether this instance holds the lock and is not in the middle of
+   * releasing it. A lock being released is not available for new work: the
+   * engine then calls acquireLock(), which waits for the release to finish.
+   */
   isAcquired(): boolean {
-    return this.acquired;
+    return this.acquired && this.pendingRelease === null;
   }
 
   async isLocked(): Promise<boolean> {
-    return this.lockAdapter.isLocked(this.resourceName);
+    return Boolean(await this.lockAdapter.isLocked(this.resourceName));
   }
 }

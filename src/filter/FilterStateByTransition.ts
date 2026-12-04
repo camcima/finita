@@ -14,7 +14,7 @@ export class FilterStateByTransition {
       *[Symbol.iterator]() {
         for (const state of states) {
           for (const transition of state.getTransitions()) {
-            if (!transition.getEventName()) {
+            if (transition.getEventName() == null) {
               yield state;
               break;
             }

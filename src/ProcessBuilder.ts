@@ -9,6 +9,7 @@ import { DuplicateStateError } from "./error/DuplicateStateError.js";
 import { ProcessFinalizedError } from "./error/ProcessFinalizedError.js";
 import { GraphValidationError } from "./error/GraphValidationError.js";
 import { DuplicateTransitionError } from "./error/DuplicateTransitionError.js";
+import { formatName } from "./util/index.js";
 
 interface StateSpec {
   name: string;
@@ -64,9 +65,14 @@ export class ProcessBuilder<TSubject = unknown> {
     if (this.stateSpecs.has(name)) {
       throw new DuplicateStateError(name);
     }
-    this.validateName("invalidStateName", name, `addState("${name}")`, {
-      stateName: name,
-    });
+    this.validateName(
+      "invalidStateName",
+      name,
+      `addState(${formatName(name)})`,
+      {
+        stateName: name,
+      },
+    );
     this.stateSpecs.set(name, {
       name,
       initial: options.initial === true,
@@ -88,7 +94,7 @@ export class ProcessBuilder<TSubject = unknown> {
       this.validateName(
         "invalidEventName",
         options.event,
-        `addTransition called with an invalid event name from "${fromState}" to "${toState}"`,
+        `addTransition called with an invalid event name from ${formatName(fromState)} to ${formatName(toState)}`,
         { fromState, toState, eventName: options.event },
       );
       eventName = options.event;
@@ -98,7 +104,7 @@ export class ProcessBuilder<TSubject = unknown> {
       this.validateName(
         "invalidConditionName",
         conditionName,
-        `addTransition called with an invalid condition name from "${fromState}" to "${toState}"`,
+        `addTransition called with an invalid condition name from ${formatName(fromState)} to ${formatName(toState)}`,
         { fromState, toState, conditionName },
       );
     }
@@ -106,7 +112,7 @@ export class ProcessBuilder<TSubject = unknown> {
     if (!Number.isFinite(weight)) {
       throw new GraphValidationError(
         "invalidTransitionWeight",
-        `addTransition from "${fromState}" to "${toState}": weight must be a finite number; got ${String(weight)}`,
+        `addTransition from ${formatName(fromState)} to ${formatName(toState)}: weight must be a finite number; got ${String(weight)}`,
         { fromState, toState, eventName, weight },
       );
     }
@@ -168,7 +174,7 @@ export class ProcessBuilder<TSubject = unknown> {
     if (raw.trim() === "" || raw !== raw.trim()) {
       throw new GraphValidationError(
         code,
-        `${description}: name ${JSON.stringify(raw)} is empty or whitespace-padded`,
+        `${description}: name ${formatName(raw)} is empty or whitespace-padded`,
         details,
       );
     }
@@ -181,7 +187,7 @@ export class ProcessBuilder<TSubject = unknown> {
         .padStart(4, "0");
       throw new GraphValidationError(
         code,
-        `${description}: name ${JSON.stringify(raw)} contains a control character or line break (U+${codePoint})`,
+        `${description}: name ${formatName(raw)} contains a control character or line break (U+${codePoint})`,
         details,
       );
     }
@@ -194,14 +200,14 @@ export class ProcessBuilder<TSubject = unknown> {
     if (initials.length === 0) {
       throw new GraphValidationError(
         "missingInitialState",
-        `Process "${this.processName}" has no state declared with { initial: true }`,
+        `Process ${formatName(this.processName)} has no state declared with { initial: true }`,
         { processName: this.processName },
       );
     }
     if (initials.length > 1) {
       throw new GraphValidationError(
         "multipleInitialStates",
-        `Process "${this.processName}" declares multiple initial states: ${initials.map((s) => `"${s.name}"`).join(", ")}`,
+        `Process ${formatName(this.processName)} declares multiple initial states: ${initials.map((s) => formatName(s.name)).join(", ")}`,
         {
           processName: this.processName,
           initialStates: initials.map((s) => s.name),
@@ -219,7 +225,7 @@ export class ProcessBuilder<TSubject = unknown> {
       if (!this.stateSpecs.has(t.fromState)) {
         throw new GraphValidationError(
           "unknownSource",
-          `Transition source state "${t.fromState}" was not declared with addState`,
+          `Transition source state ${formatName(t.fromState)} was not declared with addState`,
           {
             fromState: t.fromState,
             toState: t.toState,
@@ -230,7 +236,7 @@ export class ProcessBuilder<TSubject = unknown> {
       if (!this.stateSpecs.has(t.toState)) {
         throw new GraphValidationError(
           "unknownTarget",
-          `Transition target state "${t.toState}" was not declared with addState`,
+          `Transition target state ${formatName(t.toState)} was not declared with addState`,
           {
             fromState: t.fromState,
             toState: t.toState,
@@ -386,7 +392,7 @@ export class ProcessBuilder<TSubject = unknown> {
     if (orphans.length > 0) {
       throw new GraphValidationError(
         "orphanState",
-        `Process "${this.processName}" has unreachable states: ${orphans.map((n) => `"${n}"`).join(", ")}`,
+        `Process ${formatName(this.processName)} has unreachable states: ${orphans.map((n) => formatName(n)).join(", ")}`,
         { processName: this.processName, orphanStates: orphans },
       );
     }
