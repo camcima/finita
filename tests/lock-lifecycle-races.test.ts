@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   LockAdapterMutex,
+  LockCanNotBeReleasedError,
   ProcessBuilder,
   Statemachine,
 } from "../src/index.js";
@@ -73,20 +74,42 @@ describe("autorelease decision", () => {
     expect(sm.isAutoreleaseLock()).toBe(false); // applies from the next operation
   });
 
-  it("does not fail a successful operation whose lock a callback already released", async () => {
+  it("reports a lock released mid-operation instead of hiding it, without blocking the machine", async () => {
+    // The callback releases the lock, so the rest of the operation ran
+    // without exclusion. Rejecting tells the caller; the machine is not
+    // left in the ownership-uncertain state, so the next operation works.
     const { mutex, state } = simpleMutex();
     const releaseErrors: unknown[] = [];
     const sm = new Statemachine({}, build(), {
       mutex,
       onReleaseError: (err) => releaseErrors.push(err),
     });
-    sm.attachAfter({ notify: async () => void (await sm.releaseLock()) });
+    const releaser = { notify: async () => void (await sm.releaseLock()) };
+    sm.attachAfter(releaser);
 
-    await expect(sm.triggerEvent("go")).resolves.toBeUndefined();
+    let caught: unknown;
+    await sm.triggerEvent("go").catch((e: unknown) => (caught = e));
 
+    expect(caught).toBeInstanceOf(LockCanNotBeReleasedError);
+    expect((caught as Error).message).toMatch(/no longer held/);
     expect(sm.getCurrentState().getName()).toBe("b");
-    expect(state.releases).toBe(1);
-    expect(releaseErrors).toEqual([]);
+    expect(releaseErrors).toHaveLength(1);
+
+    sm.detachAfter(releaser);
+    await expect(sm.triggerEvent("next")).resolves.toBeUndefined();
+    expect(state.held).toBe(false);
+  });
+
+  it("reports a lock lost mid-operation (an expired lease)", async () => {
+    const { mutex, state } = simpleMutex();
+    const sm = new Statemachine({}, build(), {
+      mutex,
+      onReleaseError: () => {},
+    });
+    // A custom mutex clearing its own flag when its lease expires.
+    sm.attachAfter({ notify: () => void (state.held = false) });
+
+    await expect(sm.triggerEvent("go")).rejects.toThrow(/no longer held/);
   });
 });
 

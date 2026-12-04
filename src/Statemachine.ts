@@ -410,7 +410,11 @@ export class Statemachine<
     } catch (err) {
       failure = { err };
     } finally {
-      if (acquiredHere && releaseAfter && this.lockNeedsRelease()) {
+      // Always release a lock this operation took, even if the mutex now
+      // reports it is no longer held: that means it was released or lost
+      // (an expired lease) while the operation ran, so part of it ran
+      // without exclusion, and the caller must hear about it.
+      if (acquiredHere && releaseAfter) {
         const releaseFailure = await this.releaseMutex();
         // A release failure must not mask an operation error, but when the
         // operation succeeded the caller must learn the lock may still be
@@ -463,22 +467,6 @@ export class Statemachine<
     return this.pendingRelease;
   }
 
-  /**
-   * Whether the automatic release still has work to do. A callback may
-   * already have released the lock (sm.releaseLock()); releasing again
-   * would fail and reject an operation that succeeded. A release still in
-   * flight is joined rather than skipped. A throwing isAcquired() counts as
-   * held, so the release path reports it and fails closed.
-   */
-  private lockNeedsRelease(): boolean {
-    if (this.pendingRelease) return true;
-    try {
-      return this.mutexIsAcquired();
-    } catch {
-      return true;
-    }
-  }
-
   private async releaseMutexOnce(): Promise<{ err: unknown } | null> {
     // A mutex whose isAcquired() throws cannot say whether it holds the
     // lock; assume it does, so a failed release fails closed. The probe runs
@@ -494,7 +482,13 @@ export class Statemachine<
     let failure: { err: unknown } | null = null;
     try {
       if (!(await this.mutex.releaseLock())) {
-        failure = { err: new LockCanNotBeReleasedError() };
+        failure = {
+          err: held
+            ? new LockCanNotBeReleasedError()
+            : new LockCanNotBeReleasedError(
+                "Lock can not be released: it was no longer held. It was released or lost (for example an expired lease) before this release, so any operation still running on it ran without the lock.",
+              ),
+        };
       }
     } catch (err) {
       failure = { err };
