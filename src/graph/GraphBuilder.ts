@@ -34,10 +34,11 @@ const DOT_CONTROL = new RegExp(
 
 /**
  * Escape a string for a DOT quoted string. Backslashes and quotes first;
- * then every line break becomes DOT's own `\n` escape, so multi-part edge
- * labels render on separate lines; then any other control character becomes
- * a space. The order matters: the `\n` escapes must not be doubled by the
- * backslash pass.
+ * then every line break becomes DOT's own `\n` escape, the form docs/graph.md
+ * documents (Graphviz renders a raw newline in a label the same way, but the
+ * escape keeps each statement on one source line); then any other control
+ * character becomes a space. The order matters: the `\n` escapes must not be
+ * doubled by the backslash pass.
  */
 function escapeDotString(str: string): string {
   return str
