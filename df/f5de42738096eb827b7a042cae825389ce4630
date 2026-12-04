@@ -1,0 +1,31 @@
+tests/lock-lifecycle-races.test.ts
+  s_9009e3389e9a06::t_b54939832126d4 1-152
+  s_9009e3389e9a06::t_15ca5852676c42 153-156
+src/mutex/LockAdapterMutex.ts
+  s_9009e3389e9a06::t_12bd485f9aea4a 29-34,69-76,97-101,103
+src/Statemachine.ts
+  s_9009e3389e9a06::t_12bd485f9aea4a 325-332,372-375,383,393,446-459
+  s_9009e3389e9a06::t_aa3d2b2fb61f24 460-461
+docs/mutex.md
+  s_9009e3389e9a06::t_61719bc2087059 95
+  s_9009e3389e9a06::t_7909d631ce9408 93-94,96-98,430
+  s_9009e3389e9a06::t_5dbb0381852e5f 431
+docs/core.md
+  s_9009e3389e9a06::t_7909d631ce9408 384-399
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "dff5de42738096eb827b7a042cae825389ce4630",
+  "prompts": {},
+  "sessions": {
+    "s_9009e3389e9a06": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a9b916ca-4492-4543-8946-55584bfbf16f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Carlos Cima <camcima@users.noreply.github.com>"
+    }
+  }
+}
