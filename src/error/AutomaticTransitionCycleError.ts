@@ -1,4 +1,5 @@
 import { FinitaError } from "./FinitaError.js";
+import { formatName } from "../util/index.js";
 
 export class AutomaticTransitionCycleError extends FinitaError {
   readonly code = "automaticTransitionCycle";
@@ -8,7 +9,7 @@ export class AutomaticTransitionCycleError extends FinitaError {
   constructor(stateName: string, hopLimit: number) {
     super(
       `Automatic transitions exceeded ${hopLimit} hops without reaching a quiescent state ` +
-        `(last target: "${stateName}") — the graph is likely looping forever. ` +
+        `(last target: ${formatName(stateName)}) — the graph is likely looping forever. ` +
         `Raise maxAutomaticHops if the loop is legitimate and bounded. ` +
         `Transitions committed before this error are NOT rolled back.`,
     );

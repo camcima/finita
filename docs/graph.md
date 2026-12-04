@@ -158,6 +158,8 @@ const dot = builder.toDot();
 // Save to file and render: dot -Tsvg workflow.dot -o workflow.svg
 ```
 
+Labels are written as DOT quoted strings: `\` and `"` are escaped, every line break (including the multi-part edge label's own) becomes DOT's `\n` escape, and any other control character becomes a space.
+
 ### DotOptions
 
 | Option    | Type                           | Default | Description                                                                                              |

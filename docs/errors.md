@@ -2,6 +2,8 @@
 
 Custom error classes thrown by the state machine.
 
+Names in error messages are quoted with JSON-style escaping: control characters and line breaks appear as escapes such as `\n` or `\u2028`, so a name that arrives at runtime (an event passed to `triggerEvent()`, a stored state name, a detected process name) cannot forge or truncate a log line. Ordinary names read as before, for example `"draft"`. The error's own properties (`eventName`, `stateName`, …) hold the original, unescaped values.
+
 ## Table of Contents
 
 - [FinitaError](#finitaerror)

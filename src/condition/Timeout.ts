@@ -46,12 +46,15 @@ export class Timeout implements ConditionInterface {
         throw new InvalidSubjectError(
           "LastStateHasChangedDateInterface",
           [],
+          // Describe the value by kind only: String() can throw (a
+          // null-prototype object) and would copy subject data or function
+          // source into the message.
           `getLastStateHasChangedDate() must return a valid Date; got ${
             date instanceof Date
-              ? "Invalid Date"
-              : typeof date === "string"
-                ? JSON.stringify(date)
-                : String(date)
+              ? "an Invalid Date"
+              : date === null
+                ? "null"
+                : `a value of type ${typeof date}`
           }`,
         );
       }

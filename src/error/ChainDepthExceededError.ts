@@ -1,4 +1,5 @@
 import { FinitaError } from "./FinitaError.js";
+import { formatName } from "../util/index.js";
 
 /**
  * Rejects an operation chained via EnqueueContext.enqueue() whose chain —
@@ -14,7 +15,7 @@ export class ChainDepthExceededError extends FinitaError {
 
   constructor(eventName: string | null, depthLimit: number) {
     super(
-      `${eventName === null ? "checkTransitions()" : `Chained event "${eventName}"`} rejected: ` +
+      `${eventName === null ? "checkTransitions()" : `Chained event ${formatName(eventName)}`} rejected: ` +
         `more than ${depthLimit} operation(s) were chained via EnqueueContext.enqueue() ` +
         `without the chain ending — after-observers are likely enqueuing each other in a cycle ` +
         `(e.g. onEnter transitions that lead back to each other). ` +

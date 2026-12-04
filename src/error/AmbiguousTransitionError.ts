@@ -1,4 +1,5 @@
 import { FinitaError } from "./FinitaError.js";
+import { formatName } from "../util/index.js";
 
 /** One of the simultaneously-active transitions that caused the ambiguity. */
 export interface AmbiguousTransitionCandidate {
@@ -33,14 +34,14 @@ export class AmbiguousTransitionError extends FinitaError {
 }
 
 function describeCandidate(candidate: AmbiguousTransitionCandidate): string {
-  const parts = [`-> "${candidate.targetStateName}"`];
+  const parts = [`-> ${formatName(candidate.targetStateName)}`];
   parts.push(
     candidate.eventName === null
       ? "on <automatic>"
-      : `on event "${candidate.eventName}"`,
+      : `on event ${formatName(candidate.eventName)}`,
   );
   if (candidate.conditionName !== null) {
-    parts.push(`if ${candidate.conditionName}`);
+    parts.push(`if ${formatName(candidate.conditionName)}`);
   }
   parts.push(`weight ${candidate.weight}`);
   return parts.join(" ");

@@ -1,4 +1,5 @@
 import { FinitaError } from "./FinitaError.js";
+import { formatName } from "../util/index.js";
 
 export interface DuplicateTransitionConflict {
   fromState: string;
@@ -25,7 +26,7 @@ export class DuplicateTransitionError extends FinitaError {
         ? `, existing weight ${conflict.existingWeight} vs new weight ${conflict.newWeight}`
         : "";
     super(
-      `Conflicting transition declarations from "${conflict.fromState}" to "${conflict.toState}" on event "${eventLabel}": existing condition "${existing}" vs new condition "${incoming}"${weightInfo}`,
+      `Conflicting transition declarations from ${formatName(conflict.fromState)} to ${formatName(conflict.toState)} on event ${formatName(eventLabel)}: existing condition ${formatName(existing)} vs new condition ${formatName(incoming)}${weightInfo}`,
     );
     this.name = "DuplicateTransitionError";
     this.conflict = Object.freeze({ ...conflict });

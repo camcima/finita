@@ -1,4 +1,5 @@
 import { FinitaError } from "./FinitaError.js";
+import { formatName } from "../util/index.js";
 
 /**
  * Thrown by AbstractNamedProcessDetector.addProcess() when a different
@@ -11,7 +12,7 @@ export class DuplicateProcessError extends FinitaError {
 
   constructor(processName: string) {
     super(
-      `A different process is already registered under the name "${processName}"`,
+      `A different process is already registered under the name ${formatName(processName)}`,
     );
     this.name = "DuplicateProcessError";
     this.processName = processName;

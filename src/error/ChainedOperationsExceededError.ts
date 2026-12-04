@@ -1,4 +1,5 @@
 import { FinitaError } from "./FinitaError.js";
+import { formatName } from "../util/index.js";
 
 /**
  * Thrown by EnqueueContext.enqueue() when the operations chained from one
@@ -17,7 +18,7 @@ export class ChainedOperationsExceededError extends FinitaError {
 
   constructor(eventName: string, operationLimit: number) {
     super(
-      `Cannot enqueue event ${JSON.stringify(eventName)}: the operations chained from one ` +
+      `Cannot enqueue event ${formatName(eventName)}: the operations chained from one ` +
         `triggerEvent()/checkTransitions() call already reached maxChainedOperations ` +
         `(${operationLimit}). After-observers are likely enqueuing more than one event per ` +
         `transition in a loop. Raise maxChainedOperations if the work is legitimate and bounded. ` +

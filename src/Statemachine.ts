@@ -25,7 +25,7 @@ import { ReentrancyError } from "./error/ReentrancyError.js";
 import { QueueLimitExceededError } from "./error/QueueLimitExceededError.js";
 import { ChainDepthExceededError } from "./error/ChainDepthExceededError.js";
 import { ChainedOperationsExceededError } from "./error/ChainedOperationsExceededError.js";
-import { isPromiseLike } from "./util/index.js";
+import { isPromiseLike, formatName } from "./util/index.js";
 
 export class Statemachine<
   TSubject = unknown,
@@ -225,7 +225,7 @@ export class Statemachine<
           `triggerEvent() expects an event name string; got ${name === null ? "null" : typeof name}`,
         );
       }
-      this.assertNotReentrant(`triggerEvent("${name}")`);
+      this.assertNotReentrant(`triggerEvent(${formatName(name)})`);
       this.enqueueOperation(name, context, resolve, reject, { chainDepth: 0 });
     });
   }
