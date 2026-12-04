@@ -1,0 +1,24 @@
+src/Statemachine.ts
+  s_9009e3389e9a06::t_8d4434e5fb3ef4 413-417,485-491
+tests/lock-lifecycle-races.test.ts
+  s_9009e3389e9a06::t_7d3a3800071b1a 4,105-108
+  s_9009e3389e9a06::t_8ae4823e649e14 77-80,87-88,90-91,93-94,96-104,109-112
+docs/mutex.md
+  s_9009e3389e9a06::t_1ed3acd8cded47 430
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "27db9f7b6e61626605beaa2b8e3d0ffb43a77e93",
+  "prompts": {},
+  "sessions": {
+    "s_9009e3389e9a06": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a9b916ca-4492-4543-8946-55584bfbf16f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Carlos Cima <camcima@users.noreply.github.com>"
+    }
+  }
+}
