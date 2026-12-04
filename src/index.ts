@@ -112,6 +112,7 @@ export type {
 // Errors
 export {
   FinitaError,
+  isFinitaError,
   WrongEventForStateError,
   LockCanNotBeAcquiredError,
   LockCanNotBeReleasedError,

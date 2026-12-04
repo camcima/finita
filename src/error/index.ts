@@ -1,4 +1,4 @@
-export { FinitaError } from "./FinitaError.js";
+export { FinitaError, isFinitaError } from "./FinitaError.js";
 export { WrongEventForStateError } from "./WrongEventForStateError.js";
 export { LockCanNotBeAcquiredError } from "./LockCanNotBeAcquiredError.js";
 export { LockCanNotBeReleasedError } from "./LockCanNotBeReleasedError.js";

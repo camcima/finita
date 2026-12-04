@@ -366,11 +366,20 @@ try {
 
 ## FinitaError
 
-**Import:** `import { FinitaError } from '@camcima/finita'`
+**Import:** `import { FinitaError, isFinitaError } from '@camcima/finita'`
 
 Abstract base class for every error thrown by `@camcima/finita`. Every typed
 error class in this document extends `FinitaError`. Use `instanceof FinitaError`
-to catch any library-thrown error in one branch.
+(or the `isFinitaError(err)` type guard) to catch any library-thrown error in
+one branch, then tell errors apart by `err.code`.
+
+**Two copies of the library.** The package ships separate ESM and CommonJS
+builds, and an application can load both, for example when an ESM dependency
+imports the library and your CommonJS code `require`s it. Each copy defines
+its own classes. `instanceof FinitaError` and `isFinitaError()` still
+recognize errors from either copy, through a shared brand. Subclass checks
+such as `instanceof WrongEventForStateError` only match errors from the same
+copy, so switch on `err.code` instead, as below.
 
 ### Properties
 
@@ -383,12 +392,12 @@ to catch any library-thrown error in one branch.
 ### Example
 
 ```typescript
-import { FinitaError } from "@camcima/finita";
+import { isFinitaError } from "@camcima/finita";
 
 try {
   await statemachine.triggerEvent("go");
 } catch (err) {
-  if (err instanceof FinitaError) {
+  if (isFinitaError(err)) {
     switch (err.code) {
       case "wrongEventForState":
         /* ... */ break;
