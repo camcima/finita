@@ -77,7 +77,13 @@ on the defaults, with no back-pressure and no diagnostic sinks.
 
 One option is factory-only: `onMissingState` decides what happens when a
 state-name detector is configured and returns `null` or `undefined` for a
-subject.
+subject. With `"throw"`, an empty string counts as missing too; with the
+default, an empty string keeps failing with `StateNotFoundError`, because a
+blank stored state is corrupt data, never a reason to restart the subject.
+
+The detector must return a string or `null` synchronously. Anything else —
+a Promise from an async custom detector, a number — makes
+`createStatemachine()` reject with a `TypeError`.
 
 | Value                 | Behavior                                                |
 | --------------------- | ------------------------------------------------------- |

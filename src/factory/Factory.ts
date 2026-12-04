@@ -9,6 +9,7 @@ import type { AfterTransitionObserver } from "../interfaces/AfterTransitionObser
 import type { StatemachineOptions } from "../interfaces/StatemachineOptions.js";
 import { Statemachine } from "../Statemachine.js";
 import { MissingStateError } from "../error/MissingStateError.js";
+import { isPromiseLike } from "../util/index.js";
 
 /**
  * Engine options applied to every machine the factory creates.
@@ -112,9 +113,23 @@ export class Factory<TSubject = unknown> implements FactoryInterface<TSubject> {
     const stateName = this.stateNameDetector
       ? this.stateNameDetector.detectCurrentStateName(subject)
       : undefined;
+    // The detector contract is synchronous and returns a string or null.
+    // A Promise (an async custom detector) or another type would otherwise
+    // reach the machine as an unknown state name.
+    const detected: unknown = stateName;
+    if (detected != null && typeof detected !== "string") {
+      throw new TypeError(
+        `StateNameDetectorInterface.detectCurrentStateName() must return a string or null synchronously; got ${
+          isPromiseLike(detected) ? "a Promise" : `a ${typeof detected}`
+        }`,
+      );
+    }
+    // With "throw", an empty string is missing too. With the default it
+    // keeps failing as StateNotFoundError: a blank stored state is corrupt
+    // data, never a reason to restart the subject.
     if (
       this.stateNameDetector &&
-      stateName == null &&
+      (stateName == null || stateName === "") &&
       this.onMissingState === "throw"
     ) {
       throw new MissingStateError(process.getName());

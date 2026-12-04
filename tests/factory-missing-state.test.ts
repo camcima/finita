@@ -109,3 +109,54 @@ describe("Factory onMissingState", () => {
     expect(sm.getCurrentState().getName()).toBe("shipped");
   });
 });
+
+describe("Factory detector results that are not a plain state name", () => {
+  const detectorReturning = (
+    value: unknown,
+  ): StateNameDetectorInterface<unknown> => ({
+    detectCurrentStateName: () => value as string | null,
+  });
+
+  it("treats an empty string as missing with onMissingState: 'throw'", async () => {
+    const factory = new Factory(
+      new SingleProcessDetector(process),
+      detectorReturning(""),
+      { onMissingState: "throw" },
+    );
+    await expect(factory.createStatemachine({})).rejects.toBeInstanceOf(
+      MissingStateError,
+    );
+  });
+
+  it("keeps rejecting an empty string by default (never restarts the subject)", async () => {
+    const factory = new Factory(
+      new SingleProcessDetector(process),
+      detectorReturning(""),
+    );
+    await expect(factory.createStatemachine({})).rejects.toMatchObject({
+      name: "StateNotFoundError",
+    });
+  });
+
+  it.each([
+    ["a Promise", Promise.resolve("shipped"), /a Promise/],
+    ["a number", 42, /number/],
+  ])(
+    "rejects %s from a custom detector with a TypeError",
+    async (_l, value, msg) => {
+      for (const onMissingState of ["initial", "throw"] as const) {
+        const factory = new Factory(
+          new SingleProcessDetector(process),
+          detectorReturning(value),
+          { onMissingState },
+        );
+        let caught: unknown;
+        await factory
+          .createStatemachine({})
+          .catch((e: unknown) => (caught = e));
+        expect(caught).toBeInstanceOf(TypeError);
+        expect((caught as Error).message).toMatch(msg);
+      }
+    },
+  );
+});
