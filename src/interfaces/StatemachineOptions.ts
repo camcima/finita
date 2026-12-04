@@ -44,6 +44,19 @@ export interface StatemachineOptions<TSubject = unknown> {
    */
   maxChainDepth?: number;
   /**
+   * Maximum number of operations that may be chained, in total, from one
+   * caller-started triggerEvent()/checkTransitions() call via
+   * EnqueueContext.enqueue() — every descendant counts, however deep.
+   * maxChainDepth limits how deep a chain goes; this limits its size, so an
+   * after-observer that enqueues two events per transition cannot double
+   * the work at every level. Exceeding it makes enqueue() throw
+   * ChainedOperationsExceededError into the enqueuing after-observer's
+   * error path, like maxQueueLength. Each caller-started operation gets its
+   * own budget. Must be a positive integer; constructing a Statemachine with
+   * a value < 1 throws a RangeError. Defaults to 1000.
+   */
+  maxChainedOperations?: number;
+  /**
    * Called when an operation chained via EnqueueContext.enqueue() fails.
    * Chained operations are not awaited by the caller whose transition
    * enqueued them, so without this hook their errors are discarded.

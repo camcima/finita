@@ -275,7 +275,7 @@ interface EnqueueOptions {
 }
 ```
 
-An operation enqueued here is one link deeper than the operation whose transition fired the observer. Links deeper than `maxChainDepth` (default `100`) are rejected with `ChainDepthExceededError`.
+An operation enqueued here is one link deeper than the operation whose transition fired the observer. Links deeper than `maxChainDepth` (default `100`) are rejected with `ChainDepthExceededError`, and once `maxChainedOperations` (default `1000`) operations have been chained from one caller-started operation, `enqueue()` throws `ChainedOperationsExceededError`.
 
 ### TransitionFrame / ProposedTransitionFrame
 

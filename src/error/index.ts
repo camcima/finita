@@ -18,6 +18,7 @@ export { ReentrancyError } from "./ReentrancyError.js";
 export { QueueLimitExceededError } from "./QueueLimitExceededError.js";
 export { MissingStateError } from "./MissingStateError.js";
 export { ChainDepthExceededError } from "./ChainDepthExceededError.js";
+export { ChainedOperationsExceededError } from "./ChainedOperationsExceededError.js";
 export type { GraphValidationCode } from "./GraphValidationError.js";
 export type { DuplicateTransitionConflict } from "./DuplicateTransitionError.js";
 export type { AmbiguousTransitionCandidate } from "./AmbiguousTransitionError.js";

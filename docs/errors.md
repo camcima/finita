@@ -21,6 +21,7 @@ Custom error classes thrown by the state machine.
 - [AmbiguousTransitionError](#ambiguoustransitionerror)
 - [AutomaticTransitionCycleError](#automatictransitioncycleerror)
 - [ChainDepthExceededError](#chaindepthexceedederror)
+- [ChainedOperationsExceededError](#chainedoperationsexceedederror)
 - [MissingStateError](#missingstateerror)
 - [ReentrancyError](#reentrancyerror)
 
@@ -553,6 +554,31 @@ To allow a longer but still bounded chain, pass a higher limit: `new Statemachin
 | `eventName`  | `string \| null`       | The event of the rejected chained operation |
 | `depthLimit` | `number`               | The `maxChainDepth` value that was exceeded |
 | `name`       | `string`               | `'ChainDepthExceededError'`                 |
+
+---
+
+## ChainedOperationsExceededError
+
+**Import:** `import { ChainedOperationsExceededError } from '@camcima/finita'`
+
+Thrown by `EnqueueContext.enqueue()` when the operations chained from one caller-started `triggerEvent()` / `checkTransitions()` call would exceed `maxChainedOperations` (default `1000`). Every operation descending from that call counts, however deep.
+
+`maxChainDepth` limits how deep a chain goes, but not how wide: an after-observer that enqueues two events per transition doubles the work at every level, so a chain within the depth limit can still grow without bound. This limit caps its total size.
+
+Like `QueueLimitExceededError`, the error is thrown into the enqueuing after-observer's error path: the enqueuing operation rejects even though its own transition committed. If that operation was itself chained, the rejection reaches you through `onChainedOperationError`. Each caller-started operation gets its own budget.
+
+**Partial-commit caveat:** transitions committed by the chain before the limit was hit are **not** rolled back.
+
+To allow a larger but still bounded chain, pass a higher limit: `new Statemachine(subject, process, { maxChainedOperations: 10_000 })`. The value must be a positive integer; constructing a `Statemachine` with a value below `1` (or a non-integer) throws a `RangeError`.
+
+### Properties
+
+| Property         | Type                          | Description                                   |
+| ---------------- | ----------------------------- | --------------------------------------------- |
+| `code`           | `"chainedOperationsExceeded"` | Discriminator                                 |
+| `eventName`      | `string`                      | The event whose enqueue was refused           |
+| `operationLimit` | `number`                      | The `maxChainedOperations` value that was hit |
+| `name`           | `string`                      | `'ChainedOperationsExceededError'`            |
 
 ---
 

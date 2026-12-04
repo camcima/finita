@@ -28,7 +28,11 @@ export interface EnqueueOptions {
  * ChainDepthExceededError, reported through onChainedOperationError. This is
  * what stops observers that enqueue each other in a cycle — maxAutomaticHops
  * counts only eventless hops inside one operation, and maxQueueLength only
- * pending operations, so neither bounds such a cycle.
+ * pending operations, so neither bounds such a cycle. The chain's total size
+ * is limited too: once maxChainedOperations (default 1000) operations have
+ * been chained from one caller-started operation, enqueue() throws
+ * ChainedOperationsExceededError, so an observer that enqueues several
+ * events per transition cannot grow the chain exponentially.
  */
 export interface EnqueueContext {
   /**

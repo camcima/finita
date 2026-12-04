@@ -130,6 +130,7 @@ export {
   ReentrancyError,
   QueueLimitExceededError,
   ChainDepthExceededError,
+  ChainedOperationsExceededError,
   MissingStateError,
 } from "./error/index.js";
 export type {
