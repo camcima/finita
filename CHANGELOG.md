@@ -1,5 +1,43 @@
 # Changelog
 
+## [5.1.0](https://github.com/camcima/finita/compare/v5.0.0...v5.1.0) (2026-12-04)
+
+Remediation of the second deepsec scan, run on 5.0.0 ([#100](https://github.com/camcima/finita/pull/100), [#102](https://github.com/camcima/finita/pull/102)), plus CI hardening ([#101](https://github.com/camcima/finita/pull/101)).
+
+### Behavior changes
+
+No API is removed, but these can surface in code that relied on the old behavior:
+
+* events enqueued by after-observers are held until the transition's after-phase finishes, and are discarded (reported as `ChainedOperationDiscardedError`) if any after-observer failed, including when `enqueue()` itself throws at a limit ([ad77bab](https://github.com/camcima/finita/commit/ad77bab430d67212ba58f6a8ba35a5b6f8010089))
+* `maxChainedOperations` defaults to 1000, so a chain of more than 1000 observer-enqueued operations from one call is cut off ([90c9632](https://github.com/camcima/finita/commit/90c96323b3615f2d8f4b7be384273916ec897509))
+* `triggerEvent()`, `FilterTransitionByEvent.filter()` and `Factory` state-name detection reject non-string names with `TypeError` ([90c9632](https://github.com/camcima/finita/commit/90c96323b3615f2d8f4b7be384273916ec897509)) ([ad77bab](https://github.com/camcima/finita/commit/ad77bab430d67212ba58f6a8ba35a5b6f8010089))
+* error messages escape control characters and line breaks in names; messages for ordinary names are unchanged ([90c9632](https://github.com/camcima/finita/commit/90c96323b3615f2d8f4b7be384273916ec897509))
+* `TransitionLogger` awaits an async logger, so a rejected log call fails the operation instead of becoming an unhandled rejection ([90c9632](https://github.com/camcima/finita/commit/90c96323b3615f2d8f4b7be384273916ec897509))
+
+### Features
+
+* add `maxChainedOperations` and `ChainedOperationsExceededError`, bounding the total size of a chain of observer-enqueued operations, which `maxChainDepth` alone could not when observers enqueue several events per transition ([90c9632](https://github.com/camcima/finita/commit/90c96323b3615f2d8f4b7be384273916ec897509))
+* add `ChainedOperationDiscardedError` for events dropped because their transition's after-phase failed ([ad77bab](https://github.com/camcima/finita/commit/ad77bab430d67212ba58f6a8ba35a5b6f8010089))
+* recognize errors across the ESM and CommonJS builds: `instanceof FinitaError` uses a shared brand, and the new `isFinitaError()` type guard works for either copy ([ad77bab](https://github.com/camcima/finita/commit/ad77bab430d67212ba58f6a8ba35a5b6f8010089))
+
+### Bug Fixes
+
+* normalize lock adapter replies (a Redis-style `"OK"`/`null` no longer wedges the machine and orphans the lock) and always attempt the release when `isAcquired()` throws ([90c9632](https://github.com/camcima/finita/commit/90c96323b3615f2d8f4b7be384273916ec897509))
+* never overlap lock acquires and releases: `LockAdapterMutex` waits for an in-flight release or acquire, and an operation waits for the engine's own pending release before acquiring ([90c9632](https://github.com/camcima/finita/commit/90c96323b3615f2d8f4b7be384273916ec897509))
+* decide the automatic release when the lock is acquired, so `setAutoreleaseLock(false)` from a callback no longer strands the lock ([90c9632](https://github.com/camcima/finita/commit/90c96323b3615f2d8f4b7be384273916ec897509))
+* report a lock lost mid-operation (released by a callback, or an expired lease) with a clear `LockCanNotBeReleasedError`, without blocking the machine ([90c9632](https://github.com/camcima/finita/commit/90c96323b3615f2d8f4b7be384273916ec897509))
+* escape names in every error and log message, render functions by name and never by source, and write DOT line breaks as `\n` ([90c9632](https://github.com/camcima/finita/commit/90c96323b3615f2d8f4b7be384273916ec897509))
+* apply `onMissingState: "throw"` to an empty stored state, and reject non-string state-name detector results ([90c9632](https://github.com/camcima/finita/commit/90c96323b3615f2d8f4b7be384273916ec897509))
+* copy event metadata into graph edges without invoking `__proto__`, snapshot composite conditions before evaluating them, and treat only a `null` event name as automatic in `FilterStateByTransition` ([90c9632](https://github.com/camcima/finita/commit/90c96323b3615f2d8f4b7be384273916ec897509))
+* freeze array values in `GraphValidationError.details` ([90c9632](https://github.com/camcima/finita/commit/90c96323b3615f2d8f4b7be384273916ec897509))
+* make the duplicate state and transition error messages accurate ([90c9632](https://github.com/camcima/finita/commit/90c96323b3615f2d8f4b7be384273916ec897509))
+* end release-notes sections at any level-2 heading ([90c9632](https://github.com/camcima/finita/commit/90c96323b3615f2d8f4b7be384273916ec897509))
+
+### Documentation
+
+* state the lock adapter exclusion rules, and replace the PostgreSQL example with one that holds a dedicated connection per lock ([ad77bab](https://github.com/camcima/finita/commit/ad77bab430d67212ba58f6a8ba35a5b6f8010089))
+* fix the curated-release command in CONTRIBUTING ([f6b1731](https://github.com/camcima/finita/commit/f6b1731bc9b54f46b929bfc118d6cb6a63bc9fc1))
+
 ## [5.0.0](https://github.com/camcima/finita/compare/v4.3.0...v5.0.0) (2026-12-03)
 
 Remediation of the 2026-12 deepsec scan ([#97](https://github.com/camcima/finita/pull/97)), plus dropping Node.js 20 ([#89](https://github.com/camcima/finita/pull/89)). Upgrade notes: [v4 to v5 migration guide](https://github.com/camcima/finita/blob/main/docs/migration/v4-to-v5.md).
