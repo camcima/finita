@@ -1,0 +1,22 @@
+scripts/release-notes.mjs
+  s_9009e3389e9a06::t_a9a305c17c9db0 31-32
+  s_9009e3389e9a06::t_770e940a2f97dc 7-8,11,13-15,19-30,33-36,38,41,49
+tests/release-notes-script.test.ts
+  s_9009e3389e9a06::t_a9a305c17c9db0 1-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ac43b89efe0286927dac7bd0e041c277a31e8ff3",
+  "prompts": {},
+  "sessions": {
+    "s_9009e3389e9a06": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a9b916ca-4492-4543-8946-55584bfbf16f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Carlos Cima <camcima@users.noreply.github.com>"
+    }
+  }
+}
