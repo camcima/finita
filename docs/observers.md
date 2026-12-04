@@ -78,6 +78,8 @@ ctx.enqueue("nextEvent", new Map([["key", "value"]]));
 
 `enqueue()` never runs inline — the event is appended to the FIFO queue and runs as its own top-level operation after the current operation (and all queued auto-follow-on transitions) completes.
 
+**Chained events wait for the whole after-phase.** An event enqueued while after-observers are running is held until every after-observer of that transition has run. If all of them succeeded, the held events are queued in the order they were enqueued. If any of them threw — say, persisting the new state failed — the operation rejects, its automatic transitions stop, and the held events are discarded, each reported to `onChainedOperationError` as a `ChainedOperationDiscardedError` whose `cause` is the observer error. So an `onEnter` never runs for a transition whose caller was told it failed. An event enqueued later, for example from a timer an observer started, is queued immediately.
+
 Two optional guards skip an enqueued event that has gone stale by the time it is dequeued:
 
 ```typescript

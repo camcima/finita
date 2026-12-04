@@ -66,7 +66,8 @@ describe("maxChainedOperations", () => {
   it("rejects the enqueuing operation, like maxQueueLength", async () => {
     // The caller's own observer exceeds the budget on its second enqueue:
     // the caller's promise rejects even though its transition committed,
-    // and only the one op that fit the budget runs.
+    // and the op that did fit the budget is discarded with the failed
+    // after-phase instead of running.
     const sm = new Statemachine({}, flipFlop(), {
       maxChainedOperations: 1,
       onChainedOperationError: () => {},
@@ -83,8 +84,8 @@ describe("maxChainedOperations", () => {
       ChainedOperationsExceededError,
     );
     await sm.whenIdle();
-    expect(transitions).toBe(2);
-    expect(sm.getCurrentState().getName()).toBe("a");
+    expect(transitions).toBe(1);
+    expect(sm.getCurrentState().getName()).toBe("b");
   });
 
   it("gives every caller-started operation its own budget", async () => {

@@ -24,6 +24,7 @@ Names in error messages are quoted with JSON-style escaping: control characters 
 - [AutomaticTransitionCycleError](#automatictransitioncycleerror)
 - [ChainDepthExceededError](#chaindepthexceedederror)
 - [ChainedOperationsExceededError](#chainedoperationsexceedederror)
+- [ChainedOperationDiscardedError](#chainedoperationdiscardederror)
 - [MissingStateError](#missingstateerror)
 - [ReentrancyError](#reentrancyerror)
 
@@ -590,6 +591,25 @@ To allow a larger but still bounded chain, pass a higher limit: `new Statemachin
 | `eventName`      | `string`                      | The event whose enqueue was refused           |
 | `operationLimit` | `number`                      | The `maxChainedOperations` value that was hit |
 | `name`           | `string`                      | `'ChainedOperationsExceededError'`            |
+
+---
+
+## ChainedOperationDiscardedError
+
+**Import:** `import { ChainedOperationDiscardedError } from '@camcima/finita'`
+
+Reported through `onChainedOperationError` for an event an after-observer enqueued during a transition whose after-phase failed — another after-observer of the same transition threw, for example because persisting the new state failed, or `enqueue()` itself threw because a limit was reached.
+
+Events enqueued during the after-phase are held until every after-observer has run. When one of them fails, the caller's promise rejects and the operation's automatic transitions stop; discarding the held events keeps the chain from continuing past a transition the caller was told failed. The transition itself stays committed, as after-observer errors never roll back.
+
+### Properties
+
+| Property    | Type                          | Description                                                                 |
+| ----------- | ----------------------------- | --------------------------------------------------------------------------- |
+| `code`      | `"chainedOperationDiscarded"` | Discriminator                                                               |
+| `eventName` | `string`                      | The discarded event                                                         |
+| `cause`     | `unknown`                     | The after-observer error (an `AggregateError` when several observers threw) |
+| `name`      | `string`                      | `'ChainedOperationDiscardedError'`                                          |
 
 ---
 

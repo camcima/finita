@@ -22,6 +22,13 @@ export interface EnqueueOptions {
  * event runs as its own top-level operation after the current operation
  * (and any auto-follow-on transitions) completes.
  *
+ * An event enqueued while the transition's after-observers are running is
+ * held until all of them have run. It is queued if every observer
+ * succeeded; if any threw, it is discarded and reported to
+ * onChainedOperationError as a ChainedOperationDiscardedError, so the chain
+ * does not continue past a transition whose caller was told it failed. An
+ * event enqueued after the after-phase (from a timer) is queued at once.
+ *
  * Each enqueued operation is one link deeper in the chain that started with
  * the operation whose transition fired the observer. A chain longer than the
  * machine's maxChainDepth (default 100) is cut: the op is rejected with

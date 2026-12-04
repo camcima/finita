@@ -25,6 +25,7 @@ import { ReentrancyError } from "./error/ReentrancyError.js";
 import { QueueLimitExceededError } from "./error/QueueLimitExceededError.js";
 import { ChainDepthExceededError } from "./error/ChainDepthExceededError.js";
 import { ChainedOperationsExceededError } from "./error/ChainedOperationsExceededError.js";
+import { ChainedOperationDiscardedError } from "./error/ChainedOperationDiscardedError.js";
 import { isPromiseLike, formatName } from "./util/index.js";
 
 export class Statemachine<
@@ -626,6 +627,20 @@ export class Statemachine<
         const entrySeq = ++this.entrySeq;
 
         // After phase — collect errors, notify all, then rethrow.
+        //
+        // Operations enqueued during the after-phase are held until every
+        // after-observer has run, and only then queued — or, if any observer
+        // failed, discarded and reported. The caller is told this operation
+        // failed, and the automatic transitions below stop, so the chain
+        // must not keep going either (e.g. onEnter of a state whose
+        // persistence just failed). An enqueue after the after-phase (from a
+        // timer) is queued immediately.
+        let held: Array<{ eventName: string; enqueue: () => void }> | null = [];
+        const reportChained = (err: unknown, eventName: string): void => {
+          this.callDiagnosticHook(() =>
+            this.onChainedOperationError?.(err, { eventName }),
+          );
+        };
         const enqueueCtx: EnqueueContext = {
           enqueue: (chainedEventName, chainedCtx, ifStateName, options) => {
             // One budget per caller-started operation, shared by every op
@@ -637,28 +652,35 @@ export class Statemachine<
                 this.maxChainedOperations,
               );
             }
-            this.enqueueOperation(
-              chainedEventName,
-              chainedCtx,
-              () => {
-                /* chained ops are not awaited by the original caller */
-              },
-              (err) => {
+            const enqueue = (): void =>
+              this.enqueueOperation(
+                chainedEventName,
+                chainedCtx,
+                () => {
+                  /* chained ops are not awaited by the original caller */
+                },
                 // Chained errors do not propagate to the original caller;
                 // surface them through the optional sink instead.
-                this.callDiagnosticHook(() =>
-                  this.onChainedOperationError?.(err, {
-                    eventName: chainedEventName,
-                  }),
+                (err) => reportChained(err, chainedEventName),
+                {
+                  chainDepth: op.chainDepth + 1,
+                  chainBudget: budget,
+                  ifStateName,
+                  ifEntrySeq: options?.ifSameEntry ? entrySeq : undefined,
+                },
+              );
+            if (held) {
+              // Same back-pressure as an immediate enqueue: held ops count.
+              if (this.queue.size() + held.length >= this.maxQueueLength) {
+                throw new QueueLimitExceededError(
+                  this.maxQueueLength,
+                  chainedEventName,
                 );
-              },
-              {
-                chainDepth: op.chainDepth + 1,
-                chainBudget: budget,
-                ifStateName,
-                ifEntrySeq: options?.ifSameEntry ? entrySeq : undefined,
-              },
-            );
+              }
+              held.push({ eventName: chainedEventName, enqueue });
+            } else {
+              enqueue();
+            }
             budget.enqueued++;
           },
         };
@@ -671,14 +693,34 @@ export class Statemachine<
             errors.push(err);
           }
         }
-        if (errors.length === 1) {
-          throw errors[0];
+        const failure =
+          errors.length === 0
+            ? null
+            : errors.length === 1
+              ? errors[0]
+              : new AggregateError(
+                  errors,
+                  `${errors.length} after-transition observer(s) threw`,
+                );
+        const pending = held;
+        held = null;
+        for (const chained of pending) {
+          if (failure === null) {
+            try {
+              chained.enqueue();
+            } catch (err) {
+              // The queue filled up meanwhile (a concurrent caller).
+              reportChained(err, chained.eventName);
+            }
+          } else {
+            reportChained(
+              new ChainedOperationDiscardedError(chained.eventName, failure),
+              chained.eventName,
+            );
+          }
         }
-        if (errors.length > 1) {
-          throw new AggregateError(
-            errors,
-            `${errors.length} after-transition observer(s) threw`,
-          );
+        if (failure !== null) {
+          throw failure;
         }
       }
 

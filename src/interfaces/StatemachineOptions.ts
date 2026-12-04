@@ -57,7 +57,9 @@ export interface StatemachineOptions<TSubject = unknown> {
    */
   maxChainedOperations?: number;
   /**
-   * Called when an operation chained via EnqueueContext.enqueue() fails.
+   * Called when an operation chained via EnqueueContext.enqueue() fails, or
+   * is discarded because an after-observer of the transition that enqueued
+   * it failed (ChainedOperationDiscardedError).
    * Chained operations are not awaited by the caller whose transition
    * enqueued them, so without this hook their errors are discarded.
    * The hook may be async. It is not awaited, and both exceptions it throws
@@ -78,7 +80,8 @@ export interface StatemachineOptions<TSubject = unknown> {
    * the enqueuing after-observer's error path. In that case the original
    * caller's promise rejects even though its transition already
    * committed — check the machine's state, not just the rejection, before
-   * retrying. Must be a positive integer when set. Defaults to Infinity
+   * retrying. Events that observers of that transition had already enqueued
+   * are discarded (see ChainedOperationDiscardedError). Must be a positive integer when set. Defaults to Infinity
    * (unbounded, the previous behavior).
    */
   maxQueueLength?: number;
