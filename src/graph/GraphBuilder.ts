@@ -146,7 +146,18 @@ export class GraphBuilder {
       const metadata: Record<string, unknown> = {};
       const eventName = transition.getEventName();
       if (eventName && state.hasEvent(eventName)) {
-        Object.assign(metadata, state.getEvent(eventName).getMetadata());
+        // defineProperty, not Object.assign: assigning a "__proto__" key
+        // would invoke the setter and replace the object's prototype.
+        for (const [key, value] of Object.entries(
+          state.getEvent(eventName).getMetadata(),
+        )) {
+          Object.defineProperty(metadata, key, {
+            value,
+            enumerable: true,
+            writable: true,
+            configurable: true,
+          });
+        }
       }
       this.edges.push({
         source: sourceNode.id,
