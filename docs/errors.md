@@ -175,15 +175,15 @@ Every operation queued behind, chained from, or started after a failed release o
 
 **Import:** `import { DuplicateStateError } from '@camcima/finita'`
 
-Thrown when a `StateCollection` or `Process` constructor encounters a different state instance with the same name. Since `Process` is immutable after construction, this error occurs during the constructor's automatic graph discovery when two distinct state objects share a name.
+Thrown by `ProcessBuilder.addState()` when a state with the same name has already been declared on that builder.
 
 ### Properties
 
-| Property    | Type     | Description                                                                       |
-| ----------- | -------- | --------------------------------------------------------------------------------- |
-| `stateName` | `string` | The duplicate state name                                                          |
-| `message`   | `string` | `'There is already a different state with name "{stateName}" in this collection'` |
-| `name`      | `string` | `'DuplicateStateError'`                                                           |
+| Property    | Type     | Description                                                         |
+| ----------- | -------- | ------------------------------------------------------------------- |
+| `stateName` | `string` | The duplicate state name                                            |
+| `message`   | `string` | `'A state named "{stateName}" is already declared in this process'` |
+| `name`      | `string` | `'DuplicateStateError'`                                             |
 
 ### Example
 
