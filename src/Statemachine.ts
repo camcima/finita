@@ -322,6 +322,14 @@ export class Statemachine<
   }
 
   private async runOperation(op: QueuedOperation): Promise<void> {
+    // Let an in-flight release (a manual releaseLock(), or the previous
+    // operation's autorelease) finish first. Deciding whether to acquire
+    // while the lock is being handed back would read a stale "held" flag
+    // and run this operation with no lock at all.
+    if (this.pendingRelease) {
+      await this.pendingRelease;
+    }
+
     // After a failed release the ownership flag is unreliable: the unlock
     // may have happened remotely with its reply lost. Running on it would
     // skip acquisition and execute under a lock another machine may now
@@ -361,6 +369,10 @@ export class Statemachine<
     // The caller's promise settles only AFTER the release completes, so
     // `await sm.triggerEvent(...)` guarantees the lock is free again.
     let acquiredHere = false;
+    // Whether to release is decided when the lock is acquired: a callback
+    // calling setAutoreleaseLock() mid-operation must not strand the lock
+    // the engine took. The new setting applies from the next operation.
+    let releaseAfter = false;
     let failure: { err: unknown } | null = null;
     try {
       if (!this.mutexIsAcquired()) {
@@ -368,6 +380,7 @@ export class Statemachine<
           throw new LockCanNotBeAcquiredError("Lock can not be acquired!");
         }
         acquiredHere = true;
+        releaseAfter = this.autoreleaseLock;
       }
 
       const event =
@@ -377,7 +390,7 @@ export class Statemachine<
     } catch (err) {
       failure = { err };
     } finally {
-      if (acquiredHere && this.autoreleaseLock) {
+      if (acquiredHere && releaseAfter && this.lockNeedsRelease()) {
         const releaseFailure = await this.releaseMutex();
         // A release failure must not mask an operation error, but when the
         // operation succeeded the caller must learn the lock may still be
@@ -428,6 +441,22 @@ export class Statemachine<
       attempt.then(clear, clear);
     }
     return this.pendingRelease;
+  }
+
+  /**
+   * Whether the automatic release still has work to do. A callback may
+   * already have released the lock (sm.releaseLock()); releasing again
+   * would fail and reject an operation that succeeded. A release still in
+   * flight is joined rather than skipped. A throwing isAcquired() counts as
+   * held, so the release path reports it and fails closed.
+   */
+  private lockNeedsRelease(): boolean {
+    if (this.pendingRelease) return true;
+    try {
+      return this.mutexIsAcquired();
+    } catch {
+      return true;
+    }
   }
 
   private async releaseMutexOnce(): Promise<{ err: unknown } | null> {

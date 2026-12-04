@@ -90,12 +90,12 @@ new LockAdapterMutex(lockAdapter: LockAdapterInterface, resourceName: string)
 
 ### Methods
 
-| Method          | Returns            | Behavior                                                                                                                                                                                                                                   |
-| --------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `acquireLock()` | `Promise<boolean>` | If not already acquired, delegates to `lockAdapter.acquireLock(resourceName)`. Returns result. Overlapping calls share one underlying acquire, so a non-idempotent adapter is never acquired twice; a failed acquire can still be retried. |
-| `releaseLock()` | `Promise<boolean>` | If acquired, delegates to `lockAdapter.releaseLock(resourceName)`. Returns result. If not acquired, returns `false`.                                                                                                                       |
-| `isAcquired()`  | `boolean`          | Returns local acquired state                                                                                                                                                                                                               |
-| `isLocked()`    | `Promise<boolean>` | Delegates to `lockAdapter.isLocked(resourceName)`                                                                                                                                                                                          |
+| Method          | Returns            | Behavior                                                                                                                                                                                                              |
+| --------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `acquireLock()` | `Promise<boolean>` | Waits for a release still in flight, then, if not already acquired, delegates to `lockAdapter.acquireLock(resourceName)`. Overlapping calls share one underlying acquire, so a non-idempotent adapter is called once. |
+| `releaseLock()` | `Promise<boolean>` | Waits for an acquire still in flight, then, if acquired, delegates to `lockAdapter.releaseLock(resourceName)`. Overlapping calls share one underlying release. If not acquired, returns `false`.                      |
+| `isAcquired()`  | `boolean`          | Whether this instance holds the lock and is not in the middle of releasing it                                                                                                                                         |
+| `isLocked()`    | `Promise<boolean>` | Delegates to `lockAdapter.isLocked(resourceName)`                                                                                                                                                                     |
 
 ### Example
 
@@ -426,6 +426,8 @@ To recover:
 A manual `releaseLock()` of a lock the mutex does not claim to hold is still reported to `onReleaseError`, but it never blocks the machine, so defensive releases in `finally` blocks stay safe.
 
 Overlapping releases — two manual `releaseLock()` calls, or a manual call racing an operation's automatic release — share one underlying release and its outcome, in both `Statemachine` and `LockAdapterMutex`. Without this, the second call would release again, an ownership-checked lock would refuse it (the first call already freed the lock), and the machine would be left blocked although it holds nothing.
+
+Acquires and releases never overlap. An operation that starts while a release is still in flight waits for it, then acquires the lock afresh instead of running on the lock being handed back; `LockAdapterMutex` applies the same rule to direct calls, and a release issued during an in-flight acquire waits for that acquire and then releases. The automatic release is decided when the engine acquires the lock, so `setAutoreleaseLock()` called mid-operation applies from the next operation, and a callback that already released the lock with `sm.releaseLock()` does not make the operation fail.
 
 A mutex whose `isAcquired()` throws during a release is assumed to hold the lock, and the release is still attempted, so the lock is not orphaned. The `isAcquired()` error is reported as above. Later operations are blocked with `LockOwnershipUncertainError` only if the release itself also fails.
 
