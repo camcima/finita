@@ -1,0 +1,22 @@
+docs/mutex.md
+  s_9009e3389e9a06::t_c34cb886ca2d04 199-203,338-345,348-355,358-372,376-391,395-397,404
+  s_9009e3389e9a06::t_fd8a61a32991c4 405
+src/interfaces/LockAdapterInterface.ts
+  s_9009e3389e9a06::t_dec1215afac9e0 3-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8030c10b3dc70c0d82db03d9600b1f011080b127",
+  "prompts": {},
+  "sessions": {
+    "s_9009e3389e9a06": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a9b916ca-4492-4543-8946-55584bfbf16f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Carlos Cima <camcima@users.noreply.github.com>"
+    }
+  }
+}
