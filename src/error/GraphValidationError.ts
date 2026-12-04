@@ -23,6 +23,16 @@ export class GraphValidationError extends FinitaError {
     super(`[${code}] ${message}`);
     this.name = "GraphValidationError";
     this.code = code;
-    this.details = Object.freeze({ ...details });
+    // Freeze array values too (initialStates, orphanStates), matching how
+    // every other error freezes its collections; copy them first so the
+    // caller's own arrays are left alone.
+    this.details = Object.freeze(
+      Object.fromEntries(
+        Object.entries(details).map(([key, value]) => [
+          key,
+          Array.isArray(value) ? Object.freeze([...value]) : value,
+        ]),
+      ),
+    );
   }
 }
