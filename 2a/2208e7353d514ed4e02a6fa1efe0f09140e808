@@ -1,0 +1,399 @@
+.github/ISSUE_TEMPLATE/bug_report.yml
+  s_3ba5b4e6c24bc7::t_f0a9434852aa4f 43
+.github/workflows/ci.yml
+  s_3ba5b4e6c24bc7::t_4d196498f9427f 9,194
+.github/workflows/release.yml
+  s_3ba5b4e6c24bc7::t_ba2c4c4c1ff918 13,55,136
+.release-it.json
+  s_3ba5b4e6c24bc7::t_5dbbf1f0738b76 16
+PRINCIPAL_ARCHITECT_REVIEW.md
+  s_3ba5b4e6c24bc7::t_4645c4485cb13e 63,73,98,101-104,107,131-136,140-141,157-160,163,165,238,243,246
+README.md
+  s_3ba5b4e6c24bc7::t_e4f7a324cb9c2c 55,58-64,68,73,76,87,95-101
+docs/conditions.md
+  s_3ba5b4e6c24bc7::t_5e15ae5aff4eca 6,11,26,28,31-35,39-40,42-46,107,109,111-113,115,140,142,144-146,148,174,182,185-187,190-194,241,244,304,306-307,340,342-343,375,377,383-387,400,417,424-428,439-441
+docs/core.md
+  s_3ba5b4e6c24bc7::t_06d0c88c8e11f1 77-87,120,122-126,129-130,132,168-171,180,182,184-187,196,198,200-204,215-220,224-225,278,280-283,288-289,292,324-331,334-336,462,498-499,506,515,519-523,528
+docs/errors.md
+  s_3ba5b4e6c24bc7::t_29d6e63b044ac3 51,54,57,59,69-70,72,93,96,99,145,187,190,237,239-242,288,291-293,334,336-337,340-344,385,388,392,394,504
+docs/factory.md
+  s_3ba5b4e6c24bc7::t_1ed3f241ae797f 103,114-115,142,186,294,337-338,347-355,360-361,397
+docs/filters.md
+  s_3ba5b4e6c24bc7::t_b7f7902b4e3a7f 48,50,89,92,128,131,167,170,208,213,216,228,231-232
+docs/graph.md
+  s_3ba5b4e6c24bc7::t_6d3e91f6610aa9 58-68,71,75-77,82,167,207
+docs/interfaces.md
+  s_3ba5b4e6c24bc7::t_e377989d997015 209,242,306,324
+docs/migration/v2-to-v3.md
+  s_3ba5b4e6c24bc7::t_7de9a8ce645d36 14,16-19,25,27-30,43,50,74,78,110,112,131,136-137,198,201,205,207
+docs/migration/v3.0.1-behavior-changes.md
+  s_3ba5b4e6c24bc7::t_bb5cc55f89ab10 25
+docs/mutex.md
+  s_3ba5b4e6c24bc7::t_2f65510aec92de 8,103-104,167,170,184,247,252,285-286,302,307,340-341,355-357,371-373,472-474
+docs/observers.md
+  s_3ba5b4e6c24bc7::t_53d972e05f7ec4 17,22,35,39,67,78,82,179-184,189-190,201,241-242,245,258-261,269,318-324,328-329,332,339,356-361,365,367,375,446-447,457,464,469,485,488,491,495,515,535,540
+docs/selectors.md
+  s_3ba5b4e6c24bc7::t_4f61152c0ace4e 7,52,54-57,109-114,116-118,121,131,181-191,195-196,226,241,244
+docs/utilities.md
+  s_3ba5b4e6c24bc7::t_bfb007ab9e8d1f 8,10-15,22,25-26,28-29,31-36
+pnpm-workspace.yaml
+  s_3ba5b4e6c24bc7::t_31b539fd10f196 27
+src/Event.ts
+  s_3ba5b4e6c24bc7::t_fd5157ecc7a15b 1-2
+src/Process.ts
+  s_3ba5b4e6c24bc7::t_860c29572e3292 1-5,19
+src/ProcessBuilder.ts
+  s_3ba5b4e6c24bc7::t_bc95bca39bc221 1-12,68-70,90,100,109,164,169,178,188,191,198-199,216,227,270,291,304,324,344,350,368-369
+src/State.ts
+  s_3ba5b4e6c24bc7::t_b37bb525a22fa8 1-8,23,40,42
+src/StateCollection.ts
+  s_3ba5b4e6c24bc7::t_cfc4b5e20b6031 1-3
+src/Statemachine.ts
+  s_3ba5b4e6c24bc7::t_bf7214961bba46 1-7,11-31,60-61,100,194,197,219,221,231,252,289,355,390,396,478,535,572,583,623,631,653,676,704
+src/Transition.ts
+  s_3ba5b4e6c24bc7::t_f1cf6abf4cfe9e 1-6,8,22
+src/condition/AndComposite.ts
+  s_3ba5b4e6c24bc7::t_0cc43674a7f97a 1-3,5,7,14
+src/condition/CallbackCondition.ts
+  s_3ba5b4e6c24bc7::t_2bedaeaab6ef30 1-2,9,22
+src/condition/CompositeCondition.ts
+  s_3ba5b4e6c24bc7::t_0e50e9930b5fc1 1-3,26
+src/condition/Contradiction.ts
+  s_3ba5b4e6c24bc7::t_61258520a12619 1,6
+src/condition/Not.ts
+  s_3ba5b4e6c24bc7::t_054bc8c15ee2c1 1-3,17
+src/condition/OrComposite.ts
+  s_3ba5b4e6c24bc7::t_21c226961b4e45 1-3,5,7,14
+src/condition/Tautology.ts
+  s_3ba5b4e6c24bc7::t_3cef5dcdcb446a 1,6
+src/condition/Timeout.ts
+  s_3ba5b4e6c24bc7::t_3e41783cc036be 1-3,5,7,9-10,34,41,48,50,57-58,64
+src/condition/index.ts
+  s_3ba5b4e6c24bc7::t_7e7fb60985ee35 1-8
+src/error/AmbiguousTransitionError.ts
+  s_3ba5b4e6c24bc7::t_178bc5806d2f0c 1-2,13,18,20-22,31,37
+src/error/AutomaticTransitionCycleError.ts
+  s_3ba5b4e6c24bc7::t_1e23f0654ac229 1-2,5,16
+src/error/ChainDepthExceededError.ts
+  s_3ba5b4e6c24bc7::t_418aab71deb827 1-2,12,18,25
+src/error/ChainedOperationDiscardedError.ts
+  s_3ba5b4e6c24bc7::t_4db7a7f326d59e 1-2,15,25
+src/error/ChainedOperationsExceededError.ts
+  s_3ba5b4e6c24bc7::t_2cd805a1517e55 1-2,15,27
+src/error/DuplicateProcessError.ts
+  s_3ba5b4e6c24bc7::t_b9c6d330dc9a64 1-2,10,14-15
+src/error/DuplicateStateError.ts
+  s_3ba5b4e6c24bc7::t_74f68a3d0b9a0b 1-2,5,9-10
+src/error/DuplicateTransitionError.ts
+  s_3ba5b4e6c24bc7::t_6f82a1374ae2ef 1-2,15,19-21,44,46
+src/error/FinitaError.ts
+  s_3ba5b4e6c24bc7::t_fa3c5d68d12876 5,14,26
+src/error/GraphValidationError.ts
+  s_3ba5b4e6c24bc7::t_175caf8111fa27 1,4-12,18,20
+src/error/InvalidSubjectError.ts
+  s_3ba5b4e6c24bc7::t_53b61227cce491 1-2,5,14,16,19,21
+src/error/LockCanNotBeAcquiredError.ts
+  s_3ba5b4e6c24bc7::t_1d57752f5de7ed 1,4,6,8
+src/error/LockCanNotBeReleasedError.ts
+  s_3ba5b4e6c24bc7::t_7e2e56369ffa4a 1,13,16,19
+src/error/LockOwnershipUncertainError.ts
+  s_3ba5b4e6c24bc7::t_bf17747bf03feb 1,16,20-23,26
+src/error/MissingStateError.ts
+  s_3ba5b4e6c24bc7::t_65117639b33c0a 1-2,12,20
+src/error/ProcessFinalizedError.ts
+  s_3ba5b4e6c24bc7::t_1d5f4f6c8bddda 1-2,5,12
+src/error/ProcessNotFoundError.ts
+  s_3ba5b4e6c24bc7::t_aa9f75713fc089 1-2,5,11-13
+src/error/QueueLimitExceededError.ts
+  s_3ba5b4e6c24bc7::t_8556da727f7ad6 1-2,5,9,12
+src/error/ReentrancyError.ts
+  s_3ba5b4e6c24bc7::t_204f7e99562516 1,4,14
+src/error/StateEventNotFoundError.ts
+  s_3ba5b4e6c24bc7::t_a9de0f0ab99062 1-2,5,10-11
+src/error/StateNotFoundError.ts
+  s_3ba5b4e6c24bc7::t_b885f79ed282e0 1-2,5,11,13
+src/error/WrongEventForStateError.ts
+  s_3ba5b4e6c24bc7::t_702f41ab3d1b29 1-2,5,10-11
+src/error/index.ts
+  s_3ba5b4e6c24bc7::t_8a0493586cdf9f 1-25
+src/factory/AbstractNamedProcessDetector.ts
+  s_3ba5b4e6c24bc7::t_4300396410f37b 1-4
+src/factory/Factory.ts
+  s_3ba5b4e6c24bc7::t_ead4fb18e4d542 1-12,27,42,48-50,52-53,69-70,103,112,115,124-125,129
+src/factory/SingleProcessDetector.ts
+  s_3ba5b4e6c24bc7::t_47efcb70914a44 1-2
+src/factory/StatefulStateNameDetector.ts
+  s_3ba5b4e6c24bc7::t_42dfc910382a91 1-3,13,16,18,23-24,26,28,30
+src/factory/index.ts
+  s_3ba5b4e6c24bc7::t_d896be17fe1d74 1-5
+src/filter/ActiveTransitionFilter.ts
+  s_3ba5b4e6c24bc7::t_bfa01f14ff8544 1-2
+src/filter/FilterStateByEvent.ts
+  s_3ba5b4e6c24bc7::t_05aa2f2c715980 1,9
+src/filter/FilterStateByFinalState.ts
+  s_3ba5b4e6c24bc7::t_8c2789369711bb 1
+src/filter/FilterStateByTransition.ts
+  s_3ba5b4e6c24bc7::t_7752c19ac8f783 1
+src/filter/FilterTransitionByEvent.ts
+  s_3ba5b4e6c24bc7::t_7811785cfb3029 1,16,18
+src/filter/index.ts
+  s_3ba5b4e6c24bc7::t_446312f4ac804c 1-5
+src/graph/GraphBuilder.ts
+  s_3ba5b4e6c24bc7::t_d3b24064b2ae11 1-4,25,29,42,44-45,50-51,64-67,70,72,105,117,126,143,180-181,183,195-196,201-202,221
+src/graph/index.ts
+  s_3ba5b4e6c24bc7::t_82e7f51670b2d9 1,9
+src/index.ts
+  s_3ba5b4e6c24bc7::t_6bb78ffd954b4a 2,5-11,46,57-58,66,75,78,81-82,90-91,94,102,129,134
+src/interfaces/AfterTransitionObserverInterface.ts
+  s_3ba5b4e6c24bc7::t_4eea9e8440af2a 1-2,71
+src/interfaces/BeforeTransitionObserverInterface.ts
+  s_3ba5b4e6c24bc7::t_4f1193c21d9705 1-2
+src/interfaces/ConditionInterface.ts
+  s_3ba5b4e6c24bc7::t_22d189fb004b59 1-2,5
+src/interfaces/DispatcherInterface.ts
+  s_3ba5b4e6c24bc7::t_cfe262e8f55e17 1-2
+src/interfaces/EventInterface.ts
+  s_3ba5b4e6c24bc7::t_3c7e4e4c7a4cec 1-3
+src/interfaces/FactoryInterface.ts
+  s_3ba5b4e6c24bc7::t_2d484154dac5c4 1-5,14
+src/interfaces/LockAdapterInterface.ts
+  s_3ba5b4e6c24bc7::t_85ed105506e933 1
+src/interfaces/MutexFactoryInterface.ts
+  s_3ba5b4e6c24bc7::t_9f8a9ec22aa9ed 1-2
+src/interfaces/MutexInterface.ts
+  s_3ba5b4e6c24bc7::t_c13e1d204381f2 1
+src/interfaces/Observer.ts
+  s_3ba5b4e6c24bc7::t_4180adcd8c5740 1,22
+src/interfaces/ProcessDetectorInterface.ts
+  s_3ba5b4e6c24bc7::t_03fcecf8785a5b 1
+src/interfaces/ProcessInterface.ts
+  s_3ba5b4e6c24bc7::t_fe868ab02a3a01 1-3
+src/interfaces/StateCollectionInterface.ts
+  s_3ba5b4e6c24bc7::t_9ccc6333483d39 1
+src/interfaces/StateInterface.ts
+  s_3ba5b4e6c24bc7::t_3d0cf5ba3dd96f 1-4
+src/interfaces/StatefulInterface.ts
+  s_3ba5b4e6c24bc7::t_1083530adf7384 1
+src/interfaces/StatemachineInterface.ts
+  s_3ba5b4e6c24bc7::t_0eab678b3844a2 1-4
+src/interfaces/StatemachineOptions.ts
+  s_3ba5b4e6c24bc7::t_9768aef3258949 1-2,71
+src/interfaces/TransitionFrameInterface.ts
+  s_3ba5b4e6c24bc7::t_d5f53f6bdf2ccf 1-4,33
+src/interfaces/TransitionInterface.ts
+  s_3ba5b4e6c24bc7::t_a412886a1eb3a7 1-4
+src/interfaces/TransitionSelectorInterface.ts
+  s_3ba5b4e6c24bc7::t_a074be2699abc0 1
+src/interfaces/index.ts
+  s_3ba5b4e6c24bc7::t_731e381d322cc4 1-5,10-31
+src/internal/InternalConstruction.ts
+  s_3ba5b4e6c24bc7::t_c484e349dcc646 10
+src/mutex/LockAdapterMutex.ts
+  s_3ba5b4e6c24bc7::t_d3242220a6300c 1-2,43,79
+src/mutex/MutexFactory.ts
+  s_3ba5b4e6c24bc7::t_bb66af49d69b13 1-4,8,12,18
+src/mutex/NullMutex.ts
+  s_3ba5b4e6c24bc7::t_9991b026697374 1
+src/mutex/index.ts
+  s_3ba5b4e6c24bc7::t_563869cb0df2b0 1-4
+src/observer/CallbackObserver.ts
+  s_3ba5b4e6c24bc7::t_2be1d677aea9df 1-2,18
+src/observer/OnEnterObserver.ts
+  s_3ba5b4e6c24bc7::t_ebc32b18b13fd7 4-5,22-23,33-35
+src/observer/StatefulStatusChanger.ts
+  s_3ba5b4e6c24bc7::t_b861ea79464249 1-4,29
+src/observer/TransitionLogger.ts
+  s_3ba5b4e6c24bc7::t_5ba8ee48139edd 1-5,7,11,24,31
+src/observer/index.ts
+  s_3ba5b4e6c24bc7::t_6a48958573c675 1-4
+src/selector/OneOrNoneActiveTransition.ts
+  s_3ba5b4e6c24bc7::t_65b262b43a4525 1-3
+src/selector/ScoreTransition.ts
+  s_3ba5b4e6c24bc7::t_4d4c2dfee33d82 1-3,5,9
+src/selector/WeightTransition.ts
+  s_3ba5b4e6c24bc7::t_0efa3bfcc503f9 1-3,5,9,15
+src/selector/index.ts
+  s_3ba5b4e6c24bc7::t_1be16c924ac283 1-3
+src/util/index.ts
+  s_3ba5b4e6c24bc7::t_33248d3a9040c3 1,5,7-8,21-22,24,28,41,54,67,78,80
+tests/async-diagnostic-hooks.test.ts
+  s_3ba5b4e6c24bc7::t_cb6be910db0329 1-3,16,19,29,31,34,36-37,42-47,56,63-82,85-94
+tests/async-persistence.test.ts
+  s_3ba5b4e6c24bc7::t_615f539c540d9e 1-3,8-11,15-16,30-31,36,38,41,53,59,61,64,70-71,74,76,88-90,95,98
+tests/automatic-loop-bound.test.ts
+  s_3ba5b4e6c24bc7::t_123f7fa588aad7 1,7,9-10,15-16,18-24,29,32-37,41,44-48,50-52
+tests/builder-retry.test.ts
+  s_3ba5b4e6c24bc7::t_fab64b296268ee 1-2,4-8,11,13,16-17,20
+tests/builder-whitespace.test.ts
+  s_3ba5b4e6c24bc7::t_5f179320b5b70b 1-3,5-8,10,12,16-18,21-23,25,27,31-33,36-38,41-43,47,54-58,60-62,65,69-70,72-74,79-80,82-84
+tests/callback-observer-args.test.ts
+  s_3ba5b4e6c24bc7::t_98c5f47f9ebe47 1-2,4,6-9,11,14,27,35-36,39,49,54
+tests/chain-depth.test.ts
+  s_3ba5b4e6c24bc7::t_2e858c70ecf52b 1,8-9,18-24,27-28,40,49-50,54,63,70,77,82,86-91,94-95,98,113,121,128-132
+tests/chained-error-sink.test.ts
+  s_3ba5b4e6c24bc7::t_a7c81e7d905c71 1-3,6-9,14,18-19,22,26,31,34,37,42,44,47,50,52
+tests/chained-operations-limit.test.ts
+  s_3ba5b4e6c24bc7::t_d5a11cdd7ec766 1,8-9,12-16,23,27-28,37,43-45,47,49,52,59,66,79-80,83,86,89,94,98,101,104,106,110,112,118,120,124,126-128
+tests/chained-ops-after-failure.test.ts
+  s_3ba5b4e6c24bc7::t_6af7de44c1dfbc 1,9-10,14-19,23,29,31-33,49,53,56,60-62,65,71-72,74,81,86,89,92-98,101-102,109-110,113,115,118,122-123,126,129,138,141,143
+tests/composite-reentrancy.test.ts
+  s_3ba5b4e6c24bc7::t_564d29e020e0ac 1,12-13,24-26,34-38,44-46,48-49,52,56-57,59,62,67,72,79,81-85,88-90,93,97,102-105,108
+tests/concurrency.test.ts
+  s_3ba5b4e6c24bc7::t_ac2a9672bb09f9 1,7-8,10-11,14-19,30-31,33-35,40-41,49-50,53,55-60,71,77,84,87,102-106,110-111,116,123-126,129
+tests/condition.test.ts
+  s_3ba5b4e6c24bc7::t_eef25be8a1e4d9 1,10,14-15,18,22-23,26,30-32,35,38-40,45-46,53-54,59,62,69,71,74-76,80-83,85,88-90,94,96,100,107-110,112,115-117,121,123,127,134-136,138,141-142,149-152,156-157,162-165,169-170,175-176,178,188-190,195-196,203-205,207,212-214,216,221-223
+tests/construction-guards.test.ts
+  s_3ba5b4e6c24bc7::t_9f3cf27119aa18 1,9-10,13,17-20,23-26,29-31,34-36,39-41,44-45,50-52,61
+tests/core.test.ts
+  s_3ba5b4e6c24bc7::t_a878da1840a6f8 1,11-12,14-17,20-21,24-25,28-32,36-37,44,46,52-59,62-63,73-76,79-83,85,88,91-95,97-99,102-106,108,112-116,118-121,123,126-128,130-132,135-140,142,146-152,154,158-163,165,169,172-177,179-181,184,188-193,195-197,200-204,206,210-214,216-217,221-225,227-228,232-236,238,242-246,248,252-256,258,262-266,268,271-275,277-278,282-286,289-295,297-299,302-305,308-310,314,316-324,326-327,331,333,336,338-339,342,344-346,349,352-353,357,359,361-362,368,371-376,381,383,388,391,393,396,405,408,411,414,417-422,424-425,428,435-439,443,446-450,453-454,460-461,468-470,472,476-483,487-490,492,496-498,500,503-505,509-512,518-520,522,525-527,529-530,534-536,538,541-543,548-552,555-556,559,561-567,570-571,574,577-578,580,583-584
+tests/detach-during-notify.test.ts
+  s_3ba5b4e6c24bc7::t_d31e6208a0ddcd 1-3,5-10,17,23,29-30
+tests/duplicate-messages.test.ts
+  s_3ba5b4e6c24bc7::t_5b0cd70f95939f 1,7,15,18-19,21,24,28-29,31,34-36,38-40,45-46,49,52-54,56-58,62,65,68-69,72-73
+tests/duplicate-process.test.ts
+  s_3ba5b4e6c24bc7::t_9985054d3ffcfa 1,7,15,18-19,21,26,34-35,37,40,42,45,48,50-53
+tests/duplicate-weight.test.ts
+  s_3ba5b4e6c24bc7::t_f4d25ef41fa1af 1-2,4-10,22,26-31,33,36-41,43
+tests/error-hierarchy.test.ts
+  s_3ba5b4e6c24bc7::t_72a1ec8b069e83 1,11,13-14,16,21-23,26,28-30,32,34,37-39,42,44,47-49,52-54,57-59,72
+tests/error.test.ts
+  s_3ba5b4e6c24bc7::t_083d68e1409414 1,10,12-15,18-20,23-26,30-32,34,38-41,44-47,50-51,56,58,60,65-67,69-71,75-76,78,80,83-85,87,91-92,94-98,100-104,107,109-111,117,120-122,126
+tests/event-args-race.test.ts
+  s_3ba5b4e6c24bc7::t_494b304658b097 1-2,6,8-11,17-18,26-27,31,44-47,50,65-66,70
+tests/event-observer-errors.test.ts
+  s_3ba5b4e6c24bc7::t_88fec8b1bf2090 1-2,10,15-20,26-27,30-31,34,44,47,49,51,54,56,59,61-62
+tests/exception-cleanup.test.ts
+  s_3ba5b4e6c24bc7::t_bb8bf9fe44ada1 1,11,18,45-48,53-56,61,64,66,70-71,73,77,80,84,88,92,95,99-100,103,105,107-110,116-117,120,124,129-130,134-135,137,142,147,155,160,165,167,171-172,174,176-179,185,195-199,206,210-213,215-216,220,223,227-232,239,244,249-256,263,268,272,275-279,281-283,289-290,295,300,302,304-308,316-319,324-325,329,340,354-358,364-365,369-373,379-380,383,387,392-397,399,403-404,407,417
+tests/factory-missing-state.test.ts
+  s_3ba5b4e6c24bc7::t_f930884c453d6a 1,9-10,12-15,23,25,32,42,53-54,62,64-65,68,70,73,76,81,83,86,90,95,100,102-104,108-109,114-117,120-121,123,128-140
+tests/factory-options.test.ts
+  s_3ba5b4e6c24bc7::t_baa886c1ed0651 1,9-10,13-16,19-23,28-31,35-37,41-46,55,60,78-80,84,88-92,102,106,111,116-119,121
+tests/factory-status-changer.test.ts
+  s_3ba5b4e6c24bc7::t_1407336a4d9d31 1,9-10,13,22,24-27,44,46-47,50-54,62,64-65
+tests/factory.test.ts
+  s_3ba5b4e6c24bc7::t_3f9e20c5b6d819 1,10,19,21-23,26,30-31,33,37,40,42,46-51,55,58-62,65,73,76-77,89-90,102-106,117-118,129-133,138-139,142-146,149,152,156,164-165,167-169,173-174,178-179,185-186,188,195-197,218-221,229,232,236-238,241-244,246,250-252,262,268-271
+tests/filter-transition-by-event-type.test.ts
+  s_3ba5b4e6c24bc7::t_40745d0191e563 1-2,5-10,12,15,17-23,26-27,29
+tests/filter.test.ts
+  s_3ba5b4e6c24bc7::t_962a58c1a8ede8 1,12,14-20,22,24-25,29-34,36,38,43-48,50-52,57-64,66-68,74-79,81-82,88-95,97,99,106-111,114-116,122-127,131-132,138-145,149-151
+tests/finita-error-cross-copy.test.ts
+  s_3ba5b4e6c24bc7::t_746002e57f2148 1,8,15,17,20-21,25-26,31-33,36-37,41,44-46,50-51,54-57
+tests/frame-subject.test.ts
+  s_3ba5b4e6c24bc7::t_ad7eb59db9d073 1-3,5,7-10,27
+tests/frozen-graph.test.ts
+  s_3ba5b4e6c24bc7::t_17d744b128c4b4 1-2,4,6-9,12,23-24,26
+tests/generics.test.ts
+  s_3ba5b4e6c24bc7::t_29e0bef6080881 1,15,22,30,33,38-43,46-47,53,55,61,64-65,67,70,74-76,81,87,91-92,95,99,101,104-105,108,110,113-114,117-121,124,127,135,141,147,153,161,166-168,170,173-175,178-179,182,186-187,189,192-195,198,200,203,205-206
+tests/graph-direction.test.ts
+  s_3ba5b4e6c24bc7::t_1f8d9033cb57c7 1-2,5-8,15-16,18-20,23,25,28,30
+tests/graph-edge-dedup.test.ts
+  s_3ba5b4e6c24bc7::t_612854c502e838 1-4,6,8-11,16,18,31,45,59,61
+tests/graph-escaping.test.ts
+  s_3ba5b4e6c24bc7::t_c07efb871e848d 1-3,5-10,21-25,29,49,54,56-59,70-71,73-74,81,83,85,93,96-98
+tests/graph-validation-details.test.ts
+  s_3ba5b4e6c24bc7::t_d4ca34018e0805 1-2,10,13-14,16-18,21,25-26,30-31,34-35
+tests/graph.test.ts
+  s_3ba5b4e6c24bc7::t_1b2a99aa8b3f27 1-10,12-13,22,25-30,32,38-40,43-47,58-63,65-66,75-80,82,88-89,93,96-98,103-104,107-108,111,123-128,130,136-137,141-146,148,154-155,158,161-165,167,172-173,176-181,183,190,193-198,200,206,209-213,215,224,229-230,232-233,242,246-250,252,259-261,264,266-269,271,278,283,285-288,290,293,297,303-304,307-311,313,315,319,322-323,329,333-336,338,341,345,351
+tests/initial-state-empty.test.ts
+  s_3ba5b4e6c24bc7::t_600bece97bd391 1-2,4-9,12-14
+tests/integration.test.ts
+  s_3ba5b4e6c24bc7::t_3a91d5a09f058d 1,8-9,11-13,19-24,29,32-36,43,45,49-51,54,74-78,80,83-84,86-87
+tests/late-enqueue.test.ts
+  s_3ba5b4e6c24bc7::t_6b22e52df9a5ea 1-3,7-14,22-23,28,30
+tests/lock-adapter-acquire-retry.test.ts
+  s_3ba5b4e6c24bc7::t_848800706918f9 1-3,26,28,31-33,36-37,39,47,59
+tests/lock-adapter-non-boolean.test.ts
+  s_3ba5b4e6c24bc7::t_74d6c59c344f26 1,7-8,20-21,24,36-41,44,47,56,58-59,64,67,69,71-72,78,90,101,107,116,128,132-133,136,142,147,157-158
+tests/lock-lifecycle-races.test.ts
+  s_3ba5b4e6c24bc7::t_a7e076a6497278 1,7-8,13-18,42,45,50,52,64-65,71,77,91,95,99,103,112,116-117,119,130,132,141,143-148,153-154,157,166,171,173-176
+tests/message-branches.test.ts
+  s_3ba5b4e6c24bc7::t_5bc340081c5fc0 1,9-10,12,18-21,29,32,34-37,44-45,49,51-53,58,64,67,72,75,79-80,82-83,85-86,92,94-95,100-101,104-112,114
+tests/message-escaping.test.ts
+  s_3ba5b4e6c24bc7::t_c4819903a0f9d7 1,19-21,33,36-39,43-50,56,61-62,64,66-67,70,72-73,76,79,82,86,88-94,96,100,107,110,113-117,126,131,134-136,141,145-147,149-152,158,160,165,167-170,180-182,190,196-210
+tests/mutex-isacquired-type.test.ts
+  s_3ba5b4e6c24bc7::t_bfebaf6461dabc 1-3,6-9,27-28,32,34,38,44,53-54
+tests/mutex.test.ts
+  s_3ba5b4e6c24bc7::t_49794b53c90b20 1-6,12,19,25,42,44,47,50,52,58,60,66,68,72,74,80-81,87,95,110-113,129-130,138-139,154,158,166,180
+tests/observer-dedup.test.ts
+  s_3ba5b4e6c24bc7::t_1f2e6ffbe6a27a 1-3,6-9,12-13,23,27,37
+tests/observer-frame.test.ts
+  s_3ba5b4e6c24bc7::t_91fba33898799e 1-2,9,11-12,15-20,34,43-44,46,49,52-57,64-65,70,77,79-82,90,94-98,104,112-113,117-121,126,129-131,134,136-139,144-145,150,155-156,161,165,168-169,172-176,181,186,191,194,196-199,209,212-213,215,218,220-223,228,233-234,239,243-245,248,250-254,263,267,274,276-280,289,293,299-303
+tests/observer-snapshot.test.ts
+  s_3ba5b4e6c24bc7::t_10f0eb530e3d71 1-3,6-9,12-13,27,41,43,69
+tests/observer.test.ts
+  s_3ba5b4e6c24bc7::t_a2987695b7aa0a 1,10-11,13-14,17,19-20,24-25,27,30-34,38-39,43-44,48-53,57,61,64,68-72,77-78,81-87,91,94-95,98,103-104,106-109,113,115-118,124-126,136-139,143-144,148-158,164,168,172-177,184,187-188,190-192,194-196,198-200
+tests/on-enter-reentry.test.ts
+  s_3ba5b4e6c24bc7::t_01337429e6b2d1 1,8-9,11-12,16-22,24-25,28-29,34,37,42,44-48,51,57,59,65,70,74,81,84-87,89,92,97,100-103,105,108,113,116-117,119
+tests/on-enter-rest-state.test.ts
+  s_3ba5b4e6c24bc7::t_9f54f5e56ea216 1-3,26-27,29-34,39,42,45,51-58,63,65,68,76-85,91-92,97,102,104,107,112-119,126,135
+tests/operation-queue.test.ts
+  s_3ba5b4e6c24bc7::t_2c57457caaf710 1-3,13-14,16-19,21-22,28,36,49-50
+tests/overlapping-release.test.ts
+  s_3ba5b4e6c24bc7::t_3d037c4ffbeb63 1,7-8,21,27,37-40,43-44,46,49,57,59,67,71,80-81,84,90,95,100,111,117,127,134,137,141,143
+tests/process-builder.test.ts
+  s_3ba5b4e6c24bc7::t_074eda0e7c92ba 1,10,12-16,20-26,29-30,33-34,37-41,43,46,49-53,55,59-60,65-66,68,71-72,74,77-78,81-82,84,86,90,92-94,98-100,103,107,109-111,115-117,120,124,126-128,132-134,137,141,143-146,150,152-155,159,161-165,167,170,177-178,180-184,189,191-193,198-201,203,206,211-217,222-228,230,233-237,239-241,244-250,252-255,258-263,265-268,271-274,276-277,280-281,285-287,291-295,297,303-304,306
+tests/queue-limit.test.ts
+  s_3ba5b4e6c24bc7::t_4e9b3a610502e8 1,7-8,18-19,22,28-31,35-37,43,46,49,55-58,62-63,66,73-74,76,81-86,101,105,108,115,117,123,128-132,135-136
+tests/reentrancy.test.ts
+  s_3ba5b4e6c24bc7::t_791dcfb00e8762 1,9-19,25,30,34-35,38,42-47,51,57,61,68-69,73-76,78,80,85,88,90-91,94-97,102,105-109,127,129,132,135-138,149,154,157-161,164,166,169-173,181-182,185-191,195-196,198,202-207,219,221
+tests/reiterable-collections.test.ts
+  s_3ba5b4e6c24bc7::t_ae21e03e7dc37d 1,9-10,13-18,21,23-24,26-27,30,38,42,46-47,49,51,60,65,78
+tests/release-error-hook.test.ts
+  s_3ba5b4e6c24bc7::t_0b086041dc434d 1-3,13,21-24,27-28,34,38,44,46,49,53,56
+tests/release-isacquired-throws.test.ts
+  s_3ba5b4e6c24bc7::t_afb2a37cfd0129 1-3,17,26-31,34,39,54-55,58,61,67,75-77,81,84,88-89
+tests/release-notes-script.test.ts
+  s_3ba5b4e6c24bc7::t_78ea17183960aa 1-5,7,10-22,25-26,28-30,34-39,42-43,46-47,50-51
+tests/resolve-after-release.test.ts
+  s_3ba5b4e6c24bc7::t_9e49a1bbcca756 1,7-8,31-36,40,47,65,67-70,73,78,80,83,87,118,120-123,126,132,134,137,143,148,152,155
+tests/scan2-small-fixes.test.ts
+  s_3ba5b4e6c24bc7::t_bc101cd3403409 1,9-10,12-17,19-20,26-27,31,38,40,42,47,49,51,56-58,63-68,70,73
+tests/selector.test.ts
+  s_3ba5b4e6c24bc7::t_7cd2ff3f617ac4 1,9-10,18,27,41,44,47,51-52,56,58-59,61,65-67,69-71,77,79-80,83,87-88,90-92,98,100-101,104,110-112,117-118,120-121,124,127,129-130,136-137,139-141,144-146,149,151-152,159-160,162-163,169,171-172
+tests/shared-persistence.test.ts
+  s_3ba5b4e6c24bc7::t_a082fde97b589e 1,11-12,19-22,40,65-66,80-83,88,106,113,116-117,119
+tests/state-name-validation.test.ts
+  s_3ba5b4e6c24bc7::t_7aa966b4bebf10 1-2,4-7,9,11,15-17,20,22,25-28,30,32,36-37,41,43-50,63-64,67-69,72,74-77,80-81,86,88-92
+tests/timeout-invalid-subject.test.ts
+  s_3ba5b4e6c24bc7::t_6858740be817dd 1-2,4-5,7,10,21-23,29,36-53
+tests/transition-key-collision.test.ts
+  s_3ba5b4e6c24bc7::t_0715864e542635 1-2,10-14,16-19,23,26-31,33-34,37,39-43,45
+tests/transition-logger-context.test.ts
+  s_3ba5b4e6c24bc7::t_dc154f62a04d37 1-3,6,9-16,24,26,28-31,33,36,39-43,51,56,58-61,64,69,73-74,79-80,84,88,94,98
+tests/transitions-accessor-snapshot.test.ts
+  s_3ba5b4e6c24bc7::t_30ee28e9cb17d6 1-2,5-8,11-12,14,18,21,24,27,33-36
+tests/trigger-event-name-type.test.ts
+  s_3ba5b4e6c24bc7::t_f769d6e9ee9637 1-2,5-9,12,14-23,25,27-28
+tests/typed-throws.test.ts
+  s_3ba5b4e6c24bc7::t_c2189b0200c00e 1-2,10-11,13-18,23,29-31,35,39,44,48-53,55,58,64-66,70-71,73,76,79,90-92,96-97,99,109-111,113,117-118,120-126,128,139,142,145,147-156,160,169,171-173,178,182,189,193-200,212-214,216,221,223-239,241,243,245,248,252,255,263-266
+tests/uncertain-lock-ownership.test.ts
+  s_3ba5b4e6c24bc7::t_af128a41a512a6 1,9-10,45,51,61-66,71,83-84,86,89-90,92,94,97-99,102,104-109,112,114,116,120,122,125,129,134,138,142,145-148,151,153,156,158,161,166-168,173,175,177-178,181,184,186,188,190,193,196,199,203-204
+tests/util-name-or-string.test.ts
+  s_3ba5b4e6c24bc7::t_a7b1dadf240d0e 1-2,4-6,8,11,13,15-16,19-20,23,26,29,31,34-37
+tests/weight-selector-order.test.ts
+  s_3ba5b4e6c24bc7::t_4bbd798cbe271a 1-3,7,9,11,14-15,22-23,26,34
+tests/weight-validation.test.ts
+  s_3ba5b4e6c24bc7::t_820923cb3cd994 1-3,5-6,8,11,16,20-25,27,31,34,38,43-44,46,48,52,70-71,88,90-91
+tests/when-idle.test.ts
+  s_3ba5b4e6c24bc7::t_f03ebc595d734b 1-3,6-11,16,20-21,26,29,31,34,37,39
+tsup.config.ts
+  s_3ba5b4e6c24bc7::t_1b2136e1e5ddaa 1,4-5
+vitest.config.ts
+  s_3ba5b4e6c24bc7::t_f6e6096a63a8fd 1,6,8-9,12-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2a2208e7353d514ed4e02a6fa1efe0f09140e808",
+  "prompts": {},
+  "sessions": {
+    "s_3ba5b4e6c24bc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "026b10e8-86f9-483c-a437-b1eb201e8c28",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Carlos Cima <camcima@users.noreply.github.com>"
+    }
+  }
+}
