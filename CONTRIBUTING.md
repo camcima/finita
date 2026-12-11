@@ -133,10 +133,6 @@ await expect(sm.triggerEvent("invalid")).rejects.toThrow(
 - Prefix intentionally unused parameters with `_` (e.g., `_subject`)
 - No runtime dependencies
 
-## License
-
-By contributing, you agree that your contributions will be licensed under the MIT License.
-
 ## Dependencies
 
 - pnpm refuses packages published less than 7 days ago (`minimumReleaseAge`); Dependabot waits

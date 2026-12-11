@@ -46,12 +46,12 @@ Required devDependencies: `release-it`, `@release-it/conventional-changelog`, `p
 
 `verify:pack` defaults to `--attw-profile node16`, which skips the `node10` resolution that
 `exports`-only packages do not support. Two exceptions, each applied to **both** the script and
-the `verify-pack-args` input in `release.yml` (keep them identical):
+the "Verify packed tarballs" step of the `build` job in `release.yml` (keep them identical):
 
 - An **ESM-only** package (no `require` condition, for example duraflows) uses
   `--attw-profile esm-only`: the `node16` profile fails it with `CJSResolvesToESM`.
-- A package that ships `typesVersions` drops the flag (`node scripts/verify-pack.mjs`), and
-  `release.yml` drops `verify-pack-args`.
+- A package that ships `typesVersions` drops the flag (`node scripts/verify-pack.mjs`) in both
+  places.
 
 ## Prerequisites
 
