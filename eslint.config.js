@@ -15,6 +15,7 @@ export default tseslint.config(
     },
   },
   {
-    ignores: ["dist/", "node_modules/"],
+    // The release scripts and config are plain .mjs copied from lib-standards.
+    ignores: ["dist/", "node_modules/", "**/*.mjs"],
   },
 );
