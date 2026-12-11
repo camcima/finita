@@ -1,26 +1,17 @@
-# OSV-Scanner ignores dev-only transitive dependencies.
-# finita ships zero runtime deps — everything in the lockfile is dev-only.
-
-[[PackageOverrides]]
-name = "basic-ftp"
-ecosystem = "npm"
-ignore = true
-reason = "Dev-only transitive dep (release-it > proxy-agent > pac-proxy-agent > get-uri)"
-
-[[PackageOverrides]]
-name = "undici"
-ecosystem = "npm"
-ignore = true
-reason = "Dev-only transitive dep (release-it > undici); not shipped in the published package"
-
-[[PackageOverrides]]
-name = "esbuild"
-ecosystem = "npm"
-ignore = true
-reason = "Dev-only build/test tooling dep (tsup, vitest > vite); not shipped in the published package"
-
-[[PackageOverrides]]
-name = "js-yaml"
-ecosystem = "npm"
-ignore = true
-reason = "Dev-only transitive dep (@commitlint/cli > @commitlint/load > cosmiconfig); not shipped in the published package"
+# OSV-Scanner checks the whole pnpm lockfile, dev dependencies included: it
+# cannot classify pnpm transitive dev dependencies as "dev", so dev-tooling
+# advisories surface as CI failures. The scan is blocking (no continue-on-error)
+# so the tooling that runs on every push stays patched, and advisories against
+# runtime dependencies must never be suppressed.
+#
+# Policy: only per-advisory [[IgnoredVulns]] entries, each with `id`,
+# `ignoreUntil` (at most 90 days out) and `reason`. No ecosystem-wide or
+# `group` ignores, and no [[PackageOverrides]] without a `name`. A named
+# [[PackageOverrides]] is allowed only for dev-only tooling, with a reason.
+#
+# When an advisory has been reviewed and cannot be fixed yet, ignore it by ID:
+#
+# [[IgnoredVulns]]
+# id = "GHSA-xxxx-xxxx-xxxx"
+# ignoreUntil = 2027-02-28
+# reason = "dev-only via <chain>; fix only in <version>, which <dependent> cannot take yet"

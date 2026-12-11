@@ -6,37 +6,40 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    - cron: "25 4 * * 1" # Weekly on Monday 04:25 UTC
+    - cron: "0 6 * * 1" # Weekly, Monday 06:00 UTC
+  workflow_dispatch:
 
+# Cancel superseded runs on pull requests only; runs on main and scheduled
+# runs always finish.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Read-only by default; jobs that need more ask for it explicitly.
-# Third-party actions are pinned to full commit SHAs (the version is in the
-# comment); Dependabot updates both.
 permissions:
   contents: read
 
+# Third-party actions are pinned to full commit SHAs (the version is in the
+# comment); Dependabot updates both.
 jobs:
-  build:
+  test:
+    name: Test (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
-
+    timeout-minutes: 15
     strategy:
+      fail-fast: false
       matrix:
         node-version: [22, 24]
-
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Install pnpm
+      # No `version:` input: the version comes from `packageManager`.
+      - name: Set up pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 9.15.0
 
-      - name: Use Node.js ${{ matrix.node-version }}
+      - name: Set up Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node-version }}
@@ -45,11 +48,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Check formatting
-        run: pnpm run format:check
-
       - name: Lint
         run: pnpm run lint
+
+      - name: Check formatting
+        run: pnpm run format:check
 
       - name: Test
         if: matrix.node-version != 22
@@ -59,9 +62,9 @@ jobs:
         if: matrix.node-version == 22
         run: pnpm run test:coverage
 
-      # The Codecov upload needs an OIDC token, so it runs in its own job
-      # (codecov below). This job runs installed dependencies and PR code
-      # and must not hold id-token: write.
+      # Uploading to Codecov needs an OIDC token, so it happens in its own job
+      # (coverage-upload). This job runs installed dependencies and PR code and
+      # must not hold id-token: write.
       - name: Save coverage reports
         if: ${{ !cancelled() && matrix.node-version == 22 }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -73,15 +76,17 @@ jobs:
           if-no-files-found: ignore
           retention-days: 1
 
-  codecov:
-    name: Upload to Codecov
-    needs: build
-    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
+  coverage-upload:
+    name: Upload coverage
+    needs: test
+    # Fork PRs get no OIDC token, so the upload is skipped for them rather
+    # than failing; a skipped job counts as success in ci-ok.
+    if: ${{ !cancelled() && needs.test.result != 'skipped' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       id-token: write # tokenless Codecov upload via OIDC
-
     steps:
       # Checked out only for Codecov's path mapping; no dependency or project
       # code runs in this job.
@@ -112,37 +117,40 @@ jobs:
           files: test-report.junit.xml
           disable_search: true
 
-  codeql:
-    name: CodeQL
+  verify-pack:
+    name: Verify packed tarballs
     runs-on: ubuntu-latest
-    permissions:
-      security-events: write
-      actions: read
-      contents: read
-
+    timeout-minutes: 15
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          languages: javascript-typescript
+          node-version: 24
+          cache: pnpm
 
-      - name: Autobuild
-        uses: github/codeql-action/autobuild@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
-      - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
-        with:
-          category: "/language:javascript-typescript"
+      - name: Build
+        run: pnpm run build
 
+      - name: Verify packed tarballs
+        run: pnpm run verify:pack
+
+  # OSV-Scanner (blocking): fails on known vulnerabilities in dependencies.
   osv-scanner:
     name: OSV-Scanner
     runs-on: ubuntu-latest
-
+    timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -154,32 +162,59 @@ jobs:
         with:
           scan-args: |-
             --recursive
+            --config
+            osv-scanner.toml
             .
 
-  pack:
-    name: Verify publishable tarball
+  # CodeQL: the job fails on analysis errors; alerts appear in the Security tab and
+  # are not a merge gate. Needs security-events: write, and code scanning must be
+  # available for the repository (public, or GitHub Advanced Security).
+  codeql:
+    name: CodeQL
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
-          version: 9.15.0
+          languages: javascript-typescript
 
-      - name: Use Node.js 22
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
-          node-version: 22
-          cache: pnpm
+          category: "/language:javascript-typescript"
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+  # Repo-specific jobs go here (compat matrices, integration jobs with
+  # services, ...). Every job you add MUST also be added to `ci-ok.needs`
+  # below, or it will not gate merges. Integration jobs should set a
+  # REQUIRE_INTEGRATION=1-style variable so a missing database fails instead
+  # of skipping. Non-blocking canaries stay out of `needs`.
 
-      - name: Build
-        run: pnpm run build
-
-      - name: Verify tarball contents
-        run: npm pack --dry-run
+  # The only required status check besides `pr-title`. Fails unless
+  # every job in `needs` succeeded; a skipped job counts as success.
+  ci-ok:
+    name: ci-ok
+    if: always()
+    needs: [test, coverage-upload, verify-pack, osv-scanner, codeql]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require all jobs to succeed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            if [ "$result" != "success" ] && [ "$result" != "skipped" ]; then
+              echo "::error::A required job finished with result: $result"
+              exit 1
+            fi
+          done

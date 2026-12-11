@@ -16,7 +16,8 @@
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
       }
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
@@ -34,7 +35,9 @@
     "security:secrets": "gitleaks detect --no-banner",
     "release": "release-it",
     "prepublishOnly": "pnpm run build && pnpm run lint && pnpm test && npm pack --dry-run",
-    "prepare": "lefthook install"
+    "prepare": "lefthook install",
+    "verify:pack": "node scripts/verify-pack.mjs --attw-profile node16",
+    "release:tag": "node scripts/release-guard.mjs tag"
   },
   "keywords": [
     "statemachine",
@@ -59,13 +62,9 @@
   "engines": {
     "node": ">=22.0.0"
   },
-  "packageManager": "pnpm@9.15.0",
-  "pnpm": {
-    "overrides": {
-      "undici": ">=6.24.0"
-    }
-  },
+  "packageManager": "pnpm@11.29.0",
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@commitlint/cli": "^21.0.2",
     "@commitlint/config-conventional": "^21.0.2",
     "@eslint/js": "^10.0.1",
@@ -76,10 +75,14 @@
     "eslint-config-prettier": "^10.1.8",
     "lefthook": "^2.1.9",
     "prettier": "^3.8.3",
+    "publint": "^0.3.25",
     "release-it": "^21.0.2",
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.60.0",
     "vitest": "^4.1.12"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

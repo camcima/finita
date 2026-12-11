@@ -11,6 +11,8 @@ export default defineConfig({
       // type-only files with no runtime code to measure.
       exclude: ["src/index.ts", "src/interfaces/**", "src/MaybePromise.ts"],
       reporter: ["text", "lcov"],
+      // Floors just under current coverage (codecov.yml carries the same level).
+      thresholds: { statements: 99, branches: 98, functions: 98, lines: 99 },
     },
   },
 });
