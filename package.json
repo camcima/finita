@@ -51,7 +51,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage --reporter=default --reporter=junit --outputFile=test-report.junit.xml",
     "test:watch": "vitest",
-    "lint": "tsc --noEmit && tsc --project tsconfig.test.json && oxlint --deny-warnings",
+    "lint": "tsc --noEmit && tsc --project tsconfig.build.json --noEmit && oxlint --deny-warnings",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "security:audit": "pnpm audit",
