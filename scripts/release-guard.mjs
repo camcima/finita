@@ -127,7 +127,7 @@ function npmView(spec, field) {
   } catch (err) {
     const stderr = err.stderr?.toString() ?? '';
     if (/E404|404 Not Found/i.test(stderr)) return null;
-    throw new Error(stderr.trim().split('\n')[0] || err.message);
+    throw new Error(stderr.trim().split('\n')[0] || err.message, { cause: err });
   }
 }
 

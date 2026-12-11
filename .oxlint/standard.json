@@ -9,7 +9,10 @@
 // - Every rule of typescript-eslint 8 `recommended`, including the core rules its
 //   eslint-recommended part turns on (no-var, prefer-const, prefer-rest-params, prefer-spread).
 // - Every rule `recommended-type-checked` adds; these run through oxlint-tsgolint.
+// - The `@eslint/js` recommended rules that oxlint has outside correctness (see "eslint
+//   recommended" below); the rest of that config is in correctness or checked by tsc.
 // - The no-unsafe-* family off for plain .js/.mjs/.cjs files (see the override below).
+// - require-await and unbound-method off for test files (see the override below).
 // - env.node for scripts/**.
 //
 // Mapping from typescript-eslint 8.75 (every rule has an oxlint equivalent):
@@ -25,6 +28,9 @@
 //   redundant with tsc, not wrong.
 // typescript-eslint rules with no equivalent in oxlint 1.96: none. If a future version of
 // either tool leaves one unmapped, record it here.
+// `@eslint/js` recommended rules left unmapped (no equivalent in correctness or below):
+// - no-useless-assignment: oxlint has it only in the nursery (unstable), so it stays off.
+// - no-octal: no oxlint rule; legacy octal literals are a syntax error in strict-mode ESM.
 {
   "$schema": "../node_modules/oxlint/configuration_schema.json",
   "plugins": ["eslint", "typescript", "unicorn", "oxc"],
@@ -58,6 +64,13 @@
     "prefer-const": "error",
     "prefer-rest-params": "error",
     "prefer-spread": "error",
+    // eslint recommended (`@eslint/js`): the rules oxlint keeps outside correctness
+    "no-case-declarations": "error",
+    "no-empty": "error",
+    "no-fallthrough": "error",
+    "no-prototype-builtins": "error",
+    "no-regex-spaces": "error",
+    "preserve-caught-error": "error",
     // typescript-eslint `recommended-type-checked` (type-aware, through oxlint-tsgolint)
     "typescript/await-thenable": "error",
     "typescript/no-array-delete": "error",
@@ -97,6 +110,16 @@
         "typescript/no-unsafe-call": "off",
         "typescript/no-unsafe-member-access": "off",
         "typescript/no-unsafe-return": "off"
+      }
+    },
+    {
+      // Test files: vitest idioms trip these two. `expect(mock.method)` on a vi.fn() mock is an
+      // unbound method reference (oxlint 1.96 has no vitest-aware unbound-method), and async
+      // test doubles often have no await.
+      "files": ["**/test/**", "**/tests/**", "**/*.test.*", "**/*.spec.*"],
+      "rules": {
+        "typescript/require-await": "off",
+        "typescript/unbound-method": "off"
       }
     },
     {
