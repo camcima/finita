@@ -1,0 +1,79 @@
+.oxlintrc.json
+  s_3ba5b4e6c24bc7::t_ddd7d108f7e640 10-30
+src/Event.ts
+  s_3ba5b4e6c24bc7::t_40f2df17c14c56 42
+src/ProcessBuilder.ts
+  s_3ba5b4e6c24bc7::t_5c5ee41f19457b 48
+src/Statemachine.ts
+  s_3ba5b4e6c24bc7::t_e9cd382b438f00 299,554,604,666-667,699-700
+src/condition/CompositeCondition.ts
+  s_3ba5b4e6c24bc7::t_5a6c12a6a0db3a 47
+src/error/GraphValidationError.ts
+  s_3ba5b4e6c24bc7::t_915c5ffe0efdfe 29
+src/filter/FilterStateByFinalState.ts
+  s_3ba5b4e6c24bc7::t_888d30f47668ce 14-15
+tests/async-diagnostic-hooks.test.ts
+  s_3ba5b4e6c24bc7::t_236a48c7e45699 66-67,91-92
+tests/chain-depth.test.ts
+  s_3ba5b4e6c24bc7::t_8827c47cec4054 38-42,65-69
+tests/chained-operations-limit.test.ts
+  s_3ba5b4e6c24bc7::t_6828918ead9962 43
+tests/chained-ops-after-failure.test.ts
+  s_3ba5b4e6c24bc7::t_907364d8c4aa37 55
+tests/core.test.ts
+  s_3ba5b4e6c24bc7::t_3ee3811f0ba7d7 48-49,88,195,206,216,227,238,248,258,268,277
+tests/factory-options.test.ts
+  s_3ba5b4e6c24bc7::t_e9338bd775e90e 115
+tests/factory-status-changer.test.ts
+  s_3ba5b4e6c24bc7::t_f4d590d5ffeaf1 39,41
+tests/filter-transition-by-event-type.test.ts
+  s_3ba5b4e6c24bc7::t_45b2c77f927499 29
+tests/filter.test.ts
+  s_3ba5b4e6c24bc7::t_1b8c8f5c4a443b 25,38,99
+tests/finita-error-cross-copy.test.ts
+  s_3ba5b4e6c24bc7::t_b9f31aa81efa6e 52-53
+tests/generics.test.ts
+  s_3ba5b4e6c24bc7::t_f7ed97164a8bfd 199
+tests/graph-escaping.test.ts
+  s_3ba5b4e6c24bc7::t_b1f67e8c7fd0f1 85
+tests/lock-lifecycle-races.test.ts
+  s_3ba5b4e6c24bc7::t_77ea42ac3b58bf 87-91
+tests/message-escaping.test.ts
+  s_3ba5b4e6c24bc7::t_2bd29061784349 159,196
+tests/observer-frame.test.ts
+  s_3ba5b4e6c24bc7::t_f36edadebb7ee3 167-168
+tests/observer.test.ts
+  s_3ba5b4e6c24bc7::t_5f57369eea65ca 115,187-188
+tests/on-enter-reentry.test.ts
+  s_3ba5b4e6c24bc7::t_3f9ad824ceac2f 30-34
+tests/process-builder.test.ts
+  s_3ba5b4e6c24bc7::t_97479ab2951dbb 33-34,44,55,252,254,265,267,276,297
+tests/release-isacquired-throws.test.ts
+  s_3ba5b4e6c24bc7::t_a81839421b021e 37
+tests/scan2-small-fixes.test.ts
+  s_3ba5b4e6c24bc7::t_f0a9707d38928a 23,25,72
+tests/selector.test.ts
+  s_3ba5b4e6c24bc7::t_2862943d194b00 41,53,61,74,83,95,104,114,124,133,144,155,166,175
+tests/shared-persistence.test.ts
+  s_3ba5b4e6c24bc7::t_a8c14417b654ee 75-79,102-106,127
+tests/transition-logger-context.test.ts
+  s_3ba5b4e6c24bc7::t_4298662010fc62 26,51,67
+tests/weight-validation.test.ts
+  s_3ba5b4e6c24bc7::t_9a68cb005a8820 75,84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "aa9d17b907e5cfaa5d767b71fc5a495bd2795547",
+  "prompts": {},
+  "sessions": {
+    "s_3ba5b4e6c24bc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "026b10e8-86f9-483c-a437-b1eb201e8c28",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Carlos Cima <camcima@users.noreply.github.com>"
+    }
+  }
+}
