@@ -1,4 +1,4 @@
-import type { MaybePromise } from "../MaybePromise.js";
+import type { MaybePromise } from '../MaybePromise.js';
 
 export interface MutexInterface {
   acquireLock(): MaybePromise<boolean>;

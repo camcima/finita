@@ -1,11 +1,11 @@
-import type { Named } from "../interfaces/Named.js";
+import type { Named } from '../interfaces/Named.js';
 
 export function isNamed(obj: unknown): obj is Named {
   return (
-    (typeof obj === "object" || typeof obj === "function") &&
+    (typeof obj === 'object' || typeof obj === 'function') &&
     obj !== null &&
-    "getName" in obj &&
-    typeof (obj as Named).getName === "function"
+    'getName' in obj &&
+    typeof (obj as Named).getName === 'function'
   );
 }
 
@@ -18,16 +18,14 @@ export function isNamed(obj: unknown): obj is Named {
  */
 export function safeString(value: unknown): string {
   try {
-    if (typeof value === "string") return value;
-    if (typeof value === "function") {
+    if (typeof value === 'string') return value;
+    if (typeof value === 'function') {
       const name: unknown = value.name;
-      return typeof name === "string" && name !== ""
-        ? name
-        : "[anonymous function]";
+      return typeof name === 'string' && name !== '' ? name : '[anonymous function]';
     }
     return String(value);
   } catch {
-    return "[unprintable]";
+    return '[unprintable]';
   }
 }
 
@@ -40,7 +38,7 @@ export function nameOrString(obj: unknown): string {
   try {
     if (isNamed(obj)) return safeString(obj.getName());
   } catch {
-    return "[unprintable]";
+    return '[unprintable]';
   }
   return safeString(obj);
 }
@@ -53,7 +51,7 @@ export function nameOrString(obj: unknown): string {
  */
 const LINE_UNSAFE = new RegExp(
   `[${String.fromCharCode(0x7f)}-${String.fromCharCode(0x9f)}${String.fromCharCode(0x2028, 0x2029)}]`,
-  "g",
+  'g',
 );
 
 /**
@@ -66,7 +64,7 @@ const LINE_UNSAFE = new RegExp(
 export function formatName(value: unknown): string {
   return JSON.stringify(safeString(value)).replace(
     LINE_UNSAFE,
-    (ch) => `\\u${ch.charCodeAt(0).toString(16).padStart(4, "0")}`,
+    (ch) => `\\u${ch.charCodeAt(0).toString(16).padStart(4, '0')}`,
   );
 }
 
@@ -77,8 +75,8 @@ export function formatName(value: unknown): string {
  */
 export function isPromiseLike<T>(value: unknown): value is PromiseLike<T> {
   return (
-    (typeof value === "object" || typeof value === "function") &&
+    (typeof value === 'object' || typeof value === 'function') &&
     value !== null &&
-    typeof (value as PromiseLike<T>).then === "function"
+    typeof (value as PromiseLike<T>).then === 'function'
   );
 }

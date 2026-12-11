@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
-import { LockAdapterMutex } from "../src/index.js";
-import type { LockAdapterInterface } from "../src/index.js";
+import { describe, it, expect } from 'vitest';
+import { LockAdapterMutex } from '../src/index.js';
+import type { LockAdapterInterface } from '../src/index.js';
 
 /**
  * A failed acquire must never poison later attempts. Each case fails the
@@ -23,20 +23,20 @@ const failFirst = (
 
 const cases: Array<[string, () => boolean | Promise<boolean>]> = [
   [
-    "a synchronous throw",
+    'a synchronous throw',
     () => {
-      throw new Error("transient");
+      throw new Error('transient');
     },
   ],
-  ["an asynchronous rejection", () => Promise.reject(new Error("transient"))],
-  ["a synchronous false", () => false],
-  ["an asynchronous false", () => Promise.resolve(false)],
+  ['an asynchronous rejection', () => Promise.reject(new Error('transient'))],
+  ['a synchronous false', () => false],
+  ['an asynchronous false', () => Promise.resolve(false)],
 ];
 
-describe("LockAdapterMutex acquire retry", () => {
-  it.each(cases)("retries the adapter after %s", async (_label, firstCall) => {
+describe('LockAdapterMutex acquire retry', () => {
+  it.each(cases)('retries the adapter after %s', async (_label, firstCall) => {
     const { adapter, calls } = failFirst(firstCall);
-    const mutex = new LockAdapterMutex(adapter, "resource");
+    const mutex = new LockAdapterMutex(adapter, 'resource');
 
     await mutex.acquireLock().catch(() => undefined);
     expect(await mutex.acquireLock()).toBe(true);
@@ -44,7 +44,7 @@ describe("LockAdapterMutex acquire retry", () => {
     expect(mutex.isAcquired()).toBe(true);
   });
 
-  it("still shares one adapter call between overlapping acquires", async () => {
+  it('still shares one adapter call between overlapping acquires', async () => {
     let calls = 0;
     let resolve!: (v: boolean) => void;
     const mutex = new LockAdapterMutex(
@@ -56,7 +56,7 @@ describe("LockAdapterMutex acquire retry", () => {
         releaseLock: () => true,
         isLocked: () => false,
       },
-      "resource",
+      'resource',
     );
     const first = mutex.acquireLock();
     const second = mutex.acquireLock();

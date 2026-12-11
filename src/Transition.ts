@@ -1,13 +1,11 @@
-import type { TransitionInterface } from "./interfaces/TransitionInterface.js";
-import type { StateInterface } from "./interfaces/StateInterface.js";
-import type { EventInterface } from "./interfaces/EventInterface.js";
-import type { ConditionInterface } from "./interfaces/ConditionInterface.js";
-import type { InternalConstructionKey } from "./internal/InternalConstruction.js";
-import { INTERNAL_CONSTRUCTION_KEY } from "./internal/InternalConstruction.js";
+import type { TransitionInterface } from './interfaces/TransitionInterface.js';
+import type { StateInterface } from './interfaces/StateInterface.js';
+import type { EventInterface } from './interfaces/EventInterface.js';
+import type { ConditionInterface } from './interfaces/ConditionInterface.js';
+import type { InternalConstructionKey } from './internal/InternalConstruction.js';
+import { INTERNAL_CONSTRUCTION_KEY } from './internal/InternalConstruction.js';
 
-export class Transition<
-  TSubject = unknown,
-> implements TransitionInterface<TSubject> {
+export class Transition<TSubject = unknown> implements TransitionInterface<TSubject> {
   private readonly targetState: StateInterface;
   private readonly eventName: string | null;
   private readonly condition: ConditionInterface<TSubject> | null;
@@ -21,9 +19,7 @@ export class Transition<
     weight: number,
   ) {
     if (key !== INTERNAL_CONSTRUCTION_KEY) {
-      throw new Error(
-        "Transition is not user-constructible; use ProcessBuilder.",
-      );
+      throw new Error('Transition is not user-constructible; use ProcessBuilder.');
     }
     this.targetState = targetState;
     this.eventName = eventName;

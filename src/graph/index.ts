@@ -1,4 +1,4 @@
-export { GraphBuilder } from "./GraphBuilder.js";
+export { GraphBuilder } from './GraphBuilder.js';
 export type {
   Graph,
   GraphNode,
@@ -6,4 +6,4 @@ export type {
   DotOptions,
   MermaidOptions,
   GraphDirection,
-} from "./GraphBuilder.js";
+} from './GraphBuilder.js';

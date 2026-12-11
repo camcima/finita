@@ -1,4 +1,4 @@
-import { FinitaError } from "./FinitaError.js";
+import { FinitaError } from './FinitaError.js';
 
 /**
  * The mutex reported a failed release by returning false, as
@@ -10,12 +10,12 @@ import { FinitaError } from "./FinitaError.js";
  * every later operation piggyback on — and never release — a stuck lock.
  */
 export class LockCanNotBeReleasedError extends FinitaError {
-  readonly code = "lockCanNotBeReleased";
+  readonly code = 'lockCanNotBeReleased';
 
   constructor(
-    message = "Lock can not be released! releaseLock() returned false; the lock may still be held.",
+    message = 'Lock can not be released! releaseLock() returned false; the lock may still be held.',
   ) {
     super(message);
-    this.name = "LockCanNotBeReleasedError";
+    this.name = 'LockCanNotBeReleasedError';
   }
 }

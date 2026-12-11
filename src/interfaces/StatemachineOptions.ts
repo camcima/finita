@@ -1,5 +1,5 @@
-import type { MutexInterface } from "./MutexInterface.js";
-import type { TransitionSelectorInterface } from "./TransitionSelectorInterface.js";
+import type { MutexInterface } from './MutexInterface.js';
+import type { TransitionSelectorInterface } from './TransitionSelectorInterface.js';
 
 export interface StatemachineOptions<TSubject = unknown> {
   /** Override the process's initial state. Defaults to process.getInitialState(). */
@@ -68,10 +68,7 @@ export interface StatemachineOptions<TSubject = unknown> {
    * rejection. (The return type stays `void`, which already admits async
    * functions, so callbacks returning incidental values keep compiling.)
    */
-  onChainedOperationError?: (
-    error: unknown,
-    info: { eventName: string },
-  ) => void;
+  onChainedOperationError?: (error: unknown, info: { eventName: string }) => void;
   /**
    * Maximum number of operations that may wait in the queue (the running
    * operation does not count). When the limit is reached, further

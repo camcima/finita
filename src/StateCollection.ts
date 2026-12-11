@@ -1,6 +1,6 @@
-import type { StateCollectionInterface } from "./interfaces/StateCollectionInterface.js";
-import type { StateInterface } from "./interfaces/StateInterface.js";
-import { StateNotFoundError } from "./error/StateNotFoundError.js";
+import type { StateCollectionInterface } from './interfaces/StateCollectionInterface.js';
+import type { StateInterface } from './interfaces/StateInterface.js';
+import { StateNotFoundError } from './error/StateNotFoundError.js';
 
 export class StateCollection implements StateCollectionInterface {
   private readonly states: ReadonlyMap<string, StateInterface>;

@@ -1,7 +1,7 @@
-import type { StateInterface } from "./StateInterface.js";
-import type { ProcessInterface } from "./ProcessInterface.js";
-import type { BeforeTransitionObserver } from "./BeforeTransitionObserverInterface.js";
-import type { AfterTransitionObserver } from "./AfterTransitionObserverInterface.js";
+import type { StateInterface } from './StateInterface.js';
+import type { ProcessInterface } from './ProcessInterface.js';
+import type { BeforeTransitionObserver } from './BeforeTransitionObserverInterface.js';
+import type { AfterTransitionObserver } from './AfterTransitionObserverInterface.js';
 
 export interface StatemachineInterface<TSubject = unknown> {
   getCurrentState(): StateInterface;

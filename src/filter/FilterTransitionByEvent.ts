@@ -1,4 +1,4 @@
-import type { TransitionInterface } from "../interfaces/TransitionInterface.js";
+import type { TransitionInterface } from '../interfaces/TransitionInterface.js';
 
 export class FilterTransitionByEvent {
   /**
@@ -13,9 +13,9 @@ export class FilterTransitionByEvent {
     // null is the engine's marker for an automatic transition, so a null
     // from an untyped caller (a JSON body) would match every automatic
     // transition. Checked here, not lazily, so the error points at the call.
-    if (typeof eventName !== "string") {
+    if (typeof eventName !== 'string') {
       throw new TypeError(
-        `FilterTransitionByEvent.filter() expects an event name string; got ${eventName === null ? "null" : typeof eventName}`,
+        `FilterTransitionByEvent.filter() expects an event name string; got ${eventName === null ? 'null' : typeof eventName}`,
       );
     }
     return {

@@ -3,15 +3,12 @@
 Conditions (also called guards) control whether a transition is active. Every condition implements the `ConditionInterface`:
 
 ```typescript
-import type { MaybePromise } from "@camcima/finita";
+import type { MaybePromise } from '@camcima/finita';
 
 // MaybePromise<T> = T | Promise<T>
 
 interface ConditionInterface<TSubject = unknown> extends Named {
-  checkCondition(
-    subject: TSubject,
-    context: Map<string, unknown>,
-  ): MaybePromise<boolean>;
+  checkCondition(subject: TSubject, context: Map<string, unknown>): MaybePromise<boolean>;
 }
 ```
 
@@ -26,31 +23,27 @@ The `subject` is the domain object managed by the state machine. The `context` i
 The library cannot introspect a callable's body to compare logic, so different object identity is treated as different logic.
 
 ```typescript
-import {
-  ProcessBuilder,
-  CallbackCondition,
-  DuplicateTransitionError,
-} from "@camcima/finita";
+import { ProcessBuilder, CallbackCondition, DuplicateTransitionError } from '@camcima/finita';
 
-const checkReady = new CallbackCondition("isReady", () => checkDatabase());
+const checkReady = new CallbackCondition('isReady', () => checkDatabase());
 
 // Same reference declared twice → silently dedup'd, one transition built.
-new ProcessBuilder("idempotent")
-  .addState("source", { initial: true })
-  .addState("target")
-  .addTransition("source", "target", { event: "go", condition: checkReady })
-  .addTransition("source", "target", { event: "go", condition: checkReady })
+new ProcessBuilder('idempotent')
+  .addState('source', { initial: true })
+  .addState('target')
+  .addTransition('source', 'target', { event: 'go', condition: checkReady })
+  .addTransition('source', 'target', { event: 'go', condition: checkReady })
   .build();
 
 // Different references with the same name → conflict, throws at build time.
-const a = new CallbackCondition("isReady", () => checkDatabase());
-const b = new CallbackCondition("isReady", () => checkCache());
+const a = new CallbackCondition('isReady', () => checkDatabase());
+const b = new CallbackCondition('isReady', () => checkCache());
 expect(() =>
-  new ProcessBuilder("conflicting")
-    .addState("source", { initial: true })
-    .addState("target")
-    .addTransition("source", "target", { event: "go", condition: a })
-    .addTransition("source", "target", { event: "go", condition: b })
+  new ProcessBuilder('conflicting')
+    .addState('source', { initial: true })
+    .addState('target')
+    .addTransition('source', 'target', { event: 'go', condition: a })
+    .addTransition('source', 'target', { event: 'go', condition: b })
     .build(),
 ).toThrow(DuplicateTransitionError);
 ```
@@ -111,15 +104,15 @@ new Tautology(name?: string)
 ### Example
 
 ```typescript
-import { Tautology, ProcessBuilder } from "@camcima/finita";
+import { Tautology, ProcessBuilder } from '@camcima/finita';
 
-const always = new Tautology("always proceed");
+const always = new Tautology('always proceed');
 
-const process = new ProcessBuilder("example")
-  .addState("s1", { initial: true })
-  .addState("s2")
+const process = new ProcessBuilder('example')
+  .addState('s1', { initial: true })
+  .addState('s2')
   // Automatic transition that always fires
-  .addTransition("s1", "s2", { condition: always })
+  .addTransition('s1', 's2', { condition: always })
   .build();
 ```
 
@@ -144,15 +137,15 @@ new Contradiction(name?: string)
 ### Example
 
 ```typescript
-import { Contradiction, ProcessBuilder } from "@camcima/finita";
+import { Contradiction, ProcessBuilder } from '@camcima/finita';
 
-const never = new Contradiction("blocked");
+const never = new Contradiction('blocked');
 
-const process = new ProcessBuilder("example")
-  .addState("s1", { initial: true })
-  .addState("s2")
+const process = new ProcessBuilder('example')
+  .addState('s1', { initial: true })
+  .addState('s2')
   // This transition can never fire
-  .addTransition("s1", "s2", { event: "go", condition: never })
+  .addTransition('s1', 's2', { event: 'go', condition: never })
   .build();
 ```
 
@@ -178,7 +171,7 @@ new CallbackCondition<TSubject = unknown>(name: string, callable: ConditionCallb
 ### Example
 
 ```typescript
-import { CallbackCondition, Transition, State } from "@camcima/finita";
+import { CallbackCondition, Transition, State } from '@camcima/finita';
 
 interface Order {
   approved: boolean;
@@ -186,25 +179,19 @@ interface Order {
 }
 
 // Type-safe: subject is typed as Order -- no cast needed
-const isApproved = new CallbackCondition<Order>(
-  "isApproved",
-  (order) => order.approved === true,
-);
+const isApproved = new CallbackCondition<Order>('isApproved', (order) => order.approved === true);
 
 // Check context value (untyped -- works without a type parameter)
-const hasPriority = new CallbackCondition(
-  "hasPriority",
-  (_subject, context) => {
-    return context.get("priority") === "high";
-  },
-);
+const hasPriority = new CallbackCondition('hasPriority', (_subject, context) => {
+  return context.get('priority') === 'high';
+});
 
 // Use in transitions
-const process = new ProcessBuilder("example")
-  .addState("pending", { initial: true })
-  .addState("approved")
-  .addTransition("pending", "approved", {
-    event: "submit",
+const process = new ProcessBuilder('example')
+  .addState('pending', { initial: true })
+  .addState('approved')
+  .addTransition('pending', 'approved', {
+    event: 'submit',
     condition: isApproved,
   })
   .build();
@@ -251,10 +238,10 @@ If the subject does not implement this interface, or `getLastStateHasChangedDate
 ### Example
 
 ```typescript
-import { Timeout, Transition, State } from "@camcima/finita";
+import { Timeout, Transition, State } from '@camcima/finita';
 
 // Transition fires 24 hours after entering the current state
-const dayTimeout = new Timeout(24 * 60 * 60 * 1000, "24 hours");
+const dayTimeout = new Timeout(24 * 60 * 60 * 1000, '24 hours');
 
 active.addTransition(new Transition(expired, null, dayTimeout));
 
@@ -314,10 +301,10 @@ result rather than call `.then()` on it.
 ### Example
 
 ```typescript
-import { AndComposite, CallbackCondition } from "@camcima/finita";
+import { AndComposite, CallbackCondition } from '@camcima/finita';
 
-const isActive = new CallbackCondition("isActive", (s) => (s as any).active);
-const isPaid = new CallbackCondition("isPaid", (s) => (s as any).paid);
+const isActive = new CallbackCondition('isActive', (s) => (s as any).active);
+const isPaid = new CallbackCondition('isPaid', (s) => (s as any).paid);
 
 const canShip = new AndComposite(isActive);
 canShip.addAnd(isPaid);
@@ -350,13 +337,10 @@ new OrComposite<TSubject = unknown>(condition: ConditionInterface<TSubject>)
 ### Example
 
 ```typescript
-import { OrComposite, CallbackCondition } from "@camcima/finita";
+import { OrComposite, CallbackCondition } from '@camcima/finita';
 
-const isAdmin = new CallbackCondition(
-  "isAdmin",
-  (s) => (s as any).role === "admin",
-);
-const isOwner = new CallbackCondition("isOwner", (s) => (s as any).isOwner);
+const isAdmin = new CallbackCondition('isAdmin', (s) => (s as any).role === 'admin');
+const isOwner = new CallbackCondition('isOwner', (s) => (s as any).isOwner);
 
 const canEdit = new OrComposite(isAdmin);
 canEdit.addOr(isOwner);
@@ -388,19 +372,19 @@ new Not<TSubject = unknown>(condition: ConditionInterface<TSubject>)
 ### Example
 
 ```typescript
-import { Not, CallbackCondition, ProcessBuilder } from "@camcima/finita";
+import { Not, CallbackCondition, ProcessBuilder } from '@camcima/finita';
 
-const isExpired = new CallbackCondition("isExpired", (s) => (s as any).expired);
+const isExpired = new CallbackCondition('isExpired', (s) => (s as any).expired);
 const isNotExpired = new Not(isExpired);
 
 console.log(isNotExpired.getName()); // 'not ( isExpired )'
 
 // Use for conditional transitions
-const process = new ProcessBuilder("example")
-  .addState("active", { initial: true })
-  .addState("renewed")
-  .addTransition("active", "renewed", {
-    event: "renew",
+const process = new ProcessBuilder('example')
+  .addState('active', { initial: true })
+  .addState('renewed')
+  .addTransition('active', 'renewed', {
+    event: 'renew',
     condition: isNotExpired,
   })
   .build();
@@ -413,7 +397,7 @@ const process = new ProcessBuilder("example")
 You can create your own condition classes by implementing `ConditionInterface`:
 
 ```typescript
-import type { ConditionInterface, MaybePromise } from "@camcima/finita";
+import type { ConditionInterface, MaybePromise } from '@camcima/finita';
 
 interface Account {
   balance: number;
@@ -430,21 +414,18 @@ class MinimumBalance implements ConditionInterface<Account> {
     return `balance >= ${this.minimum}`;
   }
 
-  checkCondition(
-    subject: Account,
-    context: Map<string, unknown>,
-  ): MaybePromise<boolean> {
+  checkCondition(subject: Account, context: Map<string, unknown>): MaybePromise<boolean> {
     return subject.balance >= this.minimum; // subject is typed as Account
   }
 }
 
 // Usage
 const canWithdraw = new MinimumBalance(100);
-const process = new ProcessBuilder("account")
-  .addState("active", { initial: true })
-  .addState("withdrawn")
-  .addTransition("active", "withdrawn", {
-    event: "withdraw",
+const process = new ProcessBuilder('account')
+  .addState('active', { initial: true })
+  .addState('withdrawn')
+  .addTransition('active', 'withdrawn', {
+    event: 'withdraw',
     condition: canWithdraw,
   })
   .build();
@@ -455,15 +436,9 @@ const process = new ProcessBuilder("account")
 All condition types can be combined:
 
 ```typescript
-const hasBalance = new CallbackCondition(
-  "hasBalance",
-  (s) => (s as any).balance > 0,
-);
-const isVerified = new CallbackCondition(
-  "isVerified",
-  (s) => (s as any).verified,
-);
-const isBlocked = new CallbackCondition("isBlocked", (s) => (s as any).blocked);
+const hasBalance = new CallbackCondition('hasBalance', (s) => (s as any).balance > 0);
+const isVerified = new CallbackCondition('isVerified', (s) => (s as any).verified);
+const isBlocked = new CallbackCondition('isBlocked', (s) => (s as any).blocked);
 
 // (hasBalance AND isVerified) AND NOT isBlocked
 const canTransfer = new AndComposite(hasBalance);

@@ -100,7 +100,7 @@ already taken.
 const factory = new Factory(
   new SingleProcessDetector(orderProcess),
   new StatefulStateNameDetector(),
-  { onMissingState: "throw" },
+  { onMissingState: 'throw' },
 );
 ```
 
@@ -111,8 +111,8 @@ const factory = new Factory(
   {
     maxQueueLength: 100,
     onChainedOperationError: (error, info) =>
-      logger.error("chained op failed", { error, event: info.eventName }),
-    onReleaseError: (error) => logger.error("lock release failed", { error }),
+      logger.error('chained op failed', { error, event: info.eventName }),
+    onReleaseError: (error) => logger.error('lock release failed', { error }),
   },
 );
 ```
@@ -139,7 +139,7 @@ import {
   StatefulStatusChanger,
   TransitionLogger,
   ScoreTransition,
-} from "@camcima/finita";
+} from '@camcima/finita';
 
 const factory = new Factory(
   new SingleProcessDetector(orderProcess),
@@ -183,7 +183,7 @@ new SingleProcessDetector(process: ProcessInterface)
 ### Example
 
 ```typescript
-import { SingleProcessDetector, Factory } from "@camcima/finita";
+import { SingleProcessDetector, Factory } from '@camcima/finita';
 
 const detector = new SingleProcessDetector(orderProcess);
 const factory = new Factory(detector);
@@ -291,11 +291,7 @@ Use this when subjects persist their current state (e.g., in a database column) 
 ### Example
 
 ```typescript
-import {
-  StatefulStateNameDetector,
-  Factory,
-  SingleProcessDetector,
-} from "@camcima/finita";
+import { StatefulStateNameDetector, Factory, SingleProcessDetector } from '@camcima/finita';
 
 class Order {
   status: string;
@@ -338,12 +334,8 @@ import {
   ScoreTransition,
   MutexFactory,
   CallbackObserver,
-} from "@camcima/finita";
-import type {
-  LoggerInterface,
-  LockAdapterInterface,
-  StatefulInterface,
-} from "@camcima/finita";
+} from '@camcima/finita';
+import type { LoggerInterface, LockAdapterInterface, StatefulInterface } from '@camcima/finita';
 
 interface Article extends StatefulInterface {
   id: number;
@@ -352,21 +344,21 @@ interface Article extends StatefulInterface {
 }
 
 // 1. Define the process
-const articleProcess = new ProcessBuilder<Article>("article-workflow")
-  .addState("draft", { initial: true })
-  .addState("review")
-  .addState("published")
-  .addState("archived")
-  .addTransition("draft", "review", { event: "submit" })
-  .addTransition("review", "published", { event: "approve" })
-  .addTransition("review", "draft", { event: "reject" })
-  .addTransition("published", "archived", { event: "archive" })
+const articleProcess = new ProcessBuilder<Article>('article-workflow')
+  .addState('draft', { initial: true })
+  .addState('review')
+  .addState('published')
+  .addState('archived')
+  .addTransition('draft', 'review', { event: 'submit' })
+  .addTransition('review', 'published', { event: 'approve' })
+  .addTransition('review', 'draft', { event: 'reject' })
+  .addTransition('published', 'archived', { event: 'archive' })
   .build();
 
 // Attach commands to events
 articleProcess
-  .getState("draft")
-  .getEvent("submit")
+  .getState('draft')
+  .getEvent('submit')
   .attach(
     new CallbackObserver((subject) => {
       (subject as Article).submittedAt = new Date();
@@ -402,5 +394,5 @@ async function getStatemachine(article: Article) {
 // Create or restore state machines for any article
 const sm = await getStatemachine(articleFromDatabase);
 const subject = sm.getSubject(); // typed as Article
-await sm.triggerEvent("approve");
+await sm.triggerEvent('approve');
 ```

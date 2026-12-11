@@ -55,35 +55,31 @@ W: weight           (always included)
 ### Example
 
 ```typescript
-import {
-  ProcessBuilder,
-  GraphBuilder,
-  CallbackCondition,
-} from "@camcima/finita";
+import { ProcessBuilder, GraphBuilder, CallbackCondition } from '@camcima/finita';
 
-const isComplete = new CallbackCondition("isComplete", () => true);
+const isComplete = new CallbackCondition('isComplete', () => true);
 
-const process = new ProcessBuilder("workflow")
-  .addState("draft", { initial: true })
-  .addState("review")
-  .addState("published")
-  .addTransition("draft", "review", { event: "submit" })
-  .addTransition("review", "published", {
-    event: "approve",
+const process = new ProcessBuilder('workflow')
+  .addState('draft', { initial: true })
+  .addState('review')
+  .addState('published')
+  .addTransition('draft', 'review', { event: 'submit' })
+  .addTransition('review', 'published', {
+    event: 'approve',
     condition: isComplete,
   })
-  .addTransition("review", "draft", { event: "reject" })
+  .addTransition('review', 'draft', { event: 'reject' })
   .build();
 
 const builder = new GraphBuilder();
-builder.addState(process.getState("draft"));
-builder.addState(process.getState("review"));
-builder.addState(process.getState("published"));
+builder.addState(process.getState('draft'));
+builder.addState(process.getState('review'));
+builder.addState(process.getState('published'));
 
 const graph = builder.getGraph();
 
 console.log(
-  "Nodes:",
+  'Nodes:',
   graph.nodes.map((n) => n.id),
 );
 // ['draft', 'review', 'published']
@@ -168,7 +164,7 @@ Labels are written as DOT quoted strings: `\` and `"` are escaped, every line br
 
 ```typescript
 // Top-to-bottom layout
-const dot = builder.toDot({ rankdir: "TB" });
+const dot = builder.toDot({ rankdir: 'TB' });
 ```
 
 Example output:
@@ -208,7 +204,7 @@ const mermaid = builder.toMermaid();
 
 ```typescript
 // Top-to-bottom layout
-const mermaid = builder.toMermaid({ direction: "TB" });
+const mermaid = builder.toMermaid({ direction: 'TB' });
 ```
 
 Multiline edge labels (event, condition, weight) are joined with `/` for single-line display.

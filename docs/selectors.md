@@ -4,9 +4,7 @@ When multiple transitions are active simultaneously, a transition selector deter
 
 ```typescript
 interface TransitionSelectorInterface {
-  selectTransition(
-    transitions: Iterable<TransitionInterface>,
-  ): TransitionInterface | null;
+  selectTransition(transitions: Iterable<TransitionInterface>): TransitionInterface | null;
 }
 ```
 
@@ -51,12 +49,12 @@ new OneOrNoneActiveTransition();
 ### Example
 
 ```typescript
-import { ProcessBuilder, Statemachine } from "@camcima/finita";
+import { ProcessBuilder, Statemachine } from '@camcima/finita';
 
-const process = new ProcessBuilder("example")
-  .addState("initial", { initial: true })
-  .addState("done")
-  .addTransition("initial", "done", { event: "finish" })
+const process = new ProcessBuilder('example')
+  .addState('initial', { initial: true })
+  .addState('done')
+  .addTransition('initial', 'done', { event: 'finish' })
   .build();
 
 // Default -- uses OneOrNoneActiveTransition
@@ -108,24 +106,19 @@ new ScoreTransition(innerSelector?: TransitionSelectorInterface)
 ### Example
 
 ```typescript
-import {
-  ProcessBuilder,
-  ScoreTransition,
-  Statemachine,
-  Tautology,
-} from "@camcima/finita";
+import { ProcessBuilder, ScoreTransition, Statemachine, Tautology } from '@camcima/finita';
 
-const process = new ProcessBuilder("sub")
-  .addState("active", { initial: true })
-  .addState("renewed")
-  .addState("upgraded")
+const process = new ProcessBuilder('sub')
+  .addState('active', { initial: true })
+  .addState('renewed')
+  .addState('upgraded')
   // Event + condition (score 3): event AND condition required
-  .addTransition("active", "upgraded", {
-    event: "renew",
-    condition: new Tautology("hasUpgradeCredit"),
+  .addTransition('active', 'upgraded', {
+    event: 'renew',
+    condition: new Tautology('hasUpgradeCredit'),
   })
   // Event only (score 2): event-only transition
-  .addTransition("active", "renewed", { event: "renew" })
+  .addTransition('active', 'renewed', { event: 'renew' })
   .build();
 
 const sm = new Statemachine(subject, process, {
@@ -135,7 +128,7 @@ const sm = new Statemachine(subject, process, {
 // When 'renew' is triggered, both transitions are active. ScoreTransition
 // prefers the event+condition transition (score 3) over the event-only one
 // (score 2), so the subject moves from "active" to "upgraded".
-sm.triggerEvent("renew");
+sm.triggerEvent('renew');
 ```
 
 ### Phase separation: events vs automatic transitions
@@ -185,27 +178,22 @@ new WeightTransition(innerSelector?: TransitionSelectorInterface, epsilon?: numb
 ### Example
 
 ```typescript
-import {
-  ProcessBuilder,
-  WeightTransition,
-  Statemachine,
-  CallbackCondition,
-} from "@camcima/finita";
+import { ProcessBuilder, WeightTransition, Statemachine, CallbackCondition } from '@camcima/finita';
 
-const isVip = new CallbackCondition("isVip", (s) => (s as any).vip);
-const isNotVip = new CallbackCondition("isNotVip", (s) => !(s as any).vip);
+const isVip = new CallbackCondition('isVip', (s) => (s as any).vip);
+const isNotVip = new CallbackCondition('isNotVip', (s) => !(s as any).vip);
 
-const process = new ProcessBuilder("approval")
-  .addState("pending", { initial: true })
-  .addState("vip-approved")
-  .addState("standard-approved")
-  .addTransition("pending", "vip-approved", {
-    event: "approve",
+const process = new ProcessBuilder('approval')
+  .addState('pending', { initial: true })
+  .addState('vip-approved')
+  .addState('standard-approved')
+  .addTransition('pending', 'vip-approved', {
+    event: 'approve',
     condition: isVip,
     weight: 10,
   })
-  .addTransition("pending", "standard-approved", {
-    event: "approve",
+  .addTransition('pending', 'standard-approved', {
+    event: 'approve',
     condition: isNotVip,
     weight: 1,
   })
@@ -235,12 +223,7 @@ flowchart LR
 ```
 
 ```typescript
-import {
-  ProcessBuilder,
-  ScoreTransition,
-  Statemachine,
-  WeightTransition,
-} from "@camcima/finita";
+import { ProcessBuilder, ScoreTransition, Statemachine, WeightTransition } from '@camcima/finita';
 
 // First select by score, then break ties by weight
 const selector = new ScoreTransition(new WeightTransition());
@@ -255,15 +238,10 @@ const sm = new Statemachine(subject, process, { transitionSelector: selector });
 Implement `TransitionSelectorInterface` for custom selection logic:
 
 ```typescript
-import type {
-  TransitionSelectorInterface,
-  TransitionInterface,
-} from "@camcima/finita";
+import type { TransitionSelectorInterface, TransitionInterface } from '@camcima/finita';
 
 class RandomTransition implements TransitionSelectorInterface {
-  selectTransition(
-    transitions: Iterable<TransitionInterface>,
-  ): TransitionInterface | null {
+  selectTransition(transitions: Iterable<TransitionInterface>): TransitionInterface | null {
     const arr = Array.from(transitions);
     if (arr.length === 0) return null;
     return arr[Math.floor(Math.random() * arr.length)];

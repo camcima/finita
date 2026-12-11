@@ -1,8 +1,8 @@
 import type {
   AfterTransitionObserver,
   EnqueueContext,
-} from "../interfaces/AfterTransitionObserverInterface.js";
-import type { TransitionFrame } from "../interfaces/TransitionFrameInterface.js";
+} from '../interfaces/AfterTransitionObserverInterface.js';
+import type { TransitionFrame } from '../interfaces/TransitionFrameInterface.js';
 
 /**
  * After-transition observer that fires an event named DEFAULT_EVENT_NAME
@@ -19,10 +19,8 @@ import type { TransitionFrame } from "../interfaces/TransitionFrameInterface.js"
  * machine leaves and re-enters several times (e.g. a retry loop) fires it
  * once, for the entry it comes to rest in.
  */
-export class OnEnterObserver<
-  TSubject = unknown,
-> implements AfterTransitionObserver<TSubject> {
-  static readonly DEFAULT_EVENT_NAME = "onEnter";
+export class OnEnterObserver<TSubject = unknown> implements AfterTransitionObserver<TSubject> {
+  static readonly DEFAULT_EVENT_NAME = 'onEnter';
 
   private readonly eventName: string;
 
@@ -32,12 +30,9 @@ export class OnEnterObserver<
 
   notify(frame: TransitionFrame<TSubject>, ctx: EnqueueContext): void {
     if (frame.toState.hasEvent(this.eventName)) {
-      ctx.enqueue(
-        this.eventName,
-        new Map(frame.context),
-        frame.toState.getName(),
-        { ifSameEntry: true },
-      );
+      ctx.enqueue(this.eventName, new Map(frame.context), frame.toState.getName(), {
+        ifSameEntry: true,
+      });
     }
   }
 }

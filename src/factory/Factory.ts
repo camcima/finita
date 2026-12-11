@@ -1,15 +1,15 @@
-import type { FactoryInterface } from "../interfaces/FactoryInterface.js";
-import type { ProcessDetectorInterface } from "../interfaces/ProcessDetectorInterface.js";
-import type { StateNameDetectorInterface } from "../interfaces/StateNameDetectorInterface.js";
-import type { TransitionSelectorInterface } from "../interfaces/TransitionSelectorInterface.js";
-import type { MutexFactoryInterface } from "../interfaces/MutexFactoryInterface.js";
-import type { StatemachineInterface } from "../interfaces/StatemachineInterface.js";
-import type { BeforeTransitionObserver } from "../interfaces/BeforeTransitionObserverInterface.js";
-import type { AfterTransitionObserver } from "../interfaces/AfterTransitionObserverInterface.js";
-import type { StatemachineOptions } from "../interfaces/StatemachineOptions.js";
-import { Statemachine } from "../Statemachine.js";
-import { MissingStateError } from "../error/MissingStateError.js";
-import { isPromiseLike } from "../util/index.js";
+import type { FactoryInterface } from '../interfaces/FactoryInterface.js';
+import type { ProcessDetectorInterface } from '../interfaces/ProcessDetectorInterface.js';
+import type { StateNameDetectorInterface } from '../interfaces/StateNameDetectorInterface.js';
+import type { TransitionSelectorInterface } from '../interfaces/TransitionSelectorInterface.js';
+import type { MutexFactoryInterface } from '../interfaces/MutexFactoryInterface.js';
+import type { StatemachineInterface } from '../interfaces/StatemachineInterface.js';
+import type { BeforeTransitionObserver } from '../interfaces/BeforeTransitionObserverInterface.js';
+import type { AfterTransitionObserver } from '../interfaces/AfterTransitionObserverInterface.js';
+import type { StatemachineOptions } from '../interfaces/StatemachineOptions.js';
+import { Statemachine } from '../Statemachine.js';
+import { MissingStateError } from '../error/MissingStateError.js';
+import { isPromiseLike } from '../util/index.js';
 
 /**
  * Engine options applied to every machine the factory creates.
@@ -24,7 +24,7 @@ import { isPromiseLike } from "../util/index.js";
  */
 export type FactoryStatemachineOptions<TSubject = unknown> = Omit<
   StatemachineOptions<TSubject>,
-  "initialStateName" | "mutex" | "transitionSelector"
+  'initialStateName' | 'mutex' | 'transitionSelector'
 > & {
   /**
    * What createStatemachine() does when a state-name detector is configured
@@ -39,24 +39,18 @@ export type FactoryStatemachineOptions<TSubject = unknown> = Omit<
    *
    * Has no effect without a state-name detector.
    */
-  onMissingState?: "initial" | "throw";
+  onMissingState?: 'initial' | 'throw';
 };
 
 export class Factory<TSubject = unknown> implements FactoryInterface<TSubject> {
   private readonly processDetector: ProcessDetectorInterface<TSubject>;
   private readonly stateNameDetector: StateNameDetectorInterface<TSubject> | null;
-  private readonly beforeObservers: Set<BeforeTransitionObserver<TSubject>> =
-    new Set();
-  private readonly afterObservers: Set<AfterTransitionObserver<TSubject>> =
-    new Set();
-  private transitionSelector: TransitionSelectorInterface<TSubject> | null =
-    null;
+  private readonly beforeObservers: Set<BeforeTransitionObserver<TSubject>> = new Set();
+  private readonly afterObservers: Set<AfterTransitionObserver<TSubject>> = new Set();
+  private transitionSelector: TransitionSelectorInterface<TSubject> | null = null;
   private mutexFactory: MutexFactoryInterface<TSubject> | null = null;
-  private readonly options: Omit<
-    FactoryStatemachineOptions<TSubject>,
-    "onMissingState"
-  >;
-  private readonly onMissingState: "initial" | "throw";
+  private readonly options: Omit<FactoryStatemachineOptions<TSubject>, 'onMissingState'>;
+  private readonly onMissingState: 'initial' | 'throw';
 
   /**
    * @param options Engine options applied to every machine this factory
@@ -72,8 +66,8 @@ export class Factory<TSubject = unknown> implements FactoryInterface<TSubject> {
   ) {
     this.processDetector = processDetector;
     this.stateNameDetector = stateNameDetector ?? null;
-    const { onMissingState = "initial", ...engineOptions } = options;
-    if (onMissingState !== "initial" && onMissingState !== "throw") {
+    const { onMissingState = 'initial', ...engineOptions } = options;
+    if (onMissingState !== 'initial' && onMissingState !== 'throw') {
       throw new RangeError(
         `onMissingState must be "initial" or "throw"; got ${JSON.stringify(onMissingState)}`,
       );
@@ -106,9 +100,7 @@ export class Factory<TSubject = unknown> implements FactoryInterface<TSubject> {
     this.afterObservers.delete(observer);
   }
 
-  async createStatemachine(
-    subject: TSubject,
-  ): Promise<StatemachineInterface<TSubject>> {
+  async createStatemachine(subject: TSubject): Promise<StatemachineInterface<TSubject>> {
     const process = this.processDetector.detectProcess(subject);
     const stateName = this.stateNameDetector
       ? this.stateNameDetector.detectCurrentStateName(subject)
@@ -117,10 +109,10 @@ export class Factory<TSubject = unknown> implements FactoryInterface<TSubject> {
     // A Promise (an async custom detector) or another type would otherwise
     // reach the machine as an unknown state name.
     const detected: unknown = stateName;
-    if (detected != null && typeof detected !== "string") {
+    if (detected != null && typeof detected !== 'string') {
       throw new TypeError(
         `StateNameDetectorInterface.detectCurrentStateName() must return a string or null synchronously; got ${
-          isPromiseLike(detected) ? "a Promise" : `a ${typeof detected}`
+          isPromiseLike(detected) ? 'a Promise' : `a ${typeof detected}`
         }`,
       );
     }
@@ -129,14 +121,12 @@ export class Factory<TSubject = unknown> implements FactoryInterface<TSubject> {
     // data, never a reason to restart the subject.
     if (
       this.stateNameDetector &&
-      (stateName == null || stateName === "") &&
-      this.onMissingState === "throw"
+      (stateName == null || stateName === '') &&
+      this.onMissingState === 'throw'
     ) {
       throw new MissingStateError(process.getName());
     }
-    const mutex = this.mutexFactory
-      ? await this.mutexFactory.createMutex(subject)
-      : undefined;
+    const mutex = this.mutexFactory ? await this.mutexFactory.createMutex(subject) : undefined;
 
     const sm = new Statemachine<TSubject>(subject, process, {
       ...this.options,

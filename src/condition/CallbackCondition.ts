@@ -1,14 +1,12 @@
-import type { ConditionInterface } from "../interfaces/ConditionInterface.js";
-import type { MaybePromise } from "../MaybePromise.js";
+import type { ConditionInterface } from '../interfaces/ConditionInterface.js';
+import type { MaybePromise } from '../MaybePromise.js';
 
 export type ConditionCallbackFn<TSubject = unknown> = (
   subject: TSubject,
   context: Map<string, unknown>,
 ) => MaybePromise<boolean>;
 
-export class CallbackCondition<
-  TSubject = unknown,
-> implements ConditionInterface<TSubject> {
+export class CallbackCondition<TSubject = unknown> implements ConditionInterface<TSubject> {
   private readonly name: string;
   private readonly callable: ConditionCallbackFn<TSubject>;
 
@@ -21,10 +19,7 @@ export class CallbackCondition<
     return this.name;
   }
 
-  checkCondition(
-    subject: TSubject,
-    context: Map<string, unknown>,
-  ): MaybePromise<boolean> {
+  checkCondition(subject: TSubject, context: Map<string, unknown>): MaybePromise<boolean> {
     return this.callable(subject, context);
   }
 }

@@ -52,28 +52,28 @@ stateDiagram-v2
 ```
 
 ```typescript
-import { ProcessBuilder, Statemachine } from "@camcima/finita";
+import { ProcessBuilder, Statemachine } from '@camcima/finita';
 
 // Define the process
-const process = new ProcessBuilder("article-workflow")
-  .addState("draft", { initial: true })
-  .addState("published")
-  .addState("archived")
-  .addTransition("draft", "published", { event: "publish" })
-  .addTransition("published", "archived", { event: "archive" })
-  .addTransition("archived", "draft", { event: "reopen" })
+const process = new ProcessBuilder('article-workflow')
+  .addState('draft', { initial: true })
+  .addState('published')
+  .addState('archived')
+  .addTransition('draft', 'published', { event: 'publish' })
+  .addTransition('published', 'archived', { event: 'archive' })
+  .addTransition('archived', 'draft', { event: 'reopen' })
   .build();
 
 // Create the state machine
-const article = { title: "Hello World" };
+const article = { title: 'Hello World' };
 const sm = new Statemachine(article, process);
 
 console.log(sm.getCurrentState().getName()); // 'draft'
 
-await sm.triggerEvent("publish");
+await sm.triggerEvent('publish');
 console.log(sm.getCurrentState().getName()); // 'published'
 
-await sm.triggerEvent("archive");
+await sm.triggerEvent('archive');
 console.log(sm.getCurrentState().getName()); // 'archived'
 
 // Note: use top-level await (supported in ES modules) or wrap in an async function.
@@ -84,11 +84,7 @@ console.log(sm.getCurrentState().getName()); // 'archived'
 Use the `TSubject` generic parameter for type-safe access to your domain object -- no more casts:
 
 ```typescript
-import {
-  ProcessBuilder,
-  Statemachine,
-  CallbackCondition,
-} from "@camcima/finita";
+import { ProcessBuilder, Statemachine, CallbackCondition } from '@camcima/finita';
 
 interface Order {
   id: number;
@@ -96,16 +92,13 @@ interface Order {
 }
 
 // subject is typed as Order -- no cast needed
-const canApprove = new CallbackCondition<Order>(
-  "canApprove",
-  (order) => order.total <= 1000,
-);
+const canApprove = new CallbackCondition<Order>('canApprove', (order) => order.total <= 1000);
 
-const process = new ProcessBuilder<Order>("order")
-  .addState("pending", { initial: true })
-  .addState("approved")
-  .addTransition("pending", "approved", {
-    event: "review",
+const process = new ProcessBuilder<Order>('order')
+  .addState('pending', { initial: true })
+  .addState('approved')
+  .addTransition('pending', 'approved', {
+    event: 'review',
     condition: canApprove,
   })
   .build();

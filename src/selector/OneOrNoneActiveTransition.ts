@@ -1,6 +1,6 @@
-import type { TransitionSelectorInterface } from "../interfaces/TransitionSelectorInterface.js";
-import type { TransitionInterface } from "../interfaces/TransitionInterface.js";
-import { AmbiguousTransitionError } from "../error/AmbiguousTransitionError.js";
+import type { TransitionSelectorInterface } from '../interfaces/TransitionSelectorInterface.js';
+import type { TransitionInterface } from '../interfaces/TransitionInterface.js';
+import { AmbiguousTransitionError } from '../error/AmbiguousTransitionError.js';
 
 export class OneOrNoneActiveTransition<
   TSubject = unknown,

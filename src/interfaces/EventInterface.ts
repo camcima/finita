@@ -1,6 +1,6 @@
-import type { Named } from "./Named.js";
-import type { Metadata } from "./Metadata.js";
-import type { ObservableSubject } from "./Observer.js";
+import type { Named } from './Named.js';
+import type { Metadata } from './Metadata.js';
+import type { ObservableSubject } from './Observer.js';
 
 export interface EventInterface extends Named, Metadata, ObservableSubject {
   /**

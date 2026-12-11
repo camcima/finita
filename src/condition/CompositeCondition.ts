@@ -1,6 +1,6 @@
-import type { ConditionInterface } from "../interfaces/ConditionInterface.js";
-import type { MaybePromise } from "../MaybePromise.js";
-import { isPromiseLike } from "../util/index.js";
+import type { ConditionInterface } from '../interfaces/ConditionInterface.js';
+import type { MaybePromise } from '../MaybePromise.js';
+import { isPromiseLike } from '../util/index.js';
 
 export abstract class CompositeCondition<
   TSubject = unknown,
@@ -23,10 +23,7 @@ export abstract class CompositeCondition<
     return `(${names.join(` ${this.joinWord} `)})`;
   }
 
-  abstract checkCondition(
-    subject: TSubject,
-    context: Map<string, unknown>,
-  ): MaybePromise<boolean>;
+  abstract checkCondition(subject: TSubject, context: Map<string, unknown>): MaybePromise<boolean>;
 
   /**
    * Evaluates children in order, stopping at the first whose result equals
@@ -47,7 +44,7 @@ export abstract class CompositeCondition<
     const conditions = [...this.conditions];
     const from = (start: number): MaybePromise<boolean> => {
       for (let i = start; i < conditions.length; i++) {
-        const result = conditions[i]!.checkCondition(subject, context);
+        const result = conditions[i].checkCondition(subject, context);
         if (isPromiseLike<boolean>(result)) {
           return Promise.resolve(result).then((value) =>
             Boolean(value) === shortCircuitOn ? shortCircuitOn : from(i + 1),

@@ -1,5 +1,5 @@
-import type { Observer, ObservableSubject } from "../interfaces/Observer.js";
-import type { MaybePromise } from "../MaybePromise.js";
+import type { Observer, ObservableSubject } from '../interfaces/Observer.js';
+import type { MaybePromise } from '../MaybePromise.js';
 
 /**
  * Observer for Event observers (commands attached to specific events).
@@ -15,10 +15,7 @@ export class CallbackObserver implements Observer {
     this.callback = callback;
   }
 
-  update(
-    subject: ObservableSubject,
-    args?: readonly unknown[],
-  ): MaybePromise<void> {
+  update(subject: ObservableSubject, args?: readonly unknown[]): MaybePromise<void> {
     // Event-invoked path: args is the invoke argument list — spread it into
     // the callback. An empty list means the event was invoked with zero args,
     // so the callback receives zero args (matching pre-v3.1 behavior).

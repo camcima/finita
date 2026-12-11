@@ -206,10 +206,7 @@ interface Observer {
    * Statemachine events, [subject, context]. Passed per-call so shared
    * Event instances carry no per-invocation state.
    */
-  update(
-    subject: ObservableSubject,
-    args?: readonly unknown[],
-  ): MaybePromise<void>;
+  update(subject: ObservableSubject, args?: readonly unknown[]): MaybePromise<void>;
 }
 ```
 
@@ -242,10 +239,7 @@ Runs after a transition commits. Throwing does not roll back state.
 
 ```typescript
 interface AfterTransitionObserver<TSubject = unknown> {
-  notify(
-    frame: TransitionFrame<TSubject>,
-    ctx: EnqueueContext,
-  ): MaybePromise<void>;
+  notify(frame: TransitionFrame<TSubject>, ctx: EnqueueContext): MaybePromise<void>;
 }
 ```
 
@@ -309,10 +303,7 @@ type ProposedTransitionFrame<TSubject = unknown> = TransitionFrame<TSubject>;
 
 ```typescript
 interface ConditionInterface<TSubject = unknown> extends Named {
-  checkCondition(
-    subject: TSubject,
-    context: Map<string, unknown>,
-  ): MaybePromise<boolean>;
+  checkCondition(subject: TSubject, context: Map<string, unknown>): MaybePromise<boolean>;
 }
 ```
 
@@ -330,9 +321,7 @@ interface FactoryInterface<TSubject = unknown> {
   detachBeforeObserver(observer: BeforeTransitionObserver<TSubject>): void;
   attachAfterObserver(observer: AfterTransitionObserver<TSubject>): void;
   detachAfterObserver(observer: AfterTransitionObserver<TSubject>): void;
-  createStatemachine(
-    subject: TSubject,
-  ): Promise<StatemachineInterface<TSubject>>;
+  createStatemachine(subject: TSubject): Promise<StatemachineInterface<TSubject>>;
 }
 ```
 

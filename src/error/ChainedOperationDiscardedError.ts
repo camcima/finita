@@ -1,5 +1,5 @@
-import { FinitaError } from "./FinitaError.js";
-import { formatName } from "../util/index.js";
+import { FinitaError } from './FinitaError.js';
+import { formatName } from '../util/index.js';
 
 /**
  * Reported through onChainedOperationError for an operation that an
@@ -12,7 +12,7 @@ import { formatName } from "../util/index.js";
  * back.
  */
 export class ChainedOperationDiscardedError extends FinitaError {
-  readonly code = "chainedOperationDiscarded";
+  readonly code = 'chainedOperationDiscarded';
   readonly eventName: string;
 
   constructor(eventName: string, cause: unknown) {
@@ -22,7 +22,7 @@ export class ChainedOperationDiscardedError extends FinitaError {
         `transition. See the cause for the observer error.`,
       { cause },
     );
-    this.name = "ChainedOperationDiscardedError";
+    this.name = 'ChainedOperationDiscardedError';
     this.eventName = eventName;
   }
 }

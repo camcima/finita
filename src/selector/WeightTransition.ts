@@ -1,24 +1,18 @@
-import type { TransitionSelectorInterface } from "../interfaces/TransitionSelectorInterface.js";
-import type { TransitionInterface } from "../interfaces/TransitionInterface.js";
-import { OneOrNoneActiveTransition } from "./OneOrNoneActiveTransition.js";
+import type { TransitionSelectorInterface } from '../interfaces/TransitionSelectorInterface.js';
+import type { TransitionInterface } from '../interfaces/TransitionInterface.js';
+import { OneOrNoneActiveTransition } from './OneOrNoneActiveTransition.js';
 
-export class WeightTransition<
-  TSubject = unknown,
-> implements TransitionSelectorInterface<TSubject> {
+export class WeightTransition<TSubject = unknown> implements TransitionSelectorInterface<TSubject> {
   private readonly innerSelector: TransitionSelectorInterface<TSubject>;
   private readonly epsilon: number;
 
-  constructor(
-    innerSelector?: TransitionSelectorInterface<TSubject>,
-    epsilon = 0.001,
-  ) {
+  constructor(innerSelector?: TransitionSelectorInterface<TSubject>, epsilon = 0.001) {
     if (!Number.isFinite(epsilon) || epsilon <= 0) {
       throw new RangeError(
         `WeightTransition epsilon must be a finite number greater than 0; got ${String(epsilon)}`,
       );
     }
-    this.innerSelector =
-      innerSelector ?? new OneOrNoneActiveTransition<TSubject>();
+    this.innerSelector = innerSelector ?? new OneOrNoneActiveTransition<TSubject>();
     this.epsilon = epsilon;
   }
 

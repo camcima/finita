@@ -1,27 +1,23 @@
-import { FinitaError } from "./FinitaError.js";
+import { FinitaError } from './FinitaError.js';
 
 export type GraphValidationCode =
-  | "unknownTarget"
-  | "unknownSource"
-  | "missingInitialState"
-  | "multipleInitialStates"
-  | "invalidStateName"
-  | "invalidEventName"
-  | "invalidConditionName"
-  | "invalidTransitionWeight"
-  | "orphanState";
+  | 'unknownTarget'
+  | 'unknownSource'
+  | 'missingInitialState'
+  | 'multipleInitialStates'
+  | 'invalidStateName'
+  | 'invalidEventName'
+  | 'invalidConditionName'
+  | 'invalidTransitionWeight'
+  | 'orphanState';
 
 export class GraphValidationError extends FinitaError {
   readonly code: GraphValidationCode;
   readonly details: Readonly<Record<string, unknown>>;
 
-  constructor(
-    code: GraphValidationCode,
-    message: string,
-    details: Record<string, unknown> = {},
-  ) {
+  constructor(code: GraphValidationCode, message: string, details: Record<string, unknown> = {}) {
     super(`[${code}] ${message}`);
-    this.name = "GraphValidationError";
+    this.name = 'GraphValidationError';
     this.code = code;
     // Freeze array values too (initialStates, orphanStates), matching how
     // every other error freezes its collections; copy them first so the
@@ -30,7 +26,7 @@ export class GraphValidationError extends FinitaError {
       Object.fromEntries(
         Object.entries(details).map(([key, value]) => [
           key,
-          Array.isArray(value) ? Object.freeze([...value]) : value,
+          Array.isArray(value) ? Object.freeze([...(value as unknown[])]) : value,
         ]),
       ),
     );

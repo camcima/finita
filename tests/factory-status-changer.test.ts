@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from 'vitest';
 import {
   ProcessBuilder,
   Factory,
@@ -6,11 +6,11 @@ import {
   StatefulStateNameDetector,
   StatefulStatusChanger,
   Statemachine,
-} from "../src/index.js";
-import type { StatefulInterface } from "../src/index.js";
+} from '../src/index.js';
+import type { StatefulInterface } from '../src/index.js';
 
 class Order implements StatefulInterface {
-  private state = "a";
+  private state = 'a';
   getCurrentStateName(): string {
     return this.state;
   }
@@ -19,12 +19,12 @@ class Order implements StatefulInterface {
   }
 }
 
-describe("StatefulStatusChanger shared via Factory", () => {
+describe('StatefulStatusChanger shared via Factory', () => {
   it("persists each machine's state to its own subject", async () => {
-    const process = new ProcessBuilder("p")
-      .addState("a", { initial: true })
-      .addState("b")
-      .addTransition("a", "b", { event: "go" })
+    const process = new ProcessBuilder('p')
+      .addState('a', { initial: true })
+      .addState('b')
+      .addTransition('a', 'b', { event: 'go' })
       .build();
 
     const factory = new Factory<Order>(
@@ -36,22 +36,21 @@ describe("StatefulStatusChanger shared via Factory", () => {
 
     const order1 = new Order();
     const order2 = new Order();
-    const sm1 = await factory.createStatemachine(order1);
+    await factory.createStatemachine(order1);
     const sm2 = await factory.createStatemachine(order2);
-    // sm1 is created and registered with the SAME shared observer, but only
+    // The first machine is created and registered with the SAME shared observer, but only
     // sm2 fires — proving the observer writes to the firing machine's subject.
-    void sm1;
-    await sm2.triggerEvent("go");
+    await sm2.triggerEvent('go');
 
-    expect(order2.getCurrentStateName()).toBe("b");
-    expect(order1.getCurrentStateName()).toBe("a"); // unrelated machine untouched
+    expect(order2.getCurrentStateName()).toBe('b');
+    expect(order1.getCurrentStateName()).toBe('a'); // unrelated machine untouched
   });
 
-  it("an explicitly pinned subject wins over frame.subject", async () => {
-    const process = new ProcessBuilder("p")
-      .addState("a", { initial: true })
-      .addState("b")
-      .addTransition("a", "b", { event: "go" })
+  it('an explicitly pinned subject wins over frame.subject', async () => {
+    const process = new ProcessBuilder('p')
+      .addState('a', { initial: true })
+      .addState('b')
+      .addTransition('a', 'b', { event: 'go' })
       .build();
 
     const pinned = new Order();
@@ -59,9 +58,9 @@ describe("StatefulStatusChanger shared via Factory", () => {
     const sm = new Statemachine(driven, process);
     sm.attachAfter(new StatefulStatusChanger(pinned));
 
-    await sm.triggerEvent("go");
+    await sm.triggerEvent('go');
 
-    expect(pinned.getCurrentStateName()).toBe("b"); // pinned subject updated
-    expect(driven.getCurrentStateName()).toBe("a"); // frame.subject ignored
+    expect(pinned.getCurrentStateName()).toBe('b'); // pinned subject updated
+    expect(driven.getCurrentStateName()).toBe('a'); // frame.subject ignored
   });
 });

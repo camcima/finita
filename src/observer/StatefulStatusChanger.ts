@@ -1,7 +1,7 @@
-import type { AfterTransitionObserver } from "../interfaces/AfterTransitionObserverInterface.js";
-import type { TransitionFrame } from "../interfaces/TransitionFrameInterface.js";
-import type { StatefulInterface } from "../interfaces/StatefulInterface.js";
-import type { MaybePromise } from "../MaybePromise.js";
+import type { AfterTransitionObserver } from '../interfaces/AfterTransitionObserverInterface.js';
+import type { TransitionFrame } from '../interfaces/TransitionFrameInterface.js';
+import type { StatefulInterface } from '../interfaces/StatefulInterface.js';
+import type { MaybePromise } from '../MaybePromise.js';
 
 export class StatefulStatusChanger<
   TSubject extends StatefulInterface,
@@ -26,8 +26,6 @@ export class StatefulStatusChanger<
    * `await sm.triggerEvent(...)` resolves.
    */
   notify(frame: TransitionFrame<TSubject>): MaybePromise<void> {
-    return (this.subject ?? frame.subject).setCurrentStateName(
-      frame.toState.getName(),
-    );
+    return (this.subject ?? frame.subject).setCurrentStateName(frame.toState.getName());
   }
 }

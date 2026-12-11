@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from 'vitest';
 import {
   Factory,
   LockAdapterMutex,
@@ -8,18 +8,18 @@ import {
   StatefulStateNameDetector,
   StatefulStatusChanger,
   WrongEventForStateError,
-} from "../src/index.js";
-import type { LockAdapterInterface, StatefulInterface } from "../src/index.js";
+} from '../src/index.js';
+import type { LockAdapterInterface, StatefulInterface } from '../src/index.js';
 
 /**
  * Pins the ownership model documented in docs/mutex.md, "Locks and persisted
  * state": a lock serializes execution but does not refresh a machine's
  * state, so a machine must be built from state loaded inside the lock.
  */
-const process = new ProcessBuilder("order")
-  .addState("pending", { initial: true })
-  .addState("approved")
-  .addTransition("pending", "approved", { event: "approve" })
+const process = new ProcessBuilder('order')
+  .addState('pending', { initial: true })
+  .addState('approved')
+  .addTransition('pending', 'approved', { event: 'approve' })
   .build();
 
 class Order implements StatefulInterface {
@@ -37,7 +37,7 @@ class Order implements StatefulInterface {
 
 /** Stand-in for a database table: loads return fresh copies. */
 class OrderTable {
-  private readonly rows = new Map<string, string>([["o1", "pending"]]);
+  private readonly rows = new Map<string, string>([['o1', 'pending']]);
   load(id: string): Order {
     return new Order(id, this.rows.get(id)!);
   }
@@ -62,8 +62,8 @@ const lockService = (): LockAdapterInterface => {
 
 const tick = () => new Promise((r) => setTimeout(r, 1));
 
-describe("locks and persisted state", () => {
-  it("a lock alone does not stop two machines built from one snapshot", async () => {
+describe('locks and persisted state', () => {
+  it('a lock alone does not stop two machines built from one snapshot', async () => {
     const table = new OrderTable();
     const locks = lockService();
     let effects = 0;
@@ -72,20 +72,24 @@ describe("locks and persisted state", () => {
         initialStateName: order.getCurrentStateName(),
         mutex: new LockAdapterMutex(locks, `order:${order.id}`),
       });
-      sm.attachAfter({ notify: () => void effects++ });
+      sm.attachAfter({
+        notify: () => {
+          effects++;
+        },
+      });
       return sm;
     };
 
     // Both workers load before either runs.
-    const first = build(table.load("o1"));
-    const second = build(table.load("o1"));
-    await first.triggerEvent("approve");
-    await second.triggerEvent("approve");
+    const first = build(table.load('o1'));
+    const second = build(table.load('o1'));
+    await first.triggerEvent('approve');
+    await second.triggerEvent('approve');
 
     expect(effects).toBe(2);
   });
 
-  it("loading inside the lock commits the transition exactly once", async () => {
+  it('loading inside the lock commits the transition exactly once', async () => {
     const table = new OrderTable();
     const locks = lockService();
     let effects = 0;
@@ -95,7 +99,11 @@ describe("locks and persisted state", () => {
       new StatefulStateNameDetector(),
     );
     factory.attachAfterObserver(new StatefulStatusChanger());
-    factory.attachAfterObserver({ notify: () => void effects++ });
+    factory.attachAfterObserver({
+      notify: () => {
+        effects++;
+      },
+    });
 
     const approve = async (id: string): Promise<void> => {
       const resource = `order:${id}`;
@@ -103,21 +111,19 @@ describe("locks and persisted state", () => {
       try {
         const order = table.load(id);
         const sm = await factory.createStatemachine(order);
-        await sm.triggerEvent("approve");
+        await sm.triggerEvent('approve');
         table.save(order);
       } finally {
         await locks.releaseLock(resource);
       }
     };
 
-    const results = await Promise.allSettled([approve("o1"), approve("o1")]);
+    const results = await Promise.allSettled([approve('o1'), approve('o1')]);
 
     expect(effects).toBe(1);
-    expect(table.load("o1").getCurrentStateName()).toBe("approved");
-    const rejected = results.filter((r) => r.status === "rejected");
+    expect(table.load('o1').getCurrentStateName()).toBe('approved');
+    const rejected = results.filter((r) => r.status === 'rejected');
     expect(rejected).toHaveLength(1);
-    expect((rejected[0] as PromiseRejectedResult).reason).toBeInstanceOf(
-      WrongEventForStateError,
-    );
+    expect(rejected[0].reason).toBeInstanceOf(WrongEventForStateError);
   });
 });
