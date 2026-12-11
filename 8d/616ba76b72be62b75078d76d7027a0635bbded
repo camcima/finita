@@ -1,0 +1,45 @@
+.github/dependabot.yml
+  s_3ba5b4e6c24bc7::t_1628232a287f94 15,22,31-40,62,72,78
+.oxfmtrc.json
+  s_3ba5b4e6c24bc7::t_1d3ef875ab05b7 1-8
+.oxlint/standard.json
+  s_3ba5b4e6c24bc7::t_2ea89e7034e198 1-109
+.oxlintrc.json
+  s_3ba5b4e6c24bc7::t_0903c1fe94ea88 1-11
+commitlint.config.mjs
+  s_3ba5b4e6c24bc7::t_1ea1b28bee04d2 2
+lefthook.yml
+  s_3ba5b4e6c24bc7::t_9643225d63d365 4-10
+pnpm-lock.yaml
+  s_3ba5b4e6c24bc7::t_44a55c4301e44e 35-43,562-835,1939-1953,1955-1970,2259-2262,2711,2713-2714,2716-2717,2719-2720,2722-2723,2935-3066,4002,4004-4056,4411-4412
+scripts/lib/workspace.mjs
+  s_3ba5b4e6c24bc7::t_30ee011e38ef92 2,12-14,16,18-19,36,42
+scripts/release-guard.mjs
+  s_3ba5b4e6c24bc7::t_56be649597c3f0 4-7,14-18,22-23,27-29,36,41-43,45-47,49,52,61,63,66,77,79,83,90,92-93,97,100-101,109-111,114-115,123-125,128,130,136,141,148-149,151-153,155-157,167,189,203-205,210-212,219,225-226,234-235,238-239
+scripts/release-notes.mjs
+  s_3ba5b4e6c24bc7::t_4aae9818fa1b99 8,14,16,21,23-26,32,41-43,45-46,50,53-58,66
+scripts/verify-pack.mjs
+  s_3ba5b4e6c24bc7::t_bf0b9bff6b419c 15-19,25,27-30,38,41-42,44-45,47,54,58,63,65,70,80-81,83,85,88-90,102,106,111-114,120-122,126,131,134-139,146-147,149,153,155,163,177,184-190,193-194,198-200,210,212,216,218-221,225,227-230,232,234-237,244-245,247-248
+CONTRIBUTING.md
+  s_3ba5b4e6c24bc7::t_16a9aeb2cbf664 28-29,76,83-91,126-127,130,135
+RELEASING.md
+  s_3ba5b4e6c24bc7::t_151c16b06da903 30-41,45-57
+package.json
+  s_3ba5b4e6c24bc7::t_a16e104bbf71cb 5-28,46-48,54-56,73-75,82-85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8d616ba76b72be62b75078d76d7027a0635bbded",
+  "prompts": {},
+  "sessions": {
+    "s_3ba5b4e6c24bc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "026b10e8-86f9-483c-a437-b1eb201e8c28",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Carlos Cima <camcima@users.noreply.github.com>"
+    }
+  }
+}
