@@ -1,0 +1,16 @@
+README.md
+  h_2468ad78f29ad1 228-229
+probe.yml
+  h_2468ad78f29ad1 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6809abee902ecee4317c4e6a18826b8d62de3621",
+  "prompts": {},
+  "humans": {
+    "h_2468ad78f29ad1": {
+      "author": "Carlos Cima <camcima@users.noreply.github.com>"
+    }
+  }
+}
