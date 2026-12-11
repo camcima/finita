@@ -1,0 +1,21 @@
+.github/workflows/release.yml
+  s_3ba5b4e6c24bc7::t_868f7488f7789d 35-45
+scripts/verify-pack.mjs
+  s_3ba5b4e6c24bc7::t_8b958bec882f7e 3-5,22-24,157-190,213-221,227-238
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ac76b865fcb58ac7e9d7500683f2ae777ce8a37e",
+  "prompts": {},
+  "sessions": {
+    "s_3ba5b4e6c24bc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "026b10e8-86f9-483c-a437-b1eb201e8c28",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Carlos Cima <camcima@users.noreply.github.com>"
+    }
+  }
+}
