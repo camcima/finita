@@ -2,6 +2,30 @@
   "name": "@camcima/finita",
   "version": "5.1.0",
   "description": "A full-featured finite state machine library for TypeScript",
+  "keywords": [
+    "fsm",
+    "process",
+    "state machine",
+    "statemachine",
+    "status"
+  ],
+  "homepage": "https://github.com/camcima/finita",
+  "bugs": {
+    "url": "https://github.com/camcima/finita/issues"
+  },
+  "license": "MIT",
+  "author": "camcima (https://github.com/camcima)",
+  "contributors": [
+    "metabor (https://github.com/metabor)"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/camcima/finita.git"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
   "type": "module",
   "main": "dist/index.cjs",
   "module": "dist/index.js",
@@ -19,18 +43,17 @@
     },
     "./package.json": "./package.json"
   },
-  "files": [
-    "dist",
-    "CHANGELOG.md"
-  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsup",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage --reporter=default --reporter=junit --outputFile=test-report.junit.xml",
     "test:watch": "vitest",
-    "lint": "tsc --noEmit && tsc --project tsconfig.test.json && eslint src/ tests/",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "lint": "tsc --noEmit && tsc --project tsconfig.test.json && oxlint --deny-warnings",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "security:audit": "pnpm audit",
     "security:secrets": "gitleaks detect --no-banner",
     "release": "release-it",
@@ -39,50 +62,25 @@
     "verify:pack": "node scripts/verify-pack.mjs --attw-profile node16",
     "release:tag": "node scripts/release-guard.mjs tag"
   },
-  "keywords": [
-    "statemachine",
-    "state machine",
-    "fsm",
-    "status",
-    "process"
-  ],
-  "author": "camcima (https://github.com/camcima)",
-  "contributors": [
-    "metabor (https://github.com/metabor)"
-  ],
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/camcima/finita.git"
-  },
-  "homepage": "https://github.com/camcima/finita",
-  "bugs": {
-    "url": "https://github.com/camcima/finita/issues"
-  },
-  "license": "MIT",
-  "engines": {
-    "node": ">=22.0.0"
-  },
-  "packageManager": "pnpm@11.29.0",
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
     "@commitlint/cli": "^21.0.2",
     "@commitlint/config-conventional": "^21.0.2",
-    "@eslint/js": "^10.0.1",
     "@release-it/conventional-changelog": "^12.0.0",
     "@types/node": "^26.0.1",
     "@vitest/coverage-v8": "^4.1.12",
-    "eslint": "^10.4.1",
-    "eslint-config-prettier": "^10.1.8",
     "lefthook": "^2.1.9",
-    "prettier": "^3.8.3",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "oxlint-tsgolint": "7.0.2009",
     "publint": "^0.3.25",
     "release-it": "^21.0.2",
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.60.0",
     "vitest": "^4.1.12"
   },
-  "publishConfig": {
-    "access": "public"
-  }
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "packageManager": "pnpm@11.29.0"
 }

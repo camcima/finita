@@ -25,8 +25,8 @@ pnpm install
 ```bash
 pnpm test              # run the tests
 pnpm run test:watch    # watch mode
-pnpm run lint          # type check and ESLint
-pnpm run format        # format with Prettier
+pnpm run lint          # type check, then oxlint
+pnpm run format        # format with oxfmt
 pnpm run format:check  # check formatting without writing
 pnpm run build         # build with tsup (ESM and CJS)
 pnpm run verify:pack   # pack the tarballs and check them as a consumer would
@@ -73,12 +73,21 @@ docs/                      # Component documentation
 
 [Lefthook](https://github.com/evilmartians/lefthook) runs these checks:
 
-- **pre-commit** (in parallel): ESLint and `prettier --check` on staged files, plus
+- **pre-commit** (in parallel): `oxlint --deny-warnings` and `oxfmt --check` on staged files, plus
   `gitleaks git --pre-commit --staged --redact` when [gitleaks](https://github.com/gitleaks/gitleaks) is installed
 - **commit-msg**: commitlint validates the message against Conventional Commits
 - **pre-push**: gitleaks over the commits being pushed (`@{u}..HEAD`), when installed
 
 Install gitleaks if you can; CI scanning does not replace catching a secret before it is pushed.
+
+## Lint and format
+
+[oxlint](https://oxc.rs/docs/guide/usage/linter) lints with the shared rule set in
+`.oxlint/standard.json`, including type-aware rules, and
+[oxfmt](https://oxc.rs/docs/guide/usage/formatter) formats in the shared style from
+`.oxfmtrc.json`. Both files are copied from the camcima library standard, so change neither here.
+Repo-specific lint settings go in `.oxlintrc.json`: turn a rule off only as narrowly as possible,
+with the reason in a comment. Format ignores go in `.prettierignore`.
 
 ## Conventional Commits
 
@@ -114,18 +123,16 @@ When testing async behavior:
 
 ```typescript
 // Async operations that should succeed
-await sm.triggerEvent("approve");
-expect(sm.getCurrentState().getName()).toBe("approved");
+await sm.triggerEvent('approve');
+expect(sm.getCurrentState().getName()).toBe('approved');
 
 // Async operations that should throw
-await expect(sm.triggerEvent("invalid")).rejects.toThrow(
-  WrongEventForStateError,
-);
+await expect(sm.triggerEvent('invalid')).rejects.toThrow(WrongEventForStateError);
 ```
 
 ## Code Style
 
-- Code is formatted with [Prettier](https://prettier.io/) (default config) and linted with [ESLint](https://eslint.org/) + [typescript-eslint](https://typescript-eslint.io/)
+- Code is formatted with [oxfmt](https://oxc.rs/docs/guide/usage/formatter) and linted with [oxlint](https://oxc.rs/docs/guide/usage/linter), including type-aware rules (see Lint and format)
 - Use TypeScript strict mode
 - Prefer `readonly` for constructor-assigned fields
 - Use explicit return types on public methods
