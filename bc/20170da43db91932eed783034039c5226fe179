@@ -1,0 +1,25 @@
+.oxlint/standard.json
+  s_3ba5b4e6c24bc7::t_29695a3ae2d5a1 12-13,15,31-33,67-73,115-124
+.oxlintrc.json
+  s_3ba5b4e6c24bc7::t_ef231ff9025a34 9
+scripts/release-guard.mjs
+  s_3ba5b4e6c24bc7::t_ade2eb1364447a 130
+tsconfig.build.json
+  s_3ba5b4e6c24bc7::t_24de6640889dcd 2,5,10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bc20170da43db91932eed783034039c5226fe179",
+  "prompts": {},
+  "sessions": {
+    "s_3ba5b4e6c24bc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "026b10e8-86f9-483c-a437-b1eb201e8c28",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Carlos Cima <camcima@users.noreply.github.com>"
+    }
+  }
+}
