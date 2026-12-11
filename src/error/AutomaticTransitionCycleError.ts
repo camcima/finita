@@ -1,8 +1,8 @@
-import { FinitaError } from "./FinitaError.js";
-import { formatName } from "../util/index.js";
+import { FinitaError } from './FinitaError.js';
+import { formatName } from '../util/index.js';
 
 export class AutomaticTransitionCycleError extends FinitaError {
-  readonly code = "automaticTransitionCycle";
+  readonly code = 'automaticTransitionCycle';
   readonly stateName: string;
   readonly hopLimit: number;
 
@@ -13,7 +13,7 @@ export class AutomaticTransitionCycleError extends FinitaError {
         `Raise maxAutomaticHops if the loop is legitimate and bounded. ` +
         `Transitions committed before this error are NOT rolled back.`,
     );
-    this.name = "AutomaticTransitionCycleError";
+    this.name = 'AutomaticTransitionCycleError';
     this.stateName = stateName;
     this.hopLimit = hopLimit;
   }

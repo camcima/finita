@@ -48,20 +48,15 @@ Thrown when `triggerEvent()` is called with an event name that doesn't exist on 
 ### Example
 
 ```typescript
-import { WrongEventForStateError } from "@camcima/finita";
+import { WrongEventForStateError } from '@camcima/finita';
 
 try {
-  await statemachine.triggerEvent("nonexistent");
+  await statemachine.triggerEvent('nonexistent');
 } catch (error) {
   if (error instanceof WrongEventForStateError) {
-    console.log(
-      `State "${error.stateName}" doesn't support "${error.eventName}"`,
-    );
+    console.log(`State "${error.stateName}" doesn't support "${error.eventName}"`);
     // Show available events:
-    console.log(
-      "Available events:",
-      statemachine.getCurrentState().getEventNames(),
-    );
+    console.log('Available events:', statemachine.getCurrentState().getEventNames());
   }
 }
 ```
@@ -71,10 +66,10 @@ try {
 This error is thrown by `Statemachine.dispatchEvent()` when the current state does not have the requested event. Check `state.hasEvent(name)` before triggering to avoid this error:
 
 ```typescript
-if (statemachine.getCurrentState().hasEvent("approve")) {
-  await statemachine.triggerEvent("approve");
+if (statemachine.getCurrentState().hasEvent('approve')) {
+  await statemachine.triggerEvent('approve');
 } else {
-  console.log("Cannot approve from this state");
+  console.log('Cannot approve from this state');
 }
 ```
 
@@ -95,13 +90,13 @@ Thrown when the state machine cannot acquire its lock before processing an event
 ### Example
 
 ```typescript
-import { LockCanNotBeAcquiredError } from "@camcima/finita";
+import { LockCanNotBeAcquiredError } from '@camcima/finita';
 
 try {
-  await statemachine.triggerEvent("process");
+  await statemachine.triggerEvent('process');
 } catch (error) {
   if (error instanceof LockCanNotBeAcquiredError) {
-    console.log("State machine is locked -- another operation is in progress");
+    console.log('State machine is locked -- another operation is in progress');
     // Retry later or queue the event
   }
 }
@@ -147,7 +142,7 @@ Both diagnostic hooks, `onReleaseError` and `onChainedOperationError`, may be as
 ```typescript
 const sm = new Statemachine(order, process, {
   mutex,
-  onReleaseError: (error) => logger.error("lock release failed", { error }),
+  onReleaseError: (error) => logger.error('lock release failed', { error }),
 });
 ```
 
@@ -189,12 +184,10 @@ Thrown by `ProcessBuilder.addState()` when a state with the same name has alread
 ### Example
 
 ```typescript
-import { DuplicateStateError, ProcessBuilder } from "@camcima/finita";
+import { DuplicateStateError, ProcessBuilder } from '@camcima/finita';
 
 try {
-  new ProcessBuilder("example")
-    .addState("open", { initial: true })
-    .addState("open"); // Duplicate name — throws
+  new ProcessBuilder('example').addState('open', { initial: true }).addState('open'); // Duplicate name — throws
 } catch (error) {
   if (error instanceof DuplicateStateError) {
     console.log(`Duplicate state: "${error.stateName}"`);
@@ -241,12 +234,12 @@ Thrown when `ProcessBuilder.build()` is called more than once on the same builde
 ### Example
 
 ```typescript
-import { ProcessBuilder, ProcessFinalizedError } from "@camcima/finita";
+import { ProcessBuilder, ProcessFinalizedError } from '@camcima/finita';
 
-const builder = new ProcessBuilder("workflow")
-  .addState("start", { initial: true })
-  .addState("end")
-  .addTransition("start", "end", { event: "finish" });
+const builder = new ProcessBuilder('workflow')
+  .addState('start', { initial: true })
+  .addState('end')
+  .addTransition('start', 'end', { event: 'finish' });
 
 const process = builder.build(); // OK
 
@@ -292,12 +285,12 @@ Thrown by `ProcessBuilder.build()` when the declared graph has a structural prob
 ### Example
 
 ```typescript
-import { ProcessBuilder, GraphValidationError } from "@camcima/finita";
+import { ProcessBuilder, GraphValidationError } from '@camcima/finita';
 
 try {
-  new ProcessBuilder("bad")
-    .addState("start", { initial: true })
-    .addTransition("start", "nonexistent", { event: "go" }) // unknown target
+  new ProcessBuilder('bad')
+    .addState('start', { initial: true })
+    .addTransition('start', 'nonexistent', { event: 'go' }) // unknown target
     .build();
 } catch (error) {
   if (error instanceof GraphValidationError) {
@@ -338,21 +331,17 @@ interface DuplicateTransitionConflict {
 ### Example
 
 ```typescript
-import {
-  ProcessBuilder,
-  DuplicateTransitionError,
-  CallbackCondition,
-} from "@camcima/finita";
+import { ProcessBuilder, DuplicateTransitionError, CallbackCondition } from '@camcima/finita';
 
-const c1 = new CallbackCondition("conditionA", () => true);
-const c2 = new CallbackCondition("conditionB", () => false);
+const c1 = new CallbackCondition('conditionA', () => true);
+const c2 = new CallbackCondition('conditionB', () => false);
 
 try {
-  new ProcessBuilder("conflict")
-    .addState("draft", { initial: true })
-    .addState("submitted")
-    .addTransition("draft", "submitted", { event: "submit", condition: c1 })
-    .addTransition("draft", "submitted", { event: "submit", condition: c2 }) // conflict!
+  new ProcessBuilder('conflict')
+    .addState('draft', { initial: true })
+    .addState('submitted')
+    .addTransition('draft', 'submitted', { event: 'submit', condition: c1 })
+    .addTransition('draft', 'submitted', { event: 'submit', condition: c2 }) // conflict!
     .build();
 } catch (error) {
   if (error instanceof DuplicateTransitionError) {
@@ -393,16 +382,16 @@ copy, so switch on `err.code` instead, as below.
 ### Example
 
 ```typescript
-import { isFinitaError } from "@camcima/finita";
+import { isFinitaError } from '@camcima/finita';
 
 try {
-  await statemachine.triggerEvent("go");
+  await statemachine.triggerEvent('go');
 } catch (err) {
   if (isFinitaError(err)) {
     switch (err.code) {
-      case "wrongEventForState":
+      case 'wrongEventForState':
         /* ... */ break;
-      case "automaticTransitionCycle":
+      case 'automaticTransitionCycle':
         /* ... */ break;
       default: /* ... */
     }
@@ -512,7 +501,7 @@ interface AmbiguousTransitionCandidate {
 
 ```typescript
 try {
-  await sm.triggerEvent("submit");
+  await sm.triggerEvent('submit');
 } catch (error) {
   if (error instanceof AmbiguousTransitionError) {
     // e.g. ['approved', 'rejected'] — both guards passed

@@ -1,16 +1,13 @@
-import type { ConditionInterface } from "../interfaces/ConditionInterface.js";
-import type { LastStateHasChangedDateInterface } from "../interfaces/LastStateHasChangedDateInterface.js";
-import { InvalidSubjectError } from "../error/InvalidSubjectError.js";
+import type { ConditionInterface } from '../interfaces/ConditionInterface.js';
+import type { LastStateHasChangedDateInterface } from '../interfaces/LastStateHasChangedDateInterface.js';
+import { InvalidSubjectError } from '../error/InvalidSubjectError.js';
 
-function isLastStateHasChangedDate(
-  obj: unknown,
-): obj is LastStateHasChangedDateInterface {
+function isLastStateHasChangedDate(obj: unknown): obj is LastStateHasChangedDateInterface {
   return (
-    typeof obj === "object" &&
+    typeof obj === 'object' &&
     obj !== null &&
-    "getLastStateHasChangedDate" in obj &&
-    typeof (obj as LastStateHasChangedDateInterface)
-      .getLastStateHasChangedDate === "function"
+    'getLastStateHasChangedDate' in obj &&
+    typeof (obj as LastStateHasChangedDateInterface).getLastStateHasChangedDate === 'function'
   );
 }
 
@@ -34,42 +31,37 @@ export class Timeout implements ConditionInterface {
     return `Timeout: ${this.label}`;
   }
 
-  protected getLastStateHasChangedDate(
-    subject: unknown,
-    _context: Map<string, unknown>,
-  ): Date {
+  protected getLastStateHasChangedDate(subject: unknown, _context: Map<string, unknown>): Date {
     if (isLastStateHasChangedDate(subject)) {
       const date: unknown = subject.getLastStateHasChangedDate();
       // An Invalid Date would make the guard silently never pass; a number
       // or string would throw a bare TypeError from getTime().
       if (!(date instanceof Date) || !Number.isFinite(date.getTime())) {
         throw new InvalidSubjectError(
-          "LastStateHasChangedDateInterface",
+          'LastStateHasChangedDateInterface',
           [],
           // Describe the value by kind only: String() can throw (a
           // null-prototype object) and would copy subject data or function
           // source into the message.
           `getLastStateHasChangedDate() must return a valid Date; got ${
             date instanceof Date
-              ? "an Invalid Date"
+              ? 'an Invalid Date'
               : date === null
-                ? "null"
+                ? 'null'
                 : `a value of type ${typeof date}`
           }`,
         );
       }
       return date;
     }
-    throw new InvalidSubjectError("LastStateHasChangedDateInterface", [
-      "getLastStateHasChangedDate",
+    throw new InvalidSubjectError('LastStateHasChangedDateInterface', [
+      'getLastStateHasChangedDate',
     ]);
   }
 
   checkCondition(subject: unknown, context: Map<string, unknown>): boolean {
     return (
-      this.getLastStateHasChangedDate(subject, context).getTime() +
-        this.timeoutMs <=
-      Date.now()
+      this.getLastStateHasChangedDate(subject, context).getTime() + this.timeoutMs <= Date.now()
     );
   }
 }

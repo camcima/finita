@@ -1,5 +1,5 @@
-import type { TransitionInterface } from "../interfaces/TransitionInterface.js";
-import type { EventInterface } from "../interfaces/EventInterface.js";
+import type { TransitionInterface } from '../interfaces/TransitionInterface.js';
+import type { EventInterface } from '../interfaces/EventInterface.js';
 
 export class ActiveTransitionFilter {
   static async filter<TSubject = unknown>(

@@ -1,4 +1,4 @@
-import type { MaybePromise } from "../MaybePromise.js";
+import type { MaybePromise } from '../MaybePromise.js';
 
 /**
  * An event observer — a command attached to a state's event with
@@ -19,10 +19,7 @@ export interface Observer {
    * Statemachine events, [subject, context]. Passed per-call so shared
    * Event instances carry no per-invocation state.
    */
-  update(
-    subject: ObservableSubject,
-    args?: readonly unknown[],
-  ): MaybePromise<void>;
+  update(subject: ObservableSubject, args?: readonly unknown[]): MaybePromise<void>;
 }
 
 export interface ObservableSubject {

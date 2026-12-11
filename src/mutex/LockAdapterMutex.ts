@@ -1,5 +1,5 @@
-import type { MutexInterface } from "../interfaces/MutexInterface.js";
-import type { LockAdapterInterface } from "../interfaces/LockAdapterInterface.js";
+import type { MutexInterface } from '../interfaces/MutexInterface.js';
+import type { LockAdapterInterface } from '../interfaces/LockAdapterInterface.js';
 
 export class LockAdapterMutex implements MutexInterface {
   private readonly lockAdapter: LockAdapterInterface;
@@ -40,9 +40,7 @@ export class LockAdapterMutex implements MutexInterface {
         // Normalize at the trust boundary: adapters often return a client's
         // raw reply (Redis SET NX gives "OK" or null), and storing that
         // would hand the engine a non-boolean isAcquired().
-        this.acquired = Boolean(
-          await this.lockAdapter.acquireLock(this.resourceName),
-        );
+        this.acquired = Boolean(await this.lockAdapter.acquireLock(this.resourceName));
         return this.acquired;
       })();
       this.pendingAcquire = attempt;
@@ -78,9 +76,7 @@ export class LockAdapterMutex implements MutexInterface {
       return false;
     }
     const attempt = (async () => {
-      const result = Boolean(
-        await this.lockAdapter.releaseLock(this.resourceName),
-      );
+      const result = Boolean(await this.lockAdapter.releaseLock(this.resourceName));
       if (result) {
         this.acquired = false;
       }

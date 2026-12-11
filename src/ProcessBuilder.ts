@@ -1,15 +1,15 @@
-import type { StateInterface } from "./interfaces/StateInterface.js";
-import type { TransitionInterface } from "./interfaces/TransitionInterface.js";
-import type { ConditionInterface } from "./interfaces/ConditionInterface.js";
-import { INTERNAL_CONSTRUCTION_KEY } from "./internal/InternalConstruction.js";
-import { Process } from "./Process.js";
-import { State } from "./State.js";
-import { Transition } from "./Transition.js";
-import { DuplicateStateError } from "./error/DuplicateStateError.js";
-import { ProcessFinalizedError } from "./error/ProcessFinalizedError.js";
-import { GraphValidationError } from "./error/GraphValidationError.js";
-import { DuplicateTransitionError } from "./error/DuplicateTransitionError.js";
-import { formatName } from "./util/index.js";
+import type { StateInterface } from './interfaces/StateInterface.js';
+import type { TransitionInterface } from './interfaces/TransitionInterface.js';
+import type { ConditionInterface } from './interfaces/ConditionInterface.js';
+import { INTERNAL_CONSTRUCTION_KEY } from './internal/InternalConstruction.js';
+import { Process } from './Process.js';
+import { State } from './State.js';
+import { Transition } from './Transition.js';
+import { DuplicateStateError } from './error/DuplicateStateError.js';
+import { ProcessFinalizedError } from './error/ProcessFinalizedError.js';
+import { GraphValidationError } from './error/GraphValidationError.js';
+import { DuplicateTransitionError } from './error/DuplicateTransitionError.js';
+import { formatName } from './util/index.js';
 
 interface StateSpec {
   name: string;
@@ -65,14 +65,9 @@ export class ProcessBuilder<TSubject = unknown> {
     if (this.stateSpecs.has(name)) {
       throw new DuplicateStateError(name);
     }
-    this.validateName(
-      "invalidStateName",
-      name,
-      `addState(${formatName(name)})`,
-      {
-        stateName: name,
-      },
-    );
+    this.validateName('invalidStateName', name, `addState(${formatName(name)})`, {
+      stateName: name,
+    });
     this.stateSpecs.set(name, {
       name,
       initial: options.initial === true,
@@ -92,7 +87,7 @@ export class ProcessBuilder<TSubject = unknown> {
     let eventName: string | null = null;
     if (options.event !== undefined) {
       this.validateName(
-        "invalidEventName",
+        'invalidEventName',
         options.event,
         `addTransition called with an invalid event name from ${formatName(fromState)} to ${formatName(toState)}`,
         { fromState, toState, eventName: options.event },
@@ -102,7 +97,7 @@ export class ProcessBuilder<TSubject = unknown> {
     if (options.condition) {
       const conditionName = options.condition.getName();
       this.validateName(
-        "invalidConditionName",
+        'invalidConditionName',
         conditionName,
         `addTransition called with an invalid condition name from ${formatName(fromState)} to ${formatName(toState)}`,
         { fromState, toState, conditionName },
@@ -111,7 +106,7 @@ export class ProcessBuilder<TSubject = unknown> {
     const weight = options.weight ?? 1;
     if (!Number.isFinite(weight)) {
       throw new GraphValidationError(
-        "invalidTransitionWeight",
+        'invalidTransitionWeight',
         `addTransition from ${formatName(fromState)} to ${formatName(toState)}: weight must be a finite number; got ${String(weight)}`,
         { fromState, toState, eventName, weight },
       );
@@ -166,12 +161,12 @@ export class ProcessBuilder<TSubject = unknown> {
    * where a line break can forge content and a NUL can truncate it.
    */
   private validateName(
-    code: "invalidStateName" | "invalidEventName" | "invalidConditionName",
+    code: 'invalidStateName' | 'invalidEventName' | 'invalidConditionName',
     raw: string,
     description: string,
     details: Record<string, unknown>,
   ): void {
-    if (raw.trim() === "" || raw !== raw.trim()) {
+    if (raw.trim() === '' || raw !== raw.trim()) {
       throw new GraphValidationError(
         code,
         `${description}: name ${formatName(raw)} is empty or whitespace-padded`,
@@ -180,11 +175,7 @@ export class ProcessBuilder<TSubject = unknown> {
     }
     const control = CONTROL_CHARACTER.exec(raw);
     if (control) {
-      const codePoint = control[0]
-        .charCodeAt(0)
-        .toString(16)
-        .toUpperCase()
-        .padStart(4, "0");
+      const codePoint = control[0].charCodeAt(0).toString(16).toUpperCase().padStart(4, '0');
       throw new GraphValidationError(
         code,
         `${description}: name ${formatName(raw)} contains a control character or line break (U+${codePoint})`,
@@ -194,20 +185,18 @@ export class ProcessBuilder<TSubject = unknown> {
   }
 
   private validateInitialState(): void {
-    const initials = Array.from(this.stateSpecs.values()).filter(
-      (s) => s.initial,
-    );
+    const initials = Array.from(this.stateSpecs.values()).filter((s) => s.initial);
     if (initials.length === 0) {
       throw new GraphValidationError(
-        "missingInitialState",
+        'missingInitialState',
         `Process ${formatName(this.processName)} has no state declared with { initial: true }`,
         { processName: this.processName },
       );
     }
     if (initials.length > 1) {
       throw new GraphValidationError(
-        "multipleInitialStates",
-        `Process ${formatName(this.processName)} declares multiple initial states: ${initials.map((s) => formatName(s.name)).join(", ")}`,
+        'multipleInitialStates',
+        `Process ${formatName(this.processName)} declares multiple initial states: ${initials.map((s) => formatName(s.name)).join(', ')}`,
         {
           processName: this.processName,
           initialStates: initials.map((s) => s.name),
@@ -224,7 +213,7 @@ export class ProcessBuilder<TSubject = unknown> {
     for (const t of this.transitionSpecs) {
       if (!this.stateSpecs.has(t.fromState)) {
         throw new GraphValidationError(
-          "unknownSource",
+          'unknownSource',
           `Transition source state ${formatName(t.fromState)} was not declared with addState`,
           {
             fromState: t.fromState,
@@ -235,7 +224,7 @@ export class ProcessBuilder<TSubject = unknown> {
       }
       if (!this.stateSpecs.has(t.toState)) {
         throw new GraphValidationError(
-          "unknownTarget",
+          'unknownTarget',
           `Transition target state ${formatName(t.toState)} was not declared with addState`,
           {
             fromState: t.fromState,
@@ -278,9 +267,7 @@ export class ProcessBuilder<TSubject = unknown> {
           fromState: t.fromState,
           toState: t.toState,
           eventName: t.eventName,
-          existingConditionName: existing.condition
-            ? existing.condition.getName()
-            : null,
+          existingConditionName: existing.condition ? existing.condition.getName() : null,
           newConditionName: t.condition ? t.condition.getName() : null,
           existingWeight: existing.weight,
           newWeight: t.weight,
@@ -301,9 +288,7 @@ export class ProcessBuilder<TSubject = unknown> {
       }
       bucket.add(t.eventName);
     }
-    return new Map(
-      Array.from(out.entries()).map(([k, v]) => [k, Array.from(v)]),
-    );
+    return new Map(Array.from(out.entries()).map(([k, v]) => [k, Array.from(v)]));
   }
 
   /**
@@ -316,9 +301,7 @@ export class ProcessBuilder<TSubject = unknown> {
    * identity holds by construction for any graph topology (acyclic, cyclic,
    * self-loop).
    */
-  private buildAllStates(
-    eventNamesByState: Map<string, string[]>,
-  ): Map<string, StateInterface> {
+  private buildAllStates(eventNamesByState: Map<string, string[]>): Map<string, StateInterface> {
     const built = new Map<string, StateInterface>();
 
     // Phase 1: create all States with no transitions.
@@ -338,10 +321,7 @@ export class ProcessBuilder<TSubject = unknown> {
     // validateNoConflictingDuplicates already guaranteed that specs sharing
     // the identity key are exact duplicates, so a plain key dedup suffices.
     const dedupSeen = new Set<string>();
-    const transitionsByState = new Map<
-      string,
-      TransitionInterface<TSubject>[]
-    >();
+    const transitionsByState = new Map<string, TransitionInterface<TSubject>[]>();
     for (const spec of this.stateSpecs.values()) {
       transitionsByState.set(spec.name, []);
     }
@@ -361,19 +341,13 @@ export class ProcessBuilder<TSubject = unknown> {
     }
 
     for (const [name, transitions] of transitionsByState) {
-      (built.get(name) as State)._initTransitions(
-        INTERNAL_CONSTRUCTION_KEY,
-        transitions,
-      );
+      (built.get(name) as State)._initTransitions(INTERNAL_CONSTRUCTION_KEY, transitions);
     }
 
     return built;
   }
 
-  private validateOrphans(
-    states: Map<string, StateInterface>,
-    initialName: string,
-  ): void {
+  private validateOrphans(states: Map<string, StateInterface>, initialName: string): void {
     const reachable = new Set<string>();
     const queue: string[] = [initialName];
     while (queue.length > 0) {
@@ -391,8 +365,8 @@ export class ProcessBuilder<TSubject = unknown> {
     }
     if (orphans.length > 0) {
       throw new GraphValidationError(
-        "orphanState",
-        `Process ${formatName(this.processName)} has unreachable states: ${orphans.map((n) => formatName(n)).join(", ")}`,
+        'orphanState',
+        `Process ${formatName(this.processName)} has unreachable states: ${orphans.map((n) => formatName(n)).join(', ')}`,
         { processName: this.processName, orphanStates: orphans },
       );
     }

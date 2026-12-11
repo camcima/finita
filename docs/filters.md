@@ -45,9 +45,9 @@ static async filter(
 ### Example
 
 ```typescript
-import { ActiveTransitionFilter, Event } from "@camcima/finita";
+import { ActiveTransitionFilter, Event } from '@camcima/finita';
 
-const event = new Event("approve");
+const event = new Event('approve');
 const activeTransitions = await ActiveTransitionFilter.filter(
   state.getTransitions(),
   subject,
@@ -86,12 +86,10 @@ static *filter(
 ### Example
 
 ```typescript
-import { FilterStateByEvent } from "@camcima/finita";
+import { FilterStateByEvent } from '@camcima/finita';
 
 // Find all states that accept the 'approve' event
-const approvableStates = Array.from(
-  FilterStateByEvent.filter(process.getStates(), "approve"),
-);
+const approvableStates = Array.from(FilterStateByEvent.filter(process.getStates(), 'approve'));
 
 for (const state of approvableStates) {
   console.log(`${state.getName()} accepts 'approve'`);
@@ -127,12 +125,10 @@ static *filter(
 ### Example
 
 ```typescript
-import { FilterStateByTransition } from "@camcima/finita";
+import { FilterStateByTransition } from '@camcima/finita';
 
 // Find states with automatic transitions
-const autoStates = Array.from(
-  FilterStateByTransition.filter(process.getStates()),
-);
+const autoStates = Array.from(FilterStateByTransition.filter(process.getStates()));
 
 for (const state of autoStates) {
   console.log(`${state.getName()} has automatic transitions`);
@@ -168,12 +164,10 @@ static *filter(
 ### Example
 
 ```typescript
-import { FilterStateByFinalState } from "@camcima/finita";
+import { FilterStateByFinalState } from '@camcima/finita';
 
 // Find all terminal states
-const finalStates = Array.from(
-  FilterStateByFinalState.filter(process.getStates()),
-);
+const finalStates = Array.from(FilterStateByFinalState.filter(process.getStates()));
 
 for (const state of finalStates) {
   console.log(`${state.getName()} is a final state`);
@@ -211,17 +205,15 @@ static *filter(
 ### Example
 
 ```typescript
-import { FilterTransitionByEvent } from "@camcima/finita";
+import { FilterTransitionByEvent } from '@camcima/finita';
 
 // Find all transitions triggered by 'approve'
 for (const state of process.getStates()) {
   const approveTransitions = Array.from(
-    FilterTransitionByEvent.filter(state.getTransitions(), "approve"),
+    FilterTransitionByEvent.filter(state.getTransitions(), 'approve'),
   );
   for (const t of approveTransitions) {
-    console.log(
-      `${state.getName()} --approve--> ${t.getTargetState().getName()}`,
-    );
+    console.log(`${state.getName()} --approve--> ${t.getTargetState().getName()}`);
   }
 }
 ```
@@ -233,11 +225,9 @@ for (const state of process.getStates()) {
 Since all filters return iterables, they can be chained:
 
 ```typescript
-import { FilterStateByEvent, FilterStateByTransition } from "@camcima/finita";
+import { FilterStateByEvent, FilterStateByTransition } from '@camcima/finita';
 
 // States that have the 'process' event AND have automatic transitions
-const eventStates = FilterStateByEvent.filter(process.getStates(), "process");
-const autoAndEventStates = Array.from(
-  FilterStateByTransition.filter(eventStates),
-);
+const eventStates = FilterStateByEvent.filter(process.getStates(), 'process');
+const autoAndEventStates = Array.from(FilterStateByTransition.filter(eventStates));
 ```

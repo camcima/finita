@@ -1,5 +1,5 @@
-import type { MaybePromise } from "../MaybePromise.js";
-import type { TransitionFrame } from "./TransitionFrameInterface.js";
+import type { MaybePromise } from '../MaybePromise.js';
+import type { TransitionFrame } from './TransitionFrameInterface.js';
 
 /** Options for EnqueueContext.enqueue(). */
 export interface EnqueueOptions {
@@ -68,8 +68,5 @@ export interface EnqueueContext {
  * one observer threw, or with a standard AggregateError if multiple did.
  */
 export interface AfterTransitionObserver<TSubject = unknown> {
-  notify(
-    frame: TransitionFrame<TSubject>,
-    ctx: EnqueueContext,
-  ): MaybePromise<void>;
+  notify(frame: TransitionFrame<TSubject>, ctx: EnqueueContext): MaybePromise<void>;
 }

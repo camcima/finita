@@ -11,23 +11,23 @@ The safest verification path is running your existing test suite against v3; man
 **Before (v2):**
 
 ```ts
-import { State, Transition, Process } from "@camcima/finita";
+import { State, Transition, Process } from '@camcima/finita';
 
-const draft = new State("draft");
-const submitted = new State("submitted");
-draft.addTransition(new Transition(submitted, "submit"));
-const process = new Process("orderFulfillment", draft);
+const draft = new State('draft');
+const submitted = new State('submitted');
+draft.addTransition(new Transition(submitted, 'submit'));
+const process = new Process('orderFulfillment', draft);
 ```
 
 **After (v3):**
 
 ```ts
-import { ProcessBuilder } from "@camcima/finita";
+import { ProcessBuilder } from '@camcima/finita';
 
-const process = new ProcessBuilder("orderFulfillment")
-  .addState("draft", { initial: true })
-  .addState("submitted")
-  .addTransition("draft", "submitted", { event: "submit" })
+const process = new ProcessBuilder('orderFulfillment')
+  .addState('draft', { initial: true })
+  .addState('submitted')
+  .addTransition('draft', 'submitted', { event: 'submit' })
   .build();
 ```
 
@@ -40,20 +40,14 @@ The builder validates the graph at `build()` time; missing initial states, unkno
 **Before (v2):**
 
 ```ts
-const sm = new Statemachine(
-  subject,
-  process,
-  "draft",
-  new OneOrNoneActiveTransition(),
-  mutex,
-);
+const sm = new Statemachine(subject, process, 'draft', new OneOrNoneActiveTransition(), mutex);
 ```
 
 **After (v3):**
 
 ```ts
 const sm = new Statemachine(subject, process, {
-  initialStateName: "draft",
+  initialStateName: 'draft',
   transitionSelector: new OneOrNoneActiveTransition(),
   mutex,
 });
@@ -77,13 +71,11 @@ import type {
   TransitionFrame,
   ProposedTransitionFrame,
   EnqueueContext,
-} from "@camcima/finita";
+} from '@camcima/finita';
 
 class Auditor implements AfterTransitionObserver {
   notify(frame: TransitionFrame, ctx: EnqueueContext): void {
-    console.log(
-      `Transition from ${frame.fromState.getName()} to ${frame.toState.getName()}`,
-    );
+    console.log(`Transition from ${frame.fromState.getName()} to ${frame.toState.getName()}`);
   }
 }
 
@@ -115,9 +107,9 @@ Because the chained event runs as a **separate top-level operation**, it has not
 To wait for the queue to fully drain, yield once:
 
 ```ts
-await sm.triggerEvent("go");
+await sm.triggerEvent('go');
 await new Promise((r) => setTimeout(r, 0)); // allow the OnEnter chain to drain
-expect(sm.getCurrentState().getName()).toBe("c"); // chained target
+expect(sm.getCurrentState().getName()).toBe('c'); // chained target
 ```
 
 This pattern is what the regression test suite uses. A future release may add an explicit `sm.waitIdle()` API.
@@ -136,13 +128,13 @@ In v3, `runOperation` now consults `mutex.isAcquired()` first. If the mutex is a
 
 ```typescript
 const sm = new Statemachine(subject, process, {
-  mutex: new LockAdapterMutex(adapter, "resource"),
+  mutex: new LockAdapterMutex(adapter, 'resource'),
   autoreleaseLock: false,
 });
 
 await sm.acquireLock(); // acquired exactly once
-await sm.triggerEvent("go"); // runs under the existing lock; no reacquire
-await sm.triggerEvent("next"); // also runs under the existing lock
+await sm.triggerEvent('go'); // runs under the existing lock; no reacquire
+await sm.triggerEvent('next'); // also runs under the existing lock
 await sm.releaseLock(); // released exactly once
 ```
 
@@ -203,16 +195,16 @@ All library errors now extend an abstract `FinitaError` base that carries a
 `Error` message can switch to a typed `instanceof` check or a `code` switch:
 
 ```ts
-import { FinitaError } from "@camcima/finita";
+import { FinitaError } from '@camcima/finita';
 
 try {
-  await sm.triggerEvent("go");
+  await sm.triggerEvent('go');
 } catch (err) {
   if (err instanceof FinitaError) {
     switch (err.code) {
-      case "wrongEventForState":
+      case 'wrongEventForState':
         /* ... */ break;
-      case "automaticTransitionCycle":
+      case 'automaticTransitionCycle':
         /* ... */ break;
       default: /* ... */
     }

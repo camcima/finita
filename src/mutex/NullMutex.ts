@@ -1,4 +1,4 @@
-import type { MutexInterface } from "../interfaces/MutexInterface.js";
+import type { MutexInterface } from '../interfaces/MutexInterface.js';
 
 export class NullMutex implements MutexInterface {
   private acquired = false;

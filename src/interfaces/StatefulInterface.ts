@@ -1,4 +1,4 @@
-import type { MaybePromise } from "../MaybePromise.js";
+import type { MaybePromise } from '../MaybePromise.js';
 
 export interface StatefulInterface {
   getCurrentStateName(): string;

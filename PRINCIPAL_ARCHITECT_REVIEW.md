@@ -60,7 +60,7 @@ let calls = 0;
 const mutex = new LockAdapterMutex(
   {
     acquireLock() {
-      if (++calls === 1) throw new Error("transient");
+      if (++calls === 1) throw new Error('transient');
       return true;
     },
     releaseLock() {
@@ -70,7 +70,7 @@ const mutex = new LockAdapterMutex(
       return false;
     },
   },
-  "resource",
+  'resource',
 );
 
 await mutex.acquireLock().catch(() => {});
@@ -95,18 +95,16 @@ A later child that immediately calls and awaits the same machine can therefore d
 ```javascript
 let sm;
 const condition = new AndComposite(new Tautology()).addAnd(
-  new CallbackCondition("reenter", () =>
-    sm.checkTransitions().then(() => true),
-  ),
+  new CallbackCondition('reenter', () => sm.checkTransitions().then(() => true)),
 );
 
-const process = new ProcessBuilder("composite")
-  .addState("a", { initial: true })
-  .addState("b")
-  .addTransition("a", "b", { event: "go", condition })
+const process = new ProcessBuilder('composite')
+  .addState('a', { initial: true })
+  .addState('b')
+  .addTransition('a', 'b', { event: 'go', condition })
   .build();
 sm = new Statemachine({}, process);
-await sm.triggerEvent("go"); // Never settles
+await sm.triggerEvent('go'); // Never settles
 ```
 
 The executed probe confirmed entry into the second child and observed neither completion nor rejection within 100 ms. The wait cycle is structural: the running operation awaits a callback that awaits a queued operation behind itself. A later `OrComposite` child has the same exposure when earlier children return false.
@@ -130,20 +128,17 @@ interface Order {
   total: number;
 }
 
-const process = new ProcessBuilder<Order>("typed")
-  .addState("a", { initial: true })
-  .addState("b")
-  .addTransition("a", "b", {
-    event: "go",
-    condition: new CallbackCondition<Order>(
-      "total",
-      (order) => order.total.toFixed(2) === "1.00",
-    ),
+const process = new ProcessBuilder<Order>('typed')
+  .addState('a', { initial: true })
+  .addState('b')
+  .addTransition('a', 'b', {
+    event: 'go',
+    condition: new CallbackCondition<Order>('total', (order) => order.total.toFixed(2) === '1.00'),
   })
   .build();
 
-const sm = new Statemachine<string>("not an order", process);
-await sm.triggerEvent("go");
+const sm = new Statemachine<string>('not an order', process);
+await sm.triggerEvent('go');
 ```
 
 **Impact:** callback bodies are typed, but the public assembly API allows incompatible subjects to reach them. The same erased process contract reaches factories and detectors.
@@ -159,15 +154,15 @@ await sm.triggerEvent("go");
 The builder freezes each `State`, but its public accessor returns the actual internal `Set`. The `Iterable` return annotation hides mutators from ordinary TypeScript access; it does not protect JavaScript consumers or callers that narrow/cast the collection.
 
 ```javascript
-const process = new ProcessBuilder("graph")
-  .addState("a", { initial: true })
-  .addState("b")
-  .addTransition("a", "b", { event: "go" })
+const process = new ProcessBuilder('graph')
+  .addState('a', { initial: true })
+  .addState('b')
+  .addTransition('a', 'b', { event: 'go' })
   .build();
 
-process.getState("a").getTransitions().clear();
+process.getState('a').getTransitions().clear();
 const sm = new Statemachine({}, process);
-await sm.triggerEvent("go");
+await sm.triggerEvent('go');
 console.log(sm.getCurrentState().getName()); // "a"
 ```
 
@@ -240,15 +235,15 @@ For example, attach a chained operation that fails and use an asynchronous error
 ```typescript
 const sm = new Statemachine({}, process, {
   onChainedOperationError: async () => {
-    throw new Error("diagnostic backend unavailable");
+    throw new Error('diagnostic backend unavailable');
   },
 });
 sm.attachAfter({
   notify(_frame, ctx) {
-    ctx.enqueue("missing-event");
+    ctx.enqueue('missing-event');
   },
 });
-await sm.triggerEvent("go");
+await sm.triggerEvent('go');
 await sm.whenIdle();
 ```
 

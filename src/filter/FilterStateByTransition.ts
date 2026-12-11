@@ -1,4 +1,4 @@
-import type { StateInterface } from "../interfaces/StateInterface.js";
+import type { StateInterface } from '../interfaces/StateInterface.js';
 
 /**
  * Filters states that have at least one automatic transition (no event name).

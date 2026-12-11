@@ -2,7 +2,7 @@
  * Shared across every copy of the library in the process: Symbol.for()
  * returns the same symbol to the ESM and the CJS build alike.
  */
-const FINITA_ERROR_BRAND = Symbol.for("@camcima/finita.error");
+const FINITA_ERROR_BRAND = Symbol.for('@camcima/finita.error');
 
 /**
  * True for any error thrown by @camcima/finita — from this copy of the
@@ -11,7 +11,7 @@ const FINITA_ERROR_BRAND = Symbol.for("@camcima/finita.error");
  */
 export function isFinitaError(value: unknown): value is FinitaError {
   return (
-    typeof value === "object" &&
+    typeof value === 'object' &&
     value !== null &&
     (value as Record<symbol, unknown>)[FINITA_ERROR_BRAND] === true
   );
@@ -23,9 +23,7 @@ export abstract class FinitaError extends Error {
   constructor(message?: string, options?: ErrorOptions) {
     super(message, options);
     if (new.target === FinitaError) {
-      throw new TypeError(
-        "FinitaError is abstract and cannot be instantiated directly",
-      );
+      throw new TypeError('FinitaError is abstract and cannot be instantiated directly');
     }
     // Non-enumerable, so serialization and spreading are unchanged.
     Object.defineProperty(this, FINITA_ERROR_BRAND, { value: true });

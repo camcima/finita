@@ -1,5 +1,5 @@
-import type { ProcessDetectorInterface } from "../interfaces/ProcessDetectorInterface.js";
-import type { ProcessInterface } from "../interfaces/ProcessInterface.js";
+import type { ProcessDetectorInterface } from '../interfaces/ProcessDetectorInterface.js';
+import type { ProcessInterface } from '../interfaces/ProcessInterface.js';
 
 export class SingleProcessDetector<
   TSubject = unknown,

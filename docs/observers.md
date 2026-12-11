@@ -14,15 +14,12 @@ v3 replaces the single `Observer.update(subject)` interface with two focused int
 Runs _before_ the state changes. Receives a `ProposedTransitionFrame` — the current state is still `fromState` at call time. **Throwing aborts the transition** — the state is not mutated and the caller's promise rejects with the thrown error.
 
 ```typescript
-import type {
-  BeforeTransitionObserver,
-  ProposedTransitionFrame,
-} from "@camcima/finita";
+import type { BeforeTransitionObserver, ProposedTransitionFrame } from '@camcima/finita';
 
 class PermissionGuard implements BeforeTransitionObserver {
   notify(frame: ProposedTransitionFrame): void {
     if (!currentUser.canTransitionTo(frame.toState.getName())) {
-      throw new Error("Unauthorized transition");
+      throw new Error('Unauthorized transition');
     }
   }
 }
@@ -35,17 +32,11 @@ sm.attachBefore(new PermissionGuard());
 Runs _after_ the state has already changed. Receives a frozen `TransitionFrame` (state has moved to `toState`) and an `EnqueueContext`. **Throwing does not roll back the transition** — all after-observers are still invoked, and errors are reported to the caller after all have run. If multiple observers throw, a standard `AggregateError` is raised.
 
 ```typescript
-import type {
-  AfterTransitionObserver,
-  TransitionFrame,
-  EnqueueContext,
-} from "@camcima/finita";
+import type { AfterTransitionObserver, TransitionFrame, EnqueueContext } from '@camcima/finita';
 
 class AuditLogger implements AfterTransitionObserver {
   notify(frame: TransitionFrame, ctx: EnqueueContext): void {
-    console.log(
-      `[${frame.machineName}] ${frame.fromState.getName()} → ${frame.toState.getName()}`,
-    );
+    console.log(`[${frame.machineName}] ${frame.fromState.getName()} → ${frame.toState.getName()}`);
   }
 }
 
@@ -73,7 +64,7 @@ Both observer interfaces receive a frame — an immutable snapshot of the transi
 The second argument to `AfterTransitionObserver.notify`. Allows safely chaining events without reentering the state machine:
 
 ```typescript
-ctx.enqueue("nextEvent", new Map([["key", "value"]]));
+ctx.enqueue('nextEvent', new Map([['key', 'value']]));
 ```
 
 `enqueue()` never runs inline — the event is appended to the FIFO queue and runs as its own top-level operation after the current operation (and all queued auto-follow-on transitions) completes.
@@ -84,11 +75,11 @@ Two optional guards skip an enqueued event that has gone stale by the time it is
 
 ```typescript
 // Skip unless the machine is still in "b" (compares the state name only).
-ctx.enqueue("next", undefined, "b");
+ctx.enqueue('next', undefined, 'b');
 
 // Skip unless the machine is still in the very entry of the state this frame
 // entered — leaving "b" and coming back, even within one operation, makes it stale.
-ctx.enqueue("next", undefined, frame.toState.getName(), { ifSameEntry: true });
+ctx.enqueue('next', undefined, frame.toState.getName(), { ifSameEntry: true });
 ```
 
 Each enqueued operation is one link deeper in a chain. A chain longer than `maxChainDepth` (default `100`) is cut with `ChainDepthExceededError`, reported to `onChainedOperationError` — this is what stops observers that enqueue each other in a cycle, which neither `maxAutomaticHops` nor `maxQueueLength` can bound. A chain is also limited in total size: once `maxChainedOperations` (default `1000`) operations have been chained from one caller-started operation, `enqueue()` throws `ChainedOperationsExceededError`, so an observer that enqueues several events per transition cannot grow the chain exponentially.
@@ -185,22 +176,18 @@ new CallbackObserver(callback: (...args: unknown[]) => MaybePromise<void>)
 When attached to a state's event, the callback receives the **domain subject** and **context** (not the event object).
 
 ```typescript
-import {
-  ProcessBuilder,
-  CallbackObserver,
-  Statemachine,
-} from "@camcima/finita";
+import { ProcessBuilder, CallbackObserver, Statemachine } from '@camcima/finita';
 
-const process = new ProcessBuilder("article")
-  .addState("draft", { initial: true })
-  .addState("published")
-  .addTransition("draft", "published", { event: "publish" })
+const process = new ProcessBuilder('article')
+  .addState('draft', { initial: true })
+  .addState('published')
+  .addTransition('draft', 'published', { event: 'publish' })
   .build();
 
 // Attach a command to the 'publish' event on the 'draft' state
 process
-  .getState("draft")
-  .getEvent("publish")
+  .getState('draft')
+  .getEvent('publish')
   .attach(
     new CallbackObserver((subject, context) => {
       const article = subject as Article;
@@ -211,7 +198,7 @@ process
   );
 
 const sm = new Statemachine(article, process);
-await sm.triggerEvent("publish");
+await sm.triggerEvent('publish');
 // Output: Article "Hello World" published!
 ```
 
@@ -251,15 +238,11 @@ interface StatefulInterface {
 ### Example
 
 ```typescript
-import {
-  ProcessBuilder,
-  Statemachine,
-  StatefulStatusChanger,
-} from "@camcima/finita";
-import type { StatefulInterface } from "@camcima/finita";
+import { ProcessBuilder, Statemachine, StatefulStatusChanger } from '@camcima/finita';
+import type { StatefulInterface } from '@camcima/finita';
 
 class Order implements StatefulInterface {
-  status = "new";
+  status = 'new';
 
   getCurrentStateName(): string {
     return this.status;
@@ -272,10 +255,10 @@ class Order implements StatefulInterface {
   }
 }
 
-const process = new ProcessBuilder("order")
-  .addState("new", { initial: true })
-  .addState("shipped")
-  .addTransition("new", "shipped", { event: "ship" })
+const process = new ProcessBuilder('order')
+  .addState('new', { initial: true })
+  .addState('shipped')
+  .addTransition('new', 'shipped', { event: 'ship' })
   .build();
 
 const order = new Order();
@@ -283,7 +266,7 @@ const sm = new Statemachine(order, process);
 sm.attachAfter(new StatefulStatusChanger(order));
 
 console.log(order.status); // 'new'
-await sm.triggerEvent("ship");
+await sm.triggerEvent('ship');
 console.log(order.status); // 'shipped'
 ```
 
@@ -332,33 +315,28 @@ new OnEnterObserver(eventName?: string)
 ### Example: Running Commands on State Entry
 
 ```typescript
-import {
-  ProcessBuilder,
-  Statemachine,
-  CallbackObserver,
-  OnEnterObserver,
-} from "@camcima/finita";
+import { ProcessBuilder, Statemachine, CallbackObserver, OnEnterObserver } from '@camcima/finita';
 
-const process = new ProcessBuilder("review")
-  .addState("pending", { initial: true })
-  .addState("approved")
-  .addTransition("pending", "approved", { event: "approve" })
-  .addTransition("approved", "approved", { event: "onEnter" }) // self-transition for the onEnter event
+const process = new ProcessBuilder('review')
+  .addState('pending', { initial: true })
+  .addState('approved')
+  .addTransition('pending', 'approved', { event: 'approve' })
+  .addTransition('approved', 'approved', { event: 'onEnter' }) // self-transition for the onEnter event
   .build();
 
 process
-  .getState("approved")
-  .getEvent("onEnter")
+  .getState('approved')
+  .getEvent('onEnter')
   .attach(
     new CallbackObserver((subject) => {
-      console.log("Entered approved state! Sending notification...");
+      console.log('Entered approved state! Sending notification...');
     }),
   );
 
 const sm = new Statemachine({}, process);
 sm.attachAfter(new OnEnterObserver());
 
-await sm.triggerEvent("approve"); // resolves when the approve transition commits
+await sm.triggerEvent('approve'); // resolves when the approve transition commits
 await sm.whenIdle(); // resolves after the chained entry event has run
 // Output: Entered approved state! Sending notification...
 ```
@@ -375,18 +353,18 @@ stateDiagram-v2
 ```
 
 ```typescript
-const process = new ProcessBuilder("chain")
-  .addState("s1", { initial: true })
-  .addState("s2")
-  .addState("s3")
-  .addTransition("s1", "s2", { event: "go" })
-  .addTransition("s2", "s3", { event: "autoAdvance" })
+const process = new ProcessBuilder('chain')
+  .addState('s1', { initial: true })
+  .addState('s2')
+  .addState('s3')
+  .addTransition('s1', 's2', { event: 'go' })
+  .addTransition('s2', 's3', { event: 'autoAdvance' })
   .build();
 
 const sm = new Statemachine({}, process);
-sm.attachAfter(new OnEnterObserver("autoAdvance"));
+sm.attachAfter(new OnEnterObserver('autoAdvance'));
 
-await sm.triggerEvent("go");
+await sm.triggerEvent('go');
 console.log(sm.getCurrentState().getName()); // 's3' -- auto-advanced via queue!
 ```
 
@@ -394,7 +372,7 @@ console.log(sm.getCurrentState().getName()); // 's3' -- auto-advanced via queue!
 
 ```typescript
 // Use a custom event name instead of 'onEnter'
-sm.attachAfter(new OnEnterObserver("initialize"));
+sm.attachAfter(new OnEnterObserver('initialize'));
 ```
 
 ---
@@ -465,8 +443,8 @@ Parts are omitted if they are `null`:
 ### Example
 
 ```typescript
-import { TransitionLogger } from "@camcima/finita";
-import type { LoggerInterface } from "@camcima/finita";
+import { TransitionLogger } from '@camcima/finita';
+import type { LoggerInterface } from '@camcima/finita';
 
 // Simple console logger
 const logger: LoggerInterface = {
@@ -476,19 +454,19 @@ const logger: LoggerInterface = {
 };
 
 sm.attachAfter(new TransitionLogger(logger));
-await sm.triggerEvent("approve");
+await sm.triggerEvent('approve');
 // Output: [INFO] Transition from "pending" to "approved" with event "approve"
 ```
 
 ### Example: With a Logging Library
 
 ```typescript
-import pino from "pino";
+import pino from 'pino';
 
 const pinoLogger = pino();
 const logger: LoggerInterface = {
   log(level, message, context) {
-    pinoLogger[level as "info"]({ ...context }, message);
+    pinoLogger[level as 'info']({ ...context }, message);
   },
 };
 
@@ -504,24 +482,17 @@ sm.attachAfter(new TransitionLogger(logger));
 Attach behavior to specific events on specific states. Invoke arguments are received directly as the `args` parameter of `update` — do not call the deprecated `event.getInvokeArgs()`:
 
 ```typescript
-import type {
-  Observer,
-  ObservableSubject,
-  MaybePromise,
-} from "@camcima/finita";
+import type { Observer, ObservableSubject, MaybePromise } from '@camcima/finita';
 
 class SendEmailCommand implements Observer {
-  update(
-    subject: ObservableSubject,
-    args?: readonly unknown[],
-  ): MaybePromise<void> {
+  update(subject: ObservableSubject, args?: readonly unknown[]): MaybePromise<void> {
     // For Statemachine events, args is [subject, context]
     const [order] = (args ?? []) as [Order, Map<string, unknown>];
-    sendEmail(order.customerEmail, "Your order has been shipped!");
+    sendEmail(order.customerEmail, 'Your order has been shipped!');
   }
 }
 
-process.getState("shipped").getEvent("ship").attach(new SendEmailCommand());
+process.getState('shipped').getEvent('ship').attach(new SendEmailCommand());
 ```
 
 ### Timing and errors
@@ -541,11 +512,7 @@ So make event commands idempotent, or move side effects that must happen exactly
 React to any state change using the frame parameter:
 
 ```typescript
-import type {
-  AfterTransitionObserver,
-  TransitionFrame,
-  EnqueueContext,
-} from "@camcima/finita";
+import type { AfterTransitionObserver, TransitionFrame, EnqueueContext } from '@camcima/finita';
 
 class AuditTrailObserver implements AfterTransitionObserver {
   notify(frame: TransitionFrame, ctx: EnqueueContext): void {
@@ -565,15 +532,12 @@ sm.attachAfter(new AuditTrailObserver());
 Veto a transition before it commits:
 
 ```typescript
-import type {
-  BeforeTransitionObserver,
-  ProposedTransitionFrame,
-} from "@camcima/finita";
+import type { BeforeTransitionObserver, ProposedTransitionFrame } from '@camcima/finita';
 
 class FraudGuard implements BeforeTransitionObserver {
   notify(frame: ProposedTransitionFrame): void {
     if (isFraudulent(frame.context)) {
-      throw new Error("Fraudulent transition blocked");
+      throw new Error('Fraudulent transition blocked');
     }
   }
 }

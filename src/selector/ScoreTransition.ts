@@ -1,15 +1,12 @@
-import type { TransitionSelectorInterface } from "../interfaces/TransitionSelectorInterface.js";
-import type { TransitionInterface } from "../interfaces/TransitionInterface.js";
-import { OneOrNoneActiveTransition } from "./OneOrNoneActiveTransition.js";
+import type { TransitionSelectorInterface } from '../interfaces/TransitionSelectorInterface.js';
+import type { TransitionInterface } from '../interfaces/TransitionInterface.js';
+import { OneOrNoneActiveTransition } from './OneOrNoneActiveTransition.js';
 
-export class ScoreTransition<
-  TSubject = unknown,
-> implements TransitionSelectorInterface<TSubject> {
+export class ScoreTransition<TSubject = unknown> implements TransitionSelectorInterface<TSubject> {
   private readonly innerSelector: TransitionSelectorInterface<TSubject>;
 
   constructor(innerSelector?: TransitionSelectorInterface<TSubject>) {
-    this.innerSelector =
-      innerSelector ?? new OneOrNoneActiveTransition<TSubject>();
+    this.innerSelector = innerSelector ?? new OneOrNoneActiveTransition<TSubject>();
   }
 
   protected calculateScore(transition: TransitionInterface<TSubject>): number {

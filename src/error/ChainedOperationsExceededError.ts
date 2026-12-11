@@ -1,5 +1,5 @@
-import { FinitaError } from "./FinitaError.js";
-import { formatName } from "../util/index.js";
+import { FinitaError } from './FinitaError.js';
+import { formatName } from '../util/index.js';
 
 /**
  * Thrown by EnqueueContext.enqueue() when the operations chained from one
@@ -12,7 +12,7 @@ import { formatName } from "../util/index.js";
  * transition committed.
  */
 export class ChainedOperationsExceededError extends FinitaError {
-  readonly code = "chainedOperationsExceeded";
+  readonly code = 'chainedOperationsExceeded';
   readonly eventName: string;
   readonly operationLimit: number;
 
@@ -24,7 +24,7 @@ export class ChainedOperationsExceededError extends FinitaError {
         `transition in a loop. Raise maxChainedOperations if the work is legitimate and bounded. ` +
         `Transitions committed before this error are NOT rolled back.`,
     );
-    this.name = "ChainedOperationsExceededError";
+    this.name = 'ChainedOperationsExceededError';
     this.eventName = eventName;
     this.operationLimit = operationLimit;
   }

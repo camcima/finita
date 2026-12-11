@@ -1,7 +1,7 @@
-import { FinitaError } from "./FinitaError.js";
+import { FinitaError } from './FinitaError.js';
 
 export class ReentrancyError extends FinitaError {
-  readonly code = "reentrancy";
+  readonly code = 'reentrancy';
 
   constructor(operation: string) {
     super(
@@ -11,6 +11,6 @@ export class ReentrancyError extends FinitaError {
         `after-observers to chain events instead; from other callbacks, defer the call out of ` +
         `the synchronous path, e.g. queueMicrotask(() => sm.triggerEvent(...)).`,
     );
-    this.name = "ReentrancyError";
+    this.name = 'ReentrancyError';
   }
 }

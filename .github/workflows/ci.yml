@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    - cron: "0 6 * * 1" # Weekly, Monday 06:00 UTC
+    - cron: '0 6 * * 1' # Weekly, Monday 06:00 UTC
   workflow_dispatch:
 
 # Cancel superseded runs on pull requests only; runs on main and scheduled
@@ -191,7 +191,7 @@ jobs:
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
-          category: "/language:javascript-typescript"
+          category: '/language:javascript-typescript'
 
   # Repo-specific jobs go here (compat matrices, integration jobs with
   # services, ...). Every job you add MUST also be added to `ci-ok.needs`

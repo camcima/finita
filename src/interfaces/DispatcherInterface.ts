@@ -1,5 +1,5 @@
-import type { EventInterface } from "./EventInterface.js";
-import type { MaybePromise } from "../MaybePromise.js";
+import type { EventInterface } from './EventInterface.js';
+import type { MaybePromise } from '../MaybePromise.js';
 
 /** @deprecated No longer used internally; will be removed in v5. */
 export interface CallbackInterface {

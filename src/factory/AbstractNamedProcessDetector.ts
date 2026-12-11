@@ -1,7 +1,7 @@
-import type { ProcessDetectorInterface } from "../interfaces/ProcessDetectorInterface.js";
-import type { ProcessInterface } from "../interfaces/ProcessInterface.js";
-import { ProcessNotFoundError } from "../error/ProcessNotFoundError.js";
-import { DuplicateProcessError } from "../error/DuplicateProcessError.js";
+import type { ProcessDetectorInterface } from '../interfaces/ProcessDetectorInterface.js';
+import type { ProcessInterface } from '../interfaces/ProcessInterface.js';
+import { ProcessNotFoundError } from '../error/ProcessNotFoundError.js';
+import { DuplicateProcessError } from '../error/DuplicateProcessError.js';
 
 export abstract class AbstractNamedProcessDetector<
   TSubject = unknown,

@@ -1,7 +1,7 @@
-import type { StateInterface } from "../interfaces/StateInterface.js";
-import type { TransitionInterface } from "../interfaces/TransitionInterface.js";
-import type { StateCollectionInterface } from "../interfaces/StateCollectionInterface.js";
-import { nameOrString } from "../util/index.js";
+import type { StateInterface } from '../interfaces/StateInterface.js';
+import type { TransitionInterface } from '../interfaces/TransitionInterface.js';
+import type { StateCollectionInterface } from '../interfaces/StateCollectionInterface.js';
+import { nameOrString } from '../util/index.js';
 
 export interface GraphNode {
   id: string;
@@ -22,14 +22,11 @@ export interface Graph {
 }
 
 /** Every line break: CRLF, CR, LF, and the Unicode line/paragraph separators. */
-const DOT_LINE_BREAK = new RegExp(
-  `\\r\\n|[\\r\\n${String.fromCharCode(0x2028, 0x2029)}]`,
-  "g",
-);
+const DOT_LINE_BREAK = new RegExp(`\\r\\n|[\\r\\n${String.fromCharCode(0x2028, 0x2029)}]`, 'g');
 /** Remaining C0 controls, DEL and the C1 controls (including NEL). */
 const DOT_CONTROL = new RegExp(
   `[${String.fromCharCode(0)}-${String.fromCharCode(0x1f)}${String.fromCharCode(0x7f)}-${String.fromCharCode(0x9f)}]`,
-  "g",
+  'g',
 );
 
 /**
@@ -42,19 +39,16 @@ const DOT_CONTROL = new RegExp(
  */
 function escapeDotString(str: string): string {
   return str
-    .replace(/\\/g, "\\\\")
+    .replace(/\\/g, '\\\\')
     .replace(/"/g, '\\"')
-    .replace(DOT_LINE_BREAK, "\\n")
-    .replace(DOT_CONTROL, " ");
+    .replace(DOT_LINE_BREAK, '\\n')
+    .replace(DOT_CONTROL, ' ');
 }
 
 function toMermaidId(name: string): string {
   return (
-    "s_" +
-    name.replace(
-      /[^a-zA-Z0-9]/g,
-      (ch) => `_${ch.charCodeAt(0).toString(16).padStart(4, "0")}`,
-    )
+    's_' +
+    name.replace(/[^a-zA-Z0-9]/g, (ch) => `_${ch.charCodeAt(0).toString(16).padStart(4, '0')}`)
   );
 }
 
@@ -67,15 +61,15 @@ function toMermaidId(name: string): string {
  */
 function escapeMermaidLabel(str: string): string {
   return str
-    .replace(/\r\n|[\r\n\u2028\u2029]/g, " / ")
-    .replace(/#/g, "#35;")
-    .replace(/\\/g, "#92;")
-    .replace(/"/g, "#quot;");
+    .replace(/\r\n|[\r\n\u2028\u2029]/g, ' / ')
+    .replace(/#/g, '#35;')
+    .replace(/\\/g, '#92;')
+    .replace(/"/g, '#quot;');
 }
 
-export type GraphDirection = "TB" | "BT" | "LR" | "RL";
+export type GraphDirection = 'TB' | 'BT' | 'LR' | 'RL';
 
-const VALID_DIRECTIONS: ReadonlySet<string> = new Set(["TB", "BT", "LR", "RL"]);
+const VALID_DIRECTIONS: ReadonlySet<string> = new Set(['TB', 'BT', 'LR', 'RL']);
 
 function assertDirection(value: string, optionName: string): void {
   if (!VALID_DIRECTIONS.has(value)) {
@@ -108,10 +102,7 @@ export class GraphBuilder {
     return node;
   }
 
-  protected getTransitionLabel(
-    state: StateInterface,
-    transition: TransitionInterface,
-  ): string {
+  protected getTransitionLabel(state: StateInterface, transition: TransitionInterface): string {
     const parts: string[] = [];
     const eventName = transition.getEventName();
     if (eventName) {
@@ -123,7 +114,7 @@ export class GraphBuilder {
           observerNames.push(nameOrString(observer));
         }
         if (observerNames.length > 0) {
-          parts.push(`C: ${observerNames.join(", ")}`);
+          parts.push(`C: ${observerNames.join(', ')}`);
         }
       }
     }
@@ -132,7 +123,7 @@ export class GraphBuilder {
       parts.push(`IF: ${conditionName}`);
     }
     parts.push(`W: ${transition.getWeight()}`);
-    return parts.join("\n");
+    return parts.join('\n');
   }
 
   addState(state: StateInterface): void {
@@ -149,9 +140,7 @@ export class GraphBuilder {
       if (eventName && state.hasEvent(eventName)) {
         // defineProperty, not Object.assign: assigning a "__proto__" key
         // would invoke the setter and replace the object's prototype.
-        for (const [key, value] of Object.entries(
-          state.getEvent(eventName).getMetadata(),
-        )) {
+        for (const [key, value] of Object.entries(state.getEvent(eventName).getMetadata())) {
           Object.defineProperty(metadata, key, {
             value,
             enumerable: true,
@@ -188,10 +177,10 @@ export class GraphBuilder {
 
   toDot(options?: DotOptions): string {
     const graph = this.getGraph();
-    const rankdir = options?.rankdir ?? "LR";
-    assertDirection(rankdir, "rankdir");
+    const rankdir = options?.rankdir ?? 'LR';
+    assertDirection(rankdir, 'rankdir');
     const lines: string[] = [];
-    lines.push("digraph {");
+    lines.push('digraph {');
     lines.push(`  rankdir=${rankdir};`);
     for (const node of graph.nodes) {
       const label = escapeDotString(node.label);
@@ -203,14 +192,14 @@ export class GraphBuilder {
       const label = escapeDotString(edge.label);
       lines.push(`  "${source}" -> "${target}" [label="${label}"];`);
     }
-    lines.push("}");
-    return lines.join("\n");
+    lines.push('}');
+    return lines.join('\n');
   }
 
   toMermaid(options?: MermaidOptions): string {
     const graph = this.getGraph();
-    const direction = options?.direction ?? "LR";
-    assertDirection(direction, "direction");
+    const direction = options?.direction ?? 'LR';
+    assertDirection(direction, 'direction');
     const lines: string[] = [];
     lines.push(`stateDiagram-v2`);
     lines.push(`  direction ${direction}`);
@@ -229,6 +218,6 @@ export class GraphBuilder {
       const label = escapeMermaidLabel(edge.label);
       lines.push(`  ${source} --> ${target} : ${label}`);
     }
-    return lines.join("\n");
+    return lines.join('\n');
   }
 }

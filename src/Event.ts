@@ -1,5 +1,5 @@
-import type { EventInterface } from "./interfaces/EventInterface.js";
-import type { Observer } from "./interfaces/Observer.js";
+import type { EventInterface } from './interfaces/EventInterface.js';
+import type { Observer } from './interfaces/Observer.js';
 
 export class Event implements EventInterface {
   private readonly name: string;

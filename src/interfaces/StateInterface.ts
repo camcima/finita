@@ -1,7 +1,7 @@
-import type { Named } from "./Named.js";
-import type { Metadata } from "./Metadata.js";
-import type { TransitionInterface } from "./TransitionInterface.js";
-import type { EventInterface } from "./EventInterface.js";
+import type { Named } from './Named.js';
+import type { Metadata } from './Metadata.js';
+import type { TransitionInterface } from './TransitionInterface.js';
+import type { EventInterface } from './EventInterface.js';
 
 export interface StateInterface extends Named, Metadata {
   getTransitions(): Iterable<TransitionInterface>;

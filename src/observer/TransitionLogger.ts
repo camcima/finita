@@ -1,16 +1,14 @@
-import type { AfterTransitionObserver } from "../interfaces/AfterTransitionObserverInterface.js";
-import type { TransitionFrame } from "../interfaces/TransitionFrameInterface.js";
-import type { LoggerInterface } from "../interfaces/LoggerInterface.js";
-import type { MaybePromise } from "../MaybePromise.js";
-import { formatName, isPromiseLike, nameOrString } from "../util/index.js";
+import type { AfterTransitionObserver } from '../interfaces/AfterTransitionObserverInterface.js';
+import type { TransitionFrame } from '../interfaces/TransitionFrameInterface.js';
+import type { LoggerInterface } from '../interfaces/LoggerInterface.js';
+import type { MaybePromise } from '../MaybePromise.js';
+import { formatName, isPromiseLike, nameOrString } from '../util/index.js';
 
-export class TransitionLogger<
-  TSubject = unknown,
-> implements AfterTransitionObserver<TSubject> {
+export class TransitionLogger<TSubject = unknown> implements AfterTransitionObserver<TSubject> {
   private readonly logger: LoggerInterface;
   private readonly loggerLevel: string;
 
-  constructor(logger: LoggerInterface, loggerLevel = "info") {
+  constructor(logger: LoggerInterface, loggerLevel = 'info') {
     this.logger = logger;
     this.loggerLevel = loggerLevel;
   }
@@ -23,14 +21,14 @@ export class TransitionLogger<
    * terminates the process.
    */
   notify(frame: TransitionFrame<TSubject>): MaybePromise<void> {
-    let message = "Transition";
+    let message = 'Transition';
 
     message += ` from ${formatName(nameOrString(frame.fromState))} to ${formatName(nameOrString(frame.toState))}`;
 
     const eventName = frame.event ? frame.event.getName() : null;
     const conditionName = frame.condition ? frame.condition.getName() : null;
     if (eventName || conditionName) {
-      message += " with";
+      message += ' with';
       if (eventName) message += ` event ${formatName(eventName)}`;
       if (conditionName) message += ` condition ${formatName(conditionName)}`;
     }

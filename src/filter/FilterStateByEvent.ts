@@ -1,4 +1,4 @@
-import type { StateInterface } from "../interfaces/StateInterface.js";
+import type { StateInterface } from '../interfaces/StateInterface.js';
 
 export class FilterStateByEvent {
   /**
@@ -6,10 +6,7 @@ export class FilterStateByEvent {
    * each iteration re-reads the input (so it is repeatable whenever the input
    * is, e.g. process.getStates()).
    */
-  static filter(
-    states: Iterable<StateInterface>,
-    eventName: string,
-  ): Iterable<StateInterface> {
+  static filter(states: Iterable<StateInterface>, eventName: string): Iterable<StateInterface> {
     return {
       *[Symbol.iterator]() {
         for (const state of states) {

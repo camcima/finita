@@ -1,5 +1,5 @@
-import { FinitaError } from "./FinitaError.js";
-import { formatName } from "../util/index.js";
+import { FinitaError } from './FinitaError.js';
+import { formatName } from '../util/index.js';
 
 /**
  * Thrown by Factory.createStatemachine() when the factory was configured
@@ -9,7 +9,7 @@ import { formatName } from "../util/index.js";
  * state would let it repeat transitions it has already taken.
  */
 export class MissingStateError extends FinitaError {
-  readonly code = "missingState";
+  readonly code = 'missingState';
   readonly processName: string;
 
   constructor(processName: string) {
@@ -17,7 +17,7 @@ export class MissingStateError extends FinitaError {
       `The state-name detector returned no state for a subject of process ${formatName(processName)}. ` +
         `Refusing to fall back to the initial state (onMissingState: "throw").`,
     );
-    this.name = "MissingStateError";
+    this.name = 'MissingStateError';
     this.processName = processName;
   }
 }

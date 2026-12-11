@@ -24,4 +24,4 @@ allowBuilds:
 # advisory or reason, and dated.
 overrides:
   # release-it pulls an old undici; OSV-Scanner flagged it (dev-only), 2026-04-06
-  "release-it>undici": ">=6.24.0"
+  'release-it>undici': '>=6.24.0'

@@ -1,4 +1,4 @@
-import type { MaybePromise } from "../MaybePromise.js";
+import type { MaybePromise } from '../MaybePromise.js';
 
 /**
  * A named lock shared by every machine that should exclude each other.

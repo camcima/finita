@@ -7,6 +7,6 @@
  * `new State(...)` directly.
  */
 export const INTERNAL_CONSTRUCTION_KEY: unique symbol = Symbol(
-  "@camcima/finita/InternalConstruction",
+  '@camcima/finita/InternalConstruction',
 );
 export type InternalConstructionKey = typeof INTERNAL_CONSTRUCTION_KEY;

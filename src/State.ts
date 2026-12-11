@@ -1,11 +1,11 @@
-import type { StateInterface } from "./interfaces/StateInterface.js";
-import type { TransitionInterface } from "./interfaces/TransitionInterface.js";
-import type { EventInterface } from "./interfaces/EventInterface.js";
-import type { InternalConstructionKey } from "./internal/InternalConstruction.js";
-import { INTERNAL_CONSTRUCTION_KEY } from "./internal/InternalConstruction.js";
-import { Event } from "./Event.js";
-import { StateEventNotFoundError } from "./error/StateEventNotFoundError.js";
-import { formatName } from "./util/index.js";
+import type { StateInterface } from './interfaces/StateInterface.js';
+import type { TransitionInterface } from './interfaces/TransitionInterface.js';
+import type { EventInterface } from './interfaces/EventInterface.js';
+import type { InternalConstructionKey } from './internal/InternalConstruction.js';
+import { INTERNAL_CONSTRUCTION_KEY } from './internal/InternalConstruction.js';
+import { Event } from './Event.js';
+import { StateEventNotFoundError } from './error/StateEventNotFoundError.js';
+import { formatName } from './util/index.js';
 
 export class State implements StateInterface {
   private readonly name: string;
@@ -20,7 +20,7 @@ export class State implements StateInterface {
     metadata: ReadonlyMap<string, unknown>,
   ) {
     if (key !== INTERNAL_CONSTRUCTION_KEY) {
-      throw new Error("State is not user-constructible; use ProcessBuilder.");
+      throw new Error('State is not user-constructible; use ProcessBuilder.');
     }
     this.name = name;
     const events = new Map<string, EventInterface>();
@@ -37,12 +37,9 @@ export class State implements StateInterface {
    * Used by ProcessBuilder to break the cycle: State must exist before
    * Transitions can target it, but State needs its transitions to be useful.
    */
-  _initTransitions(
-    key: InternalConstructionKey,
-    transitions: Iterable<TransitionInterface>,
-  ): void {
+  _initTransitions(key: InternalConstructionKey, transitions: Iterable<TransitionInterface>): void {
     if (key !== INTERNAL_CONSTRUCTION_KEY) {
-      throw new Error("_initTransitions is internal");
+      throw new Error('_initTransitions is internal');
     }
     if (this._transitions !== null) {
       throw new Error(`State ${formatName(this.name)} transitions already set`);

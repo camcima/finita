@@ -1,20 +1,16 @@
-import { describe, it, expect } from "vitest";
-import {
-  ProcessBuilder,
-  Statemachine,
-  CallbackObserver,
-} from "../src/index.js";
-import type { AfterTransitionObserver } from "../src/index.js";
+import { describe, it, expect } from 'vitest';
+import { ProcessBuilder, Statemachine, CallbackObserver } from '../src/index.js';
+import type { AfterTransitionObserver } from '../src/index.js';
 
 const build = () =>
-  new ProcessBuilder("p")
-    .addState("a", { initial: true })
-    .addState("b")
-    .addTransition("a", "b", { event: "go" })
+  new ProcessBuilder('p')
+    .addState('a', { initial: true })
+    .addState('b')
+    .addTransition('a', 'b', { event: 'go' })
     .build();
 
-describe("observer accessors hand out snapshots, not live collections", () => {
-  it("an already-returned after-observer list is unaffected by a later detach", () => {
+describe('observer accessors hand out snapshots, not live collections', () => {
+  it('an already-returned after-observer list is unaffected by a later detach', () => {
     const sm = new Statemachine({}, build());
     const first: AfterTransitionObserver = { notify: () => {} };
     const second: AfterTransitionObserver = { notify: () => {} };
@@ -28,7 +24,7 @@ describe("observer accessors hand out snapshots, not live collections", () => {
     expect([...sm.getAfterObservers()]).toHaveLength(1);
   });
 
-  it("an already-returned before-observer list is unaffected by a later detach", () => {
+  it('an already-returned before-observer list is unaffected by a later detach', () => {
     const sm = new Statemachine({}, build());
     const first = { notify: () => {} };
     const second = { notify: () => {} };
@@ -42,9 +38,9 @@ describe("observer accessors hand out snapshots, not live collections", () => {
     expect([...sm.getBeforeObservers()]).toHaveLength(1);
   });
 
-  it("an already-returned event observer list is unaffected by a later detach", () => {
+  it('an already-returned event observer list is unaffected by a later detach', () => {
     const process = build();
-    const event = process.getState("a").getEvent("go");
+    const event = process.getState('a').getEvent('go');
     const first = new CallbackObserver(() => {});
     const second = new CallbackObserver(() => {});
     event.attach(first);
@@ -70,7 +66,7 @@ describe("observer accessors hand out snapshots, not live collections", () => {
     // clear the engine's own registrations.
     (sm.getAfterObservers() as AfterTransitionObserver[]).length = 0;
 
-    await sm.triggerEvent("go");
+    await sm.triggerEvent('go');
     expect(calls).toBe(1);
   });
 });

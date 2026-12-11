@@ -1,36 +1,34 @@
-import type { StatemachineInterface } from "./interfaces/StatemachineInterface.js";
-import type { StateInterface } from "./interfaces/StateInterface.js";
-import type { ProcessInterface } from "./interfaces/ProcessInterface.js";
-import type { EventInterface } from "./interfaces/EventInterface.js";
-import type { MutexInterface } from "./interfaces/MutexInterface.js";
-import type { TransitionSelectorInterface } from "./interfaces/TransitionSelectorInterface.js";
-import type { BeforeTransitionObserver } from "./interfaces/BeforeTransitionObserverInterface.js";
+import type { StatemachineInterface } from './interfaces/StatemachineInterface.js';
+import type { StateInterface } from './interfaces/StateInterface.js';
+import type { ProcessInterface } from './interfaces/ProcessInterface.js';
+import type { EventInterface } from './interfaces/EventInterface.js';
+import type { MutexInterface } from './interfaces/MutexInterface.js';
+import type { TransitionSelectorInterface } from './interfaces/TransitionSelectorInterface.js';
+import type { BeforeTransitionObserver } from './interfaces/BeforeTransitionObserverInterface.js';
 import type {
   AfterTransitionObserver,
   EnqueueContext,
-} from "./interfaces/AfterTransitionObserverInterface.js";
-import type { TransitionFrame } from "./interfaces/TransitionFrameInterface.js";
-import type { StatemachineOptions } from "./interfaces/StatemachineOptions.js";
-import { OneOrNoneActiveTransition } from "./selector/OneOrNoneActiveTransition.js";
-import { NullMutex } from "./mutex/NullMutex.js";
-import { OperationQueue } from "./internal/OperationQueue.js";
-import type { QueuedOperation } from "./internal/OperationQueue.js";
-import { ActiveTransitionFilter } from "./filter/ActiveTransitionFilter.js";
-import { WrongEventForStateError } from "./error/WrongEventForStateError.js";
-import { LockCanNotBeAcquiredError } from "./error/LockCanNotBeAcquiredError.js";
-import { LockCanNotBeReleasedError } from "./error/LockCanNotBeReleasedError.js";
-import { LockOwnershipUncertainError } from "./error/LockOwnershipUncertainError.js";
-import { AutomaticTransitionCycleError } from "./error/AutomaticTransitionCycleError.js";
-import { ReentrancyError } from "./error/ReentrancyError.js";
-import { QueueLimitExceededError } from "./error/QueueLimitExceededError.js";
-import { ChainDepthExceededError } from "./error/ChainDepthExceededError.js";
-import { ChainedOperationsExceededError } from "./error/ChainedOperationsExceededError.js";
-import { ChainedOperationDiscardedError } from "./error/ChainedOperationDiscardedError.js";
-import { isPromiseLike, formatName } from "./util/index.js";
+} from './interfaces/AfterTransitionObserverInterface.js';
+import type { TransitionFrame } from './interfaces/TransitionFrameInterface.js';
+import type { StatemachineOptions } from './interfaces/StatemachineOptions.js';
+import { OneOrNoneActiveTransition } from './selector/OneOrNoneActiveTransition.js';
+import { NullMutex } from './mutex/NullMutex.js';
+import { OperationQueue } from './internal/OperationQueue.js';
+import type { QueuedOperation } from './internal/OperationQueue.js';
+import { ActiveTransitionFilter } from './filter/ActiveTransitionFilter.js';
+import { WrongEventForStateError } from './error/WrongEventForStateError.js';
+import { LockCanNotBeAcquiredError } from './error/LockCanNotBeAcquiredError.js';
+import { LockCanNotBeReleasedError } from './error/LockCanNotBeReleasedError.js';
+import { LockOwnershipUncertainError } from './error/LockOwnershipUncertainError.js';
+import { AutomaticTransitionCycleError } from './error/AutomaticTransitionCycleError.js';
+import { ReentrancyError } from './error/ReentrancyError.js';
+import { QueueLimitExceededError } from './error/QueueLimitExceededError.js';
+import { ChainDepthExceededError } from './error/ChainDepthExceededError.js';
+import { ChainedOperationsExceededError } from './error/ChainedOperationsExceededError.js';
+import { ChainedOperationDiscardedError } from './error/ChainedOperationDiscardedError.js';
+import { isPromiseLike, formatName } from './util/index.js';
 
-export class Statemachine<
-  TSubject = unknown,
-> implements StatemachineInterface<TSubject> {
+export class Statemachine<TSubject = unknown> implements StatemachineInterface<TSubject> {
   private readonly subject: TSubject;
   private readonly process: ProcessInterface;
   private readonly transitionSelector: TransitionSelectorInterface<TSubject>;
@@ -59,8 +57,8 @@ export class Statemachine<
   private readonly beforeObservers: BeforeTransitionObserver<TSubject>[] = [];
   private readonly afterObservers: AfterTransitionObserver<TSubject>[] = [];
 
-  private readonly onChainedOperationError?: StatemachineOptions<TSubject>["onChainedOperationError"];
-  private readonly onReleaseError?: StatemachineOptions<TSubject>["onReleaseError"];
+  private readonly onChainedOperationError?: StatemachineOptions<TSubject>['onChainedOperationError'];
+  private readonly onReleaseError?: StatemachineOptions<TSubject>['onReleaseError'];
 
   constructor(
     subject: TSubject,
@@ -99,10 +97,7 @@ export class Statemachine<
     }
     this.maxChainedOperations = chainedOps;
     const maxQueue = options.maxQueueLength ?? Infinity;
-    if (
-      maxQueue !== Infinity &&
-      (!Number.isInteger(maxQueue) || maxQueue < 1)
-    ) {
+    if (maxQueue !== Infinity && (!Number.isInteger(maxQueue) || maxQueue < 1)) {
       throw new RangeError(
         `maxQueueLength must be a positive integer; got ${String(options.maxQueueLength)}`,
       );
@@ -196,10 +191,10 @@ export class Statemachine<
    */
   private mutexIsAcquired(): boolean {
     const held: unknown = this.mutex.isAcquired();
-    if (typeof held !== "boolean") {
+    if (typeof held !== 'boolean') {
       throw new TypeError(
         `MutexInterface.isAcquired() must return a boolean synchronously; got ${
-          isPromiseLike(held) ? "a Promise" : typeof held
+          isPromiseLike(held) ? 'a Promise' : typeof held
         }. It reports whether this mutex instance holds the lock; use isLocked() for an async query.`,
       );
     }
@@ -221,9 +216,9 @@ export class Statemachine<
       // The queue uses a null event name for checkTransitions(), so a
       // non-string from an untyped caller (null from a JSON body) must not
       // slip through and run the automatic transitions instead.
-      if (typeof name !== "string") {
+      if (typeof name !== 'string') {
         throw new TypeError(
-          `triggerEvent() expects an event name string; got ${name === null ? "null" : typeof name}`,
+          `triggerEvent() expects an event name string; got ${name === null ? 'null' : typeof name}`,
         );
       }
       this.assertNotReentrant(`triggerEvent(${formatName(name)})`);
@@ -233,7 +228,7 @@ export class Statemachine<
 
   checkTransitions(context?: Map<string, unknown>): Promise<void> {
     return new Promise<void>((resolve, reject) => {
-      this.assertNotReentrant("checkTransitions()");
+      this.assertNotReentrant('checkTransitions()');
       this.enqueueOperation(null, context, resolve, reject, { chainDepth: 0 });
     });
   }
@@ -254,7 +249,7 @@ export class Statemachine<
     // Reject rather than throw, matching triggerEvent/checkTransitions, so
     // `sm.whenIdle().catch(...)` handles the violation.
     if (this.inSyncCallback) {
-      return Promise.reject(new ReentrancyError("whenIdle()"));
+      return Promise.reject(new ReentrancyError('whenIdle()'));
     }
     if (!this.running && this.queue.isEmpty()) {
       return Promise.resolve();
@@ -291,10 +286,7 @@ export class Statemachine<
     context: Map<string, unknown> | undefined,
     resolve: () => void,
     reject: (err: unknown) => void,
-    chain: Pick<
-      QueuedOperation,
-      "chainDepth" | "chainBudget" | "ifStateName" | "ifEntrySeq"
-    >,
+    chain: Pick<QueuedOperation, 'chainDepth' | 'chainBudget' | 'ifStateName' | 'ifEntrySeq'>,
   ): void {
     if (this.queue.size() >= this.maxQueueLength) {
       throw new QueueLimitExceededError(this.maxQueueLength, eventName);
@@ -360,10 +352,7 @@ export class Statemachine<
       return;
     }
 
-    if (
-      op.ifStateName !== undefined &&
-      this.currentState.getName() !== op.ifStateName
-    ) {
+    if (op.ifStateName !== undefined && this.currentState.getName() !== op.ifStateName) {
       // Stale chained op — the machine moved on before it was dequeued.
       op.resolve();
       return;
@@ -398,14 +387,13 @@ export class Statemachine<
     try {
       if (!this.mutexIsAcquired()) {
         if (!(await this.mutex.acquireLock())) {
-          throw new LockCanNotBeAcquiredError("Lock can not be acquired!");
+          throw new LockCanNotBeAcquiredError('Lock can not be acquired!');
         }
         acquiredHere = true;
         releaseAfter = this.autoreleaseLock;
       }
 
-      const event =
-        op.eventName !== null ? this.resolveEvent(op.eventName) : null;
+      const event = op.eventName !== null ? this.resolveEvent(op.eventName) : null;
 
       await this.processOperation(event, op.context, op);
     } catch (err) {
@@ -487,7 +475,7 @@ export class Statemachine<
           err: held
             ? new LockCanNotBeReleasedError()
             : new LockCanNotBeReleasedError(
-                "Lock can not be released: it was no longer held. It was released or lost (for example an expired lease) before this release, so any operation still running on it ran without the lock.",
+                'Lock can not be released: it was no longer held. It was released or lost (for example an expired lease) before this release, so any operation still running on it ran without the lock.',
               ),
         };
       }
@@ -544,7 +532,7 @@ export class Statemachine<
   private async processOperation(
     initialEvent: EventInterface | null,
     context: Map<string, unknown>,
-    op: Pick<QueuedOperation, "chainDepth" | "chainBudget">,
+    op: Pick<QueuedOperation, 'chainDepth' | 'chainBudget'>,
   ): Promise<void> {
     let event = initialEvent;
     let automaticHops = 0;
@@ -581,9 +569,7 @@ export class Statemachine<
         event ?? undefined,
         (fn) => this.guardSync(fn),
       );
-      const selected = this.guardSync(() =>
-        this.transitionSelector.selectTransition(active),
-      );
+      const selected = this.guardSync(() => this.transitionSelector.selectTransition(active));
 
       if (!selected) {
         return;
@@ -594,10 +580,7 @@ export class Statemachine<
       if (selected.getEventName() === null) {
         automaticHops += 1;
         if (automaticHops > this.maxAutomaticHops) {
-          throw new AutomaticTransitionCycleError(
-            target.getName(),
-            this.maxAutomaticHops,
-          );
+          throw new AutomaticTransitionCycleError(target.getName(), this.maxAutomaticHops);
         }
       }
 
@@ -637,9 +620,7 @@ export class Statemachine<
         // timer) is queued immediately.
         let held: Array<{ eventName: string; enqueue: () => void }> | null = [];
         const reportChained = (err: unknown, eventName: string): void => {
-          this.callDiagnosticHook(() =>
-            this.onChainedOperationError?.(err, { eventName }),
-          );
+          this.callDiagnosticHook(() => this.onChainedOperationError?.(err, { eventName }));
         };
         const enqueueCtx: EnqueueContext = {
           enqueue: (chainedEventName, chainedCtx, ifStateName, options) => {
@@ -647,10 +628,7 @@ export class Statemachine<
             // chained from it (created by the first enqueue of the chain).
             const budget = (op.chainBudget ??= { enqueued: 0 });
             if (budget.enqueued >= this.maxChainedOperations) {
-              throw new ChainedOperationsExceededError(
-                chainedEventName,
-                this.maxChainedOperations,
-              );
+              throw new ChainedOperationsExceededError(chainedEventName, this.maxChainedOperations);
             }
             const enqueue = (): void =>
               this.enqueueOperation(
@@ -672,10 +650,7 @@ export class Statemachine<
             if (held) {
               // Same back-pressure as an immediate enqueue: held ops count.
               if (this.queue.size() + held.length >= this.maxQueueLength) {
-                throw new QueueLimitExceededError(
-                  this.maxQueueLength,
-                  chainedEventName,
-                );
+                throw new QueueLimitExceededError(this.maxQueueLength, chainedEventName);
               }
               held.push({ eventName: chainedEventName, enqueue });
             } else {
@@ -698,10 +673,7 @@ export class Statemachine<
             ? null
             : errors.length === 1
               ? errors[0]
-              : new AggregateError(
-                  errors,
-                  `${errors.length} after-transition observer(s) threw`,
-                );
+              : new AggregateError(errors, `${errors.length} after-transition observer(s) threw`);
         const pending = held;
         held = null;
         for (const chained of pending) {
@@ -729,9 +701,7 @@ export class Statemachine<
     }
   }
 
-  private readonlyContext(
-    ctx: Map<string, unknown>,
-  ): ReadonlyMap<string, unknown> {
+  private readonlyContext(ctx: Map<string, unknown>): ReadonlyMap<string, unknown> {
     // Wrap to discourage mutation. We don't deep-freeze the values themselves —
     // keys removed from the wrapper map don't affect the underlying ctx, so
     // a thin wrapper suffices.

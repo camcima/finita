@@ -1,7 +1,7 @@
-import type { StateInterface } from "./StateInterface.js";
-import type { TransitionInterface } from "./TransitionInterface.js";
-import type { EventInterface } from "./EventInterface.js";
-import type { ConditionInterface } from "./ConditionInterface.js";
+import type { StateInterface } from './StateInterface.js';
+import type { TransitionInterface } from './TransitionInterface.js';
+import type { EventInterface } from './EventInterface.js';
+import type { ConditionInterface } from './ConditionInterface.js';
 
 /**
  * Immutable snapshot passed to transition observers.
@@ -30,5 +30,4 @@ export interface TransitionFrame<TSubject = unknown> {
  * The frame as seen by BeforeTransitionObserver — same shape; the
  * distinct name documents the pre-commit timing.
  */
-export type ProposedTransitionFrame<TSubject = unknown> =
-  TransitionFrame<TSubject>;
+export type ProposedTransitionFrame<TSubject = unknown> = TransitionFrame<TSubject>;

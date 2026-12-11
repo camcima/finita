@@ -1,6 +1,6 @@
-import type { ConditionInterface } from "../interfaces/ConditionInterface.js";
-import type { MaybePromise } from "../MaybePromise.js";
-import { isPromiseLike } from "../util/index.js";
+import type { ConditionInterface } from '../interfaces/ConditionInterface.js';
+import type { MaybePromise } from '../MaybePromise.js';
+import { isPromiseLike } from '../util/index.js';
 
 export abstract class CompositeCondition<
   TSubject = unknown,
@@ -23,10 +23,7 @@ export abstract class CompositeCondition<
     return `(${names.join(` ${this.joinWord} `)})`;
   }
 
-  abstract checkCondition(
-    subject: TSubject,
-    context: Map<string, unknown>,
-  ): MaybePromise<boolean>;
+  abstract checkCondition(subject: TSubject, context: Map<string, unknown>): MaybePromise<boolean>;
 
   /**
    * Evaluates children in order, stopping at the first whose result equals

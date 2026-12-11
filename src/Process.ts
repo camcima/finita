@@ -1,8 +1,8 @@
-import type { ProcessInterface } from "./interfaces/ProcessInterface.js";
-import type { StateInterface } from "./interfaces/StateInterface.js";
-import type { InternalConstructionKey } from "./internal/InternalConstruction.js";
-import { INTERNAL_CONSTRUCTION_KEY } from "./internal/InternalConstruction.js";
-import { StateCollection } from "./StateCollection.js";
+import type { ProcessInterface } from './interfaces/ProcessInterface.js';
+import type { StateInterface } from './interfaces/StateInterface.js';
+import type { InternalConstructionKey } from './internal/InternalConstruction.js';
+import { INTERNAL_CONSTRUCTION_KEY } from './internal/InternalConstruction.js';
+import { StateCollection } from './StateCollection.js';
 
 export class Process implements ProcessInterface {
   private readonly name: string;
@@ -16,7 +16,7 @@ export class Process implements ProcessInterface {
     states: Iterable<StateInterface>,
   ) {
     if (key !== INTERNAL_CONSTRUCTION_KEY) {
-      throw new Error("Process is not user-constructible; use ProcessBuilder.");
+      throw new Error('Process is not user-constructible; use ProcessBuilder.');
     }
     this.name = name;
     this.initialState = initialState;

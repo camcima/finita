@@ -5,7 +5,7 @@ The mutex system provides concurrency control for the state machine. It prevents
 All mutexes implement `MutexInterface`:
 
 ```typescript
-import type { MaybePromise } from "@camcima/finita";
+import type { MaybePromise } from '@camcima/finita';
 // MaybePromise<T> = T | Promise<T>
 
 interface MutexInterface {
@@ -100,8 +100,8 @@ new LockAdapterMutex(lockAdapter: LockAdapterInterface, resourceName: string)
 ### Example
 
 ```typescript
-import { LockAdapterMutex, Statemachine } from "@camcima/finita";
-import type { LockAdapterInterface } from "@camcima/finita";
+import { LockAdapterMutex, Statemachine } from '@camcima/finita';
+import type { LockAdapterInterface } from '@camcima/finita';
 
 // Simple in-memory lock adapter
 class InMemoryLockAdapter implements LockAdapterInterface {
@@ -164,13 +164,10 @@ type StringConverter = (subject: unknown) => string;
 ### Example
 
 ```typescript
-import { MutexFactory, Factory, SingleProcessDetector } from "@camcima/finita";
+import { MutexFactory, Factory, SingleProcessDetector } from '@camcima/finita';
 
 const lockAdapter = new RedisLockAdapter(redisClient);
-const mutexFactory = new MutexFactory(
-  lockAdapter,
-  (subject) => `order:${(subject as Order).id}`,
-);
+const mutexFactory = new MutexFactory(lockAdapter, (subject) => `order:${(subject as Order).id}`);
 
 const factory = new Factory(new SingleProcessDetector(process));
 factory.setMutexFactory(mutexFactory);
@@ -184,7 +181,7 @@ const sm = factory.createStatemachine(order);
 ## LockAdapterInterface
 
 ```typescript
-import type { MaybePromise } from "@camcima/finita";
+import type { MaybePromise } from '@camcima/finita';
 // MaybePromise<T> = T | Promise<T>
 
 interface LockAdapterInterface {
@@ -247,12 +244,12 @@ Pick one ownership model and route every operation on a subject through it:
 async function approve(orderId: string): Promise<void> {
   const resource = `order:${orderId}`;
   if (!(await locks.acquireLock(resource))) {
-    throw new Error("order is busy; retry later");
+    throw new Error('order is busy; retry later');
   }
   try {
     const order = await orders.load(orderId); // fresh, inside the lock
     const sm = await factory.createStatemachine(order);
-    await sm.triggerEvent("approve");
+    await sm.triggerEvent('approve');
     await orders.save(order);
   } finally {
     await locks.releaseLock(resource);
@@ -285,8 +282,8 @@ Two further safeguards are worth adding:
 An async adapter that returns `Promise<boolean>`, which satisfies `MaybePromise<boolean>`. It stores a per-adapter ownership token and releases only a lock it still owns (atomic compare-and-delete via a Lua script):
 
 ```typescript
-import { randomUUID } from "node:crypto";
-import type { LockAdapterInterface } from "@camcima/finita";
+import { randomUUID } from 'node:crypto';
+import type { LockAdapterInterface } from '@camcima/finita';
 
 const RELEASE_SCRIPT = `
 if redis.call("get", KEYS[1]) == ARGV[1] then
@@ -302,17 +299,12 @@ class RedisLockAdapter implements LockAdapterInterface {
   constructor(private client: RedisClient) {}
 
   async acquireLock(name: string): Promise<boolean> {
-    const result = await this.client.set(`lock:${name}`, this.token, "NX");
+    const result = await this.client.set(`lock:${name}`, this.token, 'NX');
     return result !== null;
   }
 
   async releaseLock(name: string): Promise<boolean> {
-    const deleted = await this.client.eval(
-      RELEASE_SCRIPT,
-      1,
-      `lock:${name}`,
-      this.token,
-    );
+    const deleted = await this.client.eval(RELEASE_SCRIPT, 1, `lock:${name}`, this.token);
     return deleted === 1;
   }
 
@@ -345,8 +337,8 @@ Session advisory locks need care, because they belong to a connection:
 So the adapter checks out a dedicated pooled connection for each lock it holds, and releases the lock on that same connection:
 
 ```typescript
-import type { Pool, PoolClient } from "pg";
-import type { LockAdapterInterface } from "@camcima/finita";
+import type { Pool, PoolClient } from 'pg';
+import type { LockAdapterInterface } from '@camcima/finita';
 
 class PostgresLockAdapter implements LockAdapterInterface {
   // One dedicated connection per held lock (see above).
@@ -360,10 +352,9 @@ class PostgresLockAdapter implements LockAdapterInterface {
     const client = await this.pool.connect();
     let locked = false;
     try {
-      const { rows } = await client.query(
-        "SELECT pg_try_advisory_lock(hashtext($1)) AS locked",
-        [name],
-      );
+      const { rows } = await client.query('SELECT pg_try_advisory_lock(hashtext($1)) AS locked', [
+        name,
+      ]);
       locked = rows[0].locked === true;
     } finally {
       if (locked) this.held.set(name, client);
@@ -377,10 +368,9 @@ class PostgresLockAdapter implements LockAdapterInterface {
     if (!client) return false; // not ours to release
     let released = false;
     try {
-      const { rows } = await client.query(
-        "SELECT pg_advisory_unlock(hashtext($1)) AS released",
-        [name],
-      );
+      const { rows } = await client.query('SELECT pg_advisory_unlock(hashtext($1)) AS released', [
+        name,
+      ]);
       released = rows[0].released === true;
     } finally {
       this.held.delete(name);
@@ -479,8 +469,8 @@ const sm = new Statemachine(subject, process, {
 
 // Manual lock management
 await sm.acquireLock();
-await sm.triggerEvent("step1");
-await sm.triggerEvent("step2");
-await sm.triggerEvent("step3");
+await sm.triggerEvent('step1');
+await sm.triggerEvent('step2');
+await sm.triggerEvent('step3');
 await sm.releaseLock();
 ```

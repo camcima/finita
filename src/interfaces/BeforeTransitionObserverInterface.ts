@@ -1,5 +1,5 @@
-import type { MaybePromise } from "../MaybePromise.js";
-import type { ProposedTransitionFrame } from "./TransitionFrameInterface.js";
+import type { MaybePromise } from '../MaybePromise.js';
+import type { ProposedTransitionFrame } from './TransitionFrameInterface.js';
 
 /**
  * Runs before a transition commits. Throwing aborts the transition —

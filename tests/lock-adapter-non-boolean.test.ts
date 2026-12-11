@@ -1,11 +1,11 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from 'vitest';
 import {
   LockAdapterMutex,
   LockOwnershipUncertainError,
   ProcessBuilder,
   Statemachine,
-} from "../src/index.js";
-import type { LockAdapterInterface, MutexInterface } from "../src/index.js";
+} from '../src/index.js';
+import type { LockAdapterInterface, MutexInterface } from '../src/index.js';
 
 /**
  * A Redis-style adapter that returns the client's raw replies: SET NX gives
@@ -17,11 +17,11 @@ const redisStyleAdapter = () => {
   const adapter = {
     async acquireLock() {
       if (svc.owner !== null) return null;
-      svc.owner = "me";
-      return "OK";
+      svc.owner = 'me';
+      return 'OK';
     },
     async releaseLock() {
-      const ok = svc.owner === "me";
+      const ok = svc.owner === 'me';
       if (ok) svc.owner = null;
       return ok ? 1 : 0;
     },
@@ -33,18 +33,18 @@ const redisStyleAdapter = () => {
 };
 
 const build = () =>
-  new ProcessBuilder("p")
-    .addState("a", { initial: true })
-    .addState("b")
-    .addState("c")
-    .addTransition("a", "b", { event: "go" })
-    .addTransition("b", "c", { event: "next" })
+  new ProcessBuilder('p')
+    .addState('a', { initial: true })
+    .addState('b')
+    .addState('c')
+    .addTransition('a', 'b', { event: 'go' })
+    .addTransition('b', 'c', { event: 'next' })
     .build();
 
-describe("LockAdapterMutex with an adapter returning non-boolean values", () => {
+describe('LockAdapterMutex with an adapter returning non-boolean values', () => {
   it("normalizes the adapter's replies to booleans", async () => {
     const { adapter } = redisStyleAdapter();
-    const mutex = new LockAdapterMutex(adapter, "r");
+    const mutex = new LockAdapterMutex(adapter, 'r');
     expect(await mutex.acquireLock()).toBe(true);
     expect(mutex.isAcquired()).toBe(true);
     expect(await mutex.isLocked()).toBe(true);
@@ -53,29 +53,29 @@ describe("LockAdapterMutex with an adapter returning non-boolean values", () => 
     expect(await mutex.isLocked()).toBe(false);
   });
 
-  it("reports a null acquire reply as not acquired", async () => {
+  it('reports a null acquire reply as not acquired', async () => {
     const { adapter, svc } = redisStyleAdapter();
-    svc.owner = "someone-else";
-    const mutex = new LockAdapterMutex(adapter, "r");
+    svc.owner = 'someone-else';
+    const mutex = new LockAdapterMutex(adapter, 'r');
     expect(await mutex.acquireLock()).toBe(false);
     expect(mutex.isAcquired()).toBe(false);
   });
 
-  it("keeps the machine working and releases the lock after each operation", async () => {
+  it('keeps the machine working and releases the lock after each operation', async () => {
     const { adapter, svc } = redisStyleAdapter();
     const sm = new Statemachine({}, build(), {
-      mutex: new LockAdapterMutex(adapter, "r"),
+      mutex: new LockAdapterMutex(adapter, 'r'),
     });
-    await sm.triggerEvent("go");
+    await sm.triggerEvent('go');
     expect(svc.owner).toBeNull();
-    await sm.triggerEvent("next");
-    expect(sm.getCurrentState().getName()).toBe("c");
+    await sm.triggerEvent('next');
+    expect(sm.getCurrentState().getName()).toBe('c');
     expect(svc.owner).toBeNull();
   });
 });
 
 describe("autorelease when the mutex's isAcquired() check throws", () => {
-  it("still attempts the release, so the lock is not orphaned", async () => {
+  it('still attempts the release, so the lock is not orphaned', async () => {
     let held = false;
     let broken = false;
     let releases = 0;
@@ -87,7 +87,7 @@ describe("autorelease when the mutex's isAcquired() check throws", () => {
         return true;
       },
       isAcquired: () => {
-        if (broken) throw new Error("client closed");
+        if (broken) throw new Error('client closed');
         return held;
       },
       isLocked: () => held,
@@ -98,13 +98,13 @@ describe("autorelease when the mutex's isAcquired() check throws", () => {
     });
     sm.attachAfter({ notify: () => void (broken = true) });
 
-    await expect(sm.triggerEvent("go")).rejects.toThrow("client closed");
+    await expect(sm.triggerEvent('go')).rejects.toThrow('client closed');
 
     expect(releases).toBe(1);
     expect(held).toBe(false);
   });
 
-  it("does not latch ownership uncertainty when that release succeeds", async () => {
+  it('does not latch ownership uncertainty when that release succeeds', async () => {
     let held = false;
     let breakOnce = false;
     const mutex: MutexInterface = {
@@ -113,7 +113,7 @@ describe("autorelease when the mutex's isAcquired() check throws", () => {
       isAcquired: () => {
         if (breakOnce) {
           breakOnce = false;
-          throw new Error("transient");
+          throw new Error('transient');
         }
         return held;
       },
@@ -125,26 +125,26 @@ describe("autorelease when the mutex's isAcquired() check throws", () => {
     });
     const flip = { notify: () => void (breakOnce = true) };
     sm.attachAfter(flip);
-    await sm.triggerEvent("go").catch(() => undefined);
+    await sm.triggerEvent('go').catch(() => undefined);
     sm.detachAfter(flip);
 
     // The release went through, so the next operation is not blocked.
-    await expect(sm.triggerEvent("next")).resolves.toBeUndefined();
-    expect(sm.getCurrentState().getName()).toBe("c");
+    await expect(sm.triggerEvent('next')).resolves.toBeUndefined();
+    expect(sm.getCurrentState().getName()).toBe('c');
   });
 
-  it("still blocks later operations when the release itself fails", async () => {
+  it('still blocks later operations when the release itself fails', async () => {
     let held = false;
     let broken = false;
     const mutex: MutexInterface = {
       acquireLock: () => (held = true),
       releaseLock: () => {
-        if (broken) throw new Error("connection reset");
+        if (broken) throw new Error('connection reset');
         held = false;
         return true;
       },
       isAcquired: () => {
-        if (broken) throw new Error("client closed");
+        if (broken) throw new Error('client closed');
         return held;
       },
       isLocked: () => held,
@@ -154,9 +154,7 @@ describe("autorelease when the mutex's isAcquired() check throws", () => {
       onReleaseError: () => {},
     });
     sm.attachAfter({ notify: () => void (broken = true) });
-    await sm.triggerEvent("go").catch(() => undefined);
-    await expect(sm.triggerEvent("next")).rejects.toBeInstanceOf(
-      LockOwnershipUncertainError,
-    );
+    await sm.triggerEvent('go').catch(() => undefined);
+    await expect(sm.triggerEvent('next')).rejects.toBeInstanceOf(LockOwnershipUncertainError);
   });
 });

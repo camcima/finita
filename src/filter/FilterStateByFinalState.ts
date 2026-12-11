@@ -1,4 +1,4 @@
-import type { StateInterface } from "../interfaces/StateInterface.js";
+import type { StateInterface } from '../interfaces/StateInterface.js';
 
 export class FilterStateByFinalState {
   /**

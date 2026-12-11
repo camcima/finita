@@ -13,11 +13,7 @@
     "publish": false
   },
   "hooks": {
-    "before:init": [
-      "node scripts/release-guard.mjs prepare",
-      "pnpm run lint",
-      "pnpm test"
-    ],
+    "before:init": ["node scripts/release-guard.mjs prepare", "pnpm run lint", "pnpm test"],
     "after:bump": ["pnpm run build", "pnpm run verify:pack"]
   },
   "plugins": {

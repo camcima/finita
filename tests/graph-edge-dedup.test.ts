@@ -1,21 +1,21 @@
-import { describe, it, expect } from "vitest";
-import { ProcessBuilder } from "../src/ProcessBuilder.js";
-import { GraphBuilder } from "../src/graph/GraphBuilder.js";
-import { StateCollection } from "../src/StateCollection.js";
+import { describe, it, expect } from 'vitest';
+import { ProcessBuilder } from '../src/ProcessBuilder.js';
+import { GraphBuilder } from '../src/graph/GraphBuilder.js';
+import { StateCollection } from '../src/StateCollection.js';
 
-describe("GraphBuilder.addState idempotency (#14)", () => {
+describe('GraphBuilder.addState idempotency (#14)', () => {
   function build() {
-    const process = new ProcessBuilder("p")
-      .addState("a", { initial: true })
-      .addState("b")
-      .addTransition("a", "b", { event: "go" })
+    const process = new ProcessBuilder('p')
+      .addState('a', { initial: true })
+      .addState('b')
+      .addTransition('a', 'b', { event: 'go' })
       .build();
     return process;
   }
 
-  it("addState twice produces the same edges as once", () => {
+  it('addState twice produces the same edges as once', () => {
     const process = build();
-    const a = process.getState("a");
+    const a = process.getState('a');
 
     const once = new GraphBuilder();
     once.addState(a);
@@ -28,7 +28,7 @@ describe("GraphBuilder.addState idempotency (#14)", () => {
     expect(twice.getGraph().nodes.length).toBe(once.getGraph().nodes.length);
   });
 
-  it("addStates over the same iterable twice does not double edges", () => {
+  it('addStates over the same iterable twice does not double edges', () => {
     const process = build();
     const states = Array.from(process.getStates());
 
@@ -42,7 +42,7 @@ describe("GraphBuilder.addState idempotency (#14)", () => {
     expect(twice.getGraph().edges.length).toBe(once.getGraph().edges.length);
   });
 
-  it("addStateCollection called twice does not double edges", () => {
+  it('addStateCollection called twice does not double edges', () => {
     const process = build();
     const collection = new StateCollection(process.getStates());
 
@@ -56,9 +56,9 @@ describe("GraphBuilder.addState idempotency (#14)", () => {
     expect(twice.getGraph().edges.length).toBe(once.getGraph().edges.length);
   });
 
-  it("addState twice produces edges with identical content as once", () => {
+  it('addState twice produces edges with identical content as once', () => {
     const process = build();
-    const a = process.getState("a");
+    const a = process.getState('a');
 
     const once = new GraphBuilder();
     once.addState(a);

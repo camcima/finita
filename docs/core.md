@@ -74,17 +74,17 @@ State, event and condition names must be non-empty, must not start or end with w
 ### Example
 
 ```typescript
-import { ProcessBuilder } from "@camcima/finita";
+import { ProcessBuilder } from '@camcima/finita';
 
-const process = new ProcessBuilder("order-workflow")
-  .addState("draft", { initial: true })
-  .addState("review")
-  .addState("published")
-  .addState("archived")
-  .addTransition("draft", "review", { event: "submit" })
-  .addTransition("review", "published", { event: "approve" })
-  .addTransition("review", "draft", { event: "reject" })
-  .addTransition("published", "archived", { event: "archive" })
+const process = new ProcessBuilder('order-workflow')
+  .addState('draft', { initial: true })
+  .addState('review')
+  .addState('published')
+  .addState('archived')
+  .addTransition('draft', 'review', { event: 'submit' })
+  .addTransition('review', 'published', { event: 'approve' })
+  .addTransition('review', 'draft', { event: 'reject' })
+  .addTransition('published', 'archived', { event: 'archive' })
   .build();
 ```
 
@@ -117,19 +117,19 @@ A state represents a named node in the workflow graph. In v3, states are constru
 ### Example
 
 ```typescript
-import { ProcessBuilder } from "@camcima/finita";
+import { ProcessBuilder } from '@camcima/finita';
 
-const process = new ProcessBuilder("example")
-  .addState("open", { initial: true, metadata: { color: "green" } })
-  .addState("closed")
-  .addTransition("open", "closed", { event: "close" })
-  .addTransition("closed", "open", { event: "open" })
+const process = new ProcessBuilder('example')
+  .addState('open', { initial: true, metadata: { color: 'green' } })
+  .addState('closed')
+  .addTransition('open', 'closed', { event: 'close' })
+  .addTransition('closed', 'open', { event: 'open' })
   .build();
 
-const openState = process.getState("open");
-console.log(openState.hasEvent("close")); // true
+const openState = process.getState('open');
+console.log(openState.hasEvent('close')); // true
 console.log(openState.getEventNames()); // ['close']
-console.log(openState.getMetadataValue("color")); // 'green'
+console.log(openState.getMetadataValue('color')); // 'green'
 ```
 
 ---
@@ -165,10 +165,10 @@ A transition is active when **both** of these are true:
 Triggered explicitly by calling `statemachine.triggerEvent()`.
 
 ```typescript
-const process = new ProcessBuilder("example")
-  .addState("pending", { initial: true })
-  .addState("approved")
-  .addTransition("pending", "approved", { event: "approve" })
+const process = new ProcessBuilder('example')
+  .addState('pending', { initial: true })
+  .addState('approved')
+  .addTransition('pending', 'approved', { event: 'approve' })
   .build();
 ```
 
@@ -177,16 +177,14 @@ const process = new ProcessBuilder("example")
 Has no event name. Fires automatically when its condition is true, checked by `statemachine.checkTransitions()`.
 
 ```typescript
-import { CallbackCondition, ProcessBuilder } from "@camcima/finita";
+import { CallbackCondition, ProcessBuilder } from '@camcima/finita';
 
-const isExpired = new CallbackCondition("isExpired", (subject) =>
-  subject.isExpired(),
-);
+const isExpired = new CallbackCondition('isExpired', (subject) => subject.isExpired());
 
-const process = new ProcessBuilder("subscription")
-  .addState("active", { initial: true })
-  .addState("expired")
-  .addTransition("active", "expired", { condition: isExpired })
+const process = new ProcessBuilder('subscription')
+  .addState('active', { initial: true })
+  .addState('expired')
+  .addTransition('active', 'expired', { condition: isExpired })
   .build();
 ```
 
@@ -195,18 +193,15 @@ const process = new ProcessBuilder("subscription")
 Triggered by an event, but only if the condition is also true.
 
 ```typescript
-import { CallbackCondition, ProcessBuilder } from "@camcima/finita";
+import { CallbackCondition, ProcessBuilder } from '@camcima/finita';
 
-const canApprove = new CallbackCondition(
-  "hasPermission",
-  (subject) => subject.canApprove,
-);
+const canApprove = new CallbackCondition('hasPermission', (subject) => subject.canApprove);
 
-const process = new ProcessBuilder("review")
-  .addState("pending", { initial: true })
-  .addState("approved")
-  .addTransition("pending", "approved", {
-    event: "approve",
+const process = new ProcessBuilder('review')
+  .addState('pending', { initial: true })
+  .addState('approved')
+  .addTransition('pending', 'approved', {
+    event: 'approve',
     condition: canApprove,
   })
   .build();
@@ -217,17 +212,17 @@ const process = new ProcessBuilder("review")
 Transitions have a weight (default: `1`) used by the `WeightTransition` selector. Set it via `addTransition({ weight })`:
 
 ```typescript
-const process = new ProcessBuilder("example")
-  .addState("pending", { initial: true })
-  .addState("vip-approved")
-  .addState("standard-approved")
-  .addTransition("pending", "vip-approved", {
-    event: "approve",
+const process = new ProcessBuilder('example')
+  .addState('pending', { initial: true })
+  .addState('vip-approved')
+  .addState('standard-approved')
+  .addTransition('pending', 'vip-approved', {
+    event: 'approve',
     condition: isVip,
     weight: 10,
   })
-  .addTransition("pending", "standard-approved", {
-    event: "approve",
+  .addTransition('pending', 'standard-approved', {
+    event: 'approve',
     condition: isNotVip,
     weight: 1,
   })
@@ -280,21 +275,21 @@ When `invoke()` is called:
 ### Example
 
 ```typescript
-import { ProcessBuilder, CallbackObserver } from "@camcima/finita";
+import { ProcessBuilder, CallbackObserver } from '@camcima/finita';
 
-const process = new ProcessBuilder("article")
-  .addState("draft", { initial: true })
-  .addState("published")
-  .addTransition("draft", "published", { event: "publish" })
+const process = new ProcessBuilder('article')
+  .addState('draft', { initial: true })
+  .addState('published')
+  .addTransition('draft', 'published', { event: 'publish' })
   .build();
 
 // Attach an observer to the 'publish' event on the 'draft' state
 process
-  .getState("draft")
-  .getEvent("publish")
+  .getState('draft')
+  .getEvent('publish')
   .attach(
     new CallbackObserver((subject, context) => {
-      console.log("Send welcome email to", subject.email);
+      console.log('Send welcome email to', subject.email);
     }),
   );
 ```
@@ -326,19 +321,19 @@ Freezing is shallow by design: metadata **values** and condition objects are liv
 ### Example
 
 ```typescript
-import { ProcessBuilder } from "@camcima/finita";
+import { ProcessBuilder } from '@camcima/finita';
 
-const process = new ProcessBuilder("workflow")
-  .addState("s1", { initial: true })
-  .addState("s2")
-  .addState("s3")
-  .addTransition("s1", "s2", { event: "next" })
-  .addTransition("s2", "s3", { event: "next" })
+const process = new ProcessBuilder('workflow')
+  .addState('s1', { initial: true })
+  .addState('s2')
+  .addState('s3')
+  .addTransition('s1', 's2', { event: 'next' })
+  .addTransition('s2', 's3', { event: 'next' })
   .build();
 
-console.log(process.hasState("s1")); // true
-console.log(process.hasState("s2")); // true
-console.log(process.hasState("s3")); // true
+console.log(process.hasState('s1')); // true
+console.log(process.hasState('s2')); // true
+console.log(process.hasState('s3')); // true
 ```
 
 ---
@@ -464,11 +459,7 @@ State machine observers are attached via `attachBefore` and `attachAfter`:
 - **`AfterTransitionObserver`** — runs after a transition commits; receives a frozen `TransitionFrame` plus an `EnqueueContext` for safely chaining events
 
 ```typescript
-import type {
-  AfterTransitionObserver,
-  TransitionFrame,
-  EnqueueContext,
-} from "@camcima/finita";
+import type { AfterTransitionObserver, TransitionFrame, EnqueueContext } from '@camcima/finita';
 
 class AuditObserver implements AfterTransitionObserver {
   notify(frame: TransitionFrame, ctx: EnqueueContext): void {
@@ -504,19 +495,15 @@ const sm2 = new Statemachine(subject, process, {
   autoreleaseLock: false,
 });
 await sm2.acquireLock();
-await sm2.triggerEvent("step1");
-await sm2.triggerEvent("step2");
+await sm2.triggerEvent('step1');
+await sm2.triggerEvent('step2');
 await sm2.releaseLock();
 ```
 
 ### Typed Usage
 
 ```typescript
-import {
-  ProcessBuilder,
-  Statemachine,
-  CallbackCondition,
-} from "@camcima/finita";
+import { ProcessBuilder, Statemachine, CallbackCondition } from '@camcima/finita';
 
 interface Order {
   id: number;
@@ -525,20 +512,20 @@ interface Order {
 }
 
 const canApprove = new CallbackCondition<Order>(
-  "canApprove",
+  'canApprove',
   (order) => order.total <= 1000, // order is typed as Order -- no cast needed
 );
 
-const process = new ProcessBuilder<Order>("order")
-  .addState("pending", { initial: true })
-  .addState("approved")
-  .addTransition("pending", "approved", {
-    event: "review",
+const process = new ProcessBuilder<Order>('order')
+  .addState('pending', { initial: true })
+  .addState('approved')
+  .addTransition('pending', 'approved', {
+    event: 'review',
     condition: canApprove,
   })
   .build();
 
-const order: Order = { id: 1, total: 500, status: "pending" };
+const order: Order = { id: 1, total: 500, status: 'pending' };
 const sm = new Statemachine<Order>(order, process);
 
 const subject = sm.getSubject(); // typed as Order
