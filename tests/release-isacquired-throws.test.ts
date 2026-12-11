@@ -34,8 +34,7 @@ const build = () =>
 describe('a mutex whose isAcquired() throws during the autorelease', () => {
   const unhandled: unknown[] = [];
   const onUnhandled = (e: unknown) => unhandled.push(e);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const proc = (globalThis as any).process;
+  const proc = globalThis.process;
   proc.on('unhandledRejection', onUnhandled);
   afterEach(() => {
     unhandled.length = 0;

@@ -112,7 +112,7 @@ describe('TransitionLogger', () => {
     sm.attachAfter(new TransitionLogger(logger));
     await sm.triggerEvent('go');
     expect(logger.log).toHaveBeenCalled();
-    const [level, message] = (logger.log as ReturnType<typeof vi.fn>).mock.calls[0];
+    const [level, message] = (logger.log as ReturnType<typeof vi.fn>).mock.calls[0] as unknown[];
     expect(level).toBe('info');
     expect(message).toContain('Transition');
     expect(message).toContain('s2');
@@ -184,7 +184,8 @@ describe('TransitionLogger (PHP-ported)', () => {
     await sm.triggerEvent('go');
 
     expect(logger.log).toHaveBeenCalledTimes(1);
-    const [level, message, context] = (logger.log as ReturnType<typeof vi.fn>).mock.calls[0];
+    const [level, message, context] = (logger.log as ReturnType<typeof vi.fn>).mock
+      .calls[0] as unknown[];
     expect(level).toBe('info');
     // v3 message format: 'Transition from "stateName" to "other" with event "go"'
     expect(message).toContain('Transition');

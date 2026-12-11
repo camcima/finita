@@ -38,7 +38,7 @@ function buildTransitions(
     });
   }
   const process = builder.build();
-  return Array.from(process.getState(specs[0]!.from).getTransitions()) as TransitionInterface[];
+  return Array.from(process.getState(specs[0].from).getTransitions());
 }
 
 describe('OneOrNoneActiveTransition', () => {
@@ -50,7 +50,7 @@ describe('OneOrNoneActiveTransition', () => {
 
   it('should return single transition', () => {
     const [t] = buildTransitions([{ from: 's', to: 't' }]);
-    expect(selector.selectTransition([t!])).toBe(t);
+    expect(selector.selectTransition([t])).toBe(t);
   });
 
   it('should throw for multiple transitions', () => {
@@ -58,7 +58,7 @@ describe('OneOrNoneActiveTransition', () => {
       { from: 's', to: 't1' },
       { from: 's', to: 't2' },
     ]);
-    expect(() => selector.selectTransition([t1!, t2!])).toThrow('More than one');
+    expect(() => selector.selectTransition([t1, t2])).toThrow('More than one');
   });
 });
 
@@ -71,7 +71,7 @@ describe('ScoreTransition', () => {
       { from: 's', to: 't3', event: 'event2', condition: cond }, // score 3
     ]);
     const selector = new ScoreTransition();
-    expect(selector.selectTransition([t1!, t2!, t3!])).toBe(t3);
+    expect(selector.selectTransition([t1, t2, t3])).toBe(t3);
   });
 
   it('should delegate ties to inner selector', () => {
@@ -80,7 +80,7 @@ describe('ScoreTransition', () => {
       { from: 's', to: 't2', event: 'b' },
     ]);
     const selector = new ScoreTransition();
-    expect(() => selector.selectTransition([t1!, t2!])).toThrow('More than one');
+    expect(() => selector.selectTransition([t1, t2])).toThrow('More than one');
   });
 });
 
@@ -92,7 +92,7 @@ describe('WeightTransition', () => {
       { from: 's', to: 't3', weight: 3 },
     ]);
     const selector = new WeightTransition();
-    expect(selector.selectTransition([t1!, t2!, t3!])).toBe(t2);
+    expect(selector.selectTransition([t1, t2, t3])).toBe(t2);
   });
 
   it('should delegate ties to inner selector', () => {
@@ -101,7 +101,7 @@ describe('WeightTransition', () => {
       { from: 's', to: 't2', weight: 5 },
     ]);
     const selector = new WeightTransition();
-    expect(() => selector.selectTransition([t1!, t2!])).toThrow('More than one');
+    expect(() => selector.selectTransition([t1, t2])).toThrow('More than one');
   });
 });
 
@@ -111,7 +111,7 @@ describe('ScoreTransition (PHP-ported)', () => {
   it('should select single transition without event or condition', () => {
     const [t] = buildTransitions([{ from: 's', to: 'target' }]);
     const selector = new ScoreTransition();
-    expect(selector.selectTransition([t!])).toBe(t);
+    expect(selector.selectTransition([t])).toBe(t);
   });
 
   it('should prefer transition with condition over bare transition', () => {
@@ -121,7 +121,7 @@ describe('ScoreTransition (PHP-ported)', () => {
       { from: 's', to: 'target2', condition },
     ]);
     const selector = new ScoreTransition();
-    expect(selector.selectTransition([tBare!, tWithCondition!])).toBe(tWithCondition);
+    expect(selector.selectTransition([tBare, tWithCondition])).toBe(tWithCondition);
   });
 
   it('should prefer transition with event over bare transition', () => {
@@ -130,7 +130,7 @@ describe('ScoreTransition (PHP-ported)', () => {
       { from: 's', to: 'target2', event: 'testEvent' },
     ]);
     const selector = new ScoreTransition();
-    expect(selector.selectTransition([tBare!, tWithEvent!])).toBe(tWithEvent);
+    expect(selector.selectTransition([tBare, tWithEvent])).toBe(tWithEvent);
   });
 
   it('should prefer transition with event and condition over all others', () => {
@@ -141,7 +141,7 @@ describe('ScoreTransition (PHP-ported)', () => {
       { from: 's', to: 'target3', event: 'testEvent', condition },
     ]);
     const selector = new ScoreTransition();
-    expect(selector.selectTransition([tBare!, tWithCondition!, tWithEventAndCondition!])).toBe(
+    expect(selector.selectTransition([tBare, tWithCondition, tWithEventAndCondition])).toBe(
       tWithEventAndCondition,
     );
   });
@@ -152,7 +152,7 @@ describe('ScoreTransition (PHP-ported)', () => {
       { from: 's', to: 'target2' },
     ]);
     const selector = new ScoreTransition();
-    expect(() => selector.selectTransition([t1!, t2!])).toThrow();
+    expect(() => selector.selectTransition([t1, t2])).toThrow();
   });
 });
 
@@ -163,7 +163,7 @@ describe('WeightTransition (PHP-ported)', () => {
       { from: 's', to: 'target2', weight: 0.002 },
     ]);
     const selector = new WeightTransition();
-    expect(selector.selectTransition([t1!, t2!])).toBe(t2);
+    expect(selector.selectTransition([t1, t2])).toBe(t2);
   });
 
   it('should throw if more than one transition has highest weight', () => {
@@ -172,6 +172,6 @@ describe('WeightTransition (PHP-ported)', () => {
       { from: 's', to: 'target2', weight: 0.001 },
     ]);
     const selector = new WeightTransition();
-    expect(() => selector.selectTransition([t1!, t2!])).toThrow();
+    expect(() => selector.selectTransition([t1, t2])).toThrow();
   });
 });

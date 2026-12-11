@@ -63,6 +63,8 @@ const throwingReleaseMutex = (): MutexInterface => {
 describe('async onChainedOperationError', () => {
   it.each(hookFailures)('contains %s and keeps draining', async (_label, hook) => {
     const sm = new Statemachine({}, build(), {
+      // The hooks are async on purpose: the library must contain a returned rejection.
+      // oxlint-disable-next-line typescript/no-misused-promises
       onChainedOperationError: hook,
     });
     let enqueued = false;
@@ -86,6 +88,8 @@ describe('async onReleaseError', () => {
   it.each(hookFailures)('contains %s and preserves the rejection', async (_label, hook) => {
     const sm = new Statemachine({}, build(), {
       mutex: throwingReleaseMutex(),
+      // The hooks are async on purpose: the library must contain a returned rejection.
+      // oxlint-disable-next-line typescript/no-misused-promises
       onReleaseError: hook,
     });
     await expect(sm.triggerEvent('go')).rejects.toThrowError('release failed');

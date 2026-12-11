@@ -112,7 +112,7 @@ describe('Factory forwards StatemachineOptions to the machines it creates', () =
     // initialStateName, mutex and transitionSelector are derived by the
     // factory itself (from the state-name detector, the mutex factory and
     // setTransitionSelector), so the template must not be able to contradict
-    // them. tsconfig.test.json type-checks this file, so these are enforced.
+    // them. tsconfig.json type-checks this file, so these are enforced.
     const factory = new Factory(new SingleProcessDetector(simpleProcess()), null, {
       // @ts-expect-error initialStateName comes from the state-name detector
       initialStateName: 'b',

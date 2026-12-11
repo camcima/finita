@@ -72,7 +72,7 @@ describe('WeightTransition reads each weight once', () => {
     const t = {
       reads: 0,
       getWeight() {
-        return weights[Math.min(t.reads++, weights.length - 1)]!;
+        return weights[Math.min(t.reads++, weights.length - 1)];
       },
       getName: () => name,
     };
@@ -81,7 +81,7 @@ describe('WeightTransition reads each weight once', () => {
   const passthrough: TransitionSelectorInterface = {
     selectTransition: (ts) => {
       const all = Array.from(ts);
-      return all.length === 1 ? all[0]! : null;
+      return all.length === 1 ? all[0] : null;
     },
   };
 

@@ -23,7 +23,7 @@ describe('TransitionLogger log context', () => {
 
     await sm.triggerEvent('go');
 
-    const [, , context] = (logger.log as ReturnType<typeof vi.fn>).mock.calls[0]!;
+    const [, , context] = (logger.log as ReturnType<typeof vi.fn>).mock.calls[0] as unknown[];
     expect(context).toEqual({
       fromState: 'a',
       toState: 'b',
@@ -48,7 +48,7 @@ describe('TransitionLogger log context', () => {
 
     await sm.checkTransitions();
 
-    const [, , context] = (logger.log as ReturnType<typeof vi.fn>).mock.calls[0]!;
+    const [, , context] = (logger.log as ReturnType<typeof vi.fn>).mock.calls[0] as unknown[];
     expect(context).toMatchObject({ event: null, condition: null });
   });
 });
@@ -64,8 +64,7 @@ describe('TransitionLogger with an async logger', () => {
   it('turns a rejected log call into an operation error, not an unhandled rejection', async () => {
     const unhandled: unknown[] = [];
     const onUnhandled = (e: unknown) => unhandled.push(e);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const proc = (globalThis as any).process;
+    const proc = globalThis.process;
     proc.on('unhandledRejection', onUnhandled);
     try {
       const logger = {

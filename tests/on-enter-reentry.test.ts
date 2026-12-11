@@ -27,7 +27,11 @@ describe('OnEnterObserver with a state re-entered inside one operation', () => {
     let commands = 0;
     p.getState('processing')
       .getEvent('onEnter')
-      .attach(new CallbackObserver(() => void commands++));
+      .attach(
+        new CallbackObserver(() => {
+          commands++;
+        }),
+      );
 
     const sm = new Statemachine({}, p);
     sm.attachAfter(new OnEnterObserver());

@@ -36,11 +36,10 @@ describe('StatefulStatusChanger shared via Factory', () => {
 
     const order1 = new Order();
     const order2 = new Order();
-    const sm1 = await factory.createStatemachine(order1);
+    await factory.createStatemachine(order1);
     const sm2 = await factory.createStatemachine(order2);
-    // sm1 is created and registered with the SAME shared observer, but only
+    // The first machine is created and registered with the SAME shared observer, but only
     // sm2 fires — proving the observer writes to the firing machine's subject.
-    void sm1;
     await sm2.triggerEvent('go');
 
     expect(order2.getCurrentStateName()).toBe('b');

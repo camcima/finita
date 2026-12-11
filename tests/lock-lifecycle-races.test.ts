@@ -84,7 +84,11 @@ describe('autorelease decision', () => {
       mutex,
       onReleaseError: (err) => releaseErrors.push(err),
     });
-    const releaser = { notify: async () => void (await sm.releaseLock()) };
+    const releaser = {
+      notify: async () => {
+        await sm.releaseLock();
+      },
+    };
     sm.attachAfter(releaser);
 
     let caught: unknown;

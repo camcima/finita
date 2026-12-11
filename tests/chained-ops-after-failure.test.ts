@@ -52,7 +52,7 @@ describe('operations chained by a transition whose after-phase failed', () => {
     // The failed transition stays committed, but the chain stops there.
     expect(sm.getCurrentState().getName()).toBe('shipped');
     expect(chainedErrors).toHaveLength(1);
-    const { err, eventName } = chainedErrors[0]!;
+    const { err, eventName } = chainedErrors[0];
     expect(eventName).toBe('onEnter');
     expect(err).toBeInstanceOf(ChainedOperationDiscardedError);
     expect(err).toBeInstanceOf(FinitaError);

@@ -45,8 +45,8 @@ describe('Event', () => {
     const sm = new Statemachine(subject, process);
     await sm.triggerEvent('go', ctx);
     expect(receivedArgs).toHaveLength(1);
-    expect(receivedArgs[0]![0]).toBe(subject);
-    expect(receivedArgs[0]![1]).toBe(ctx);
+    expect(receivedArgs[0][0]).toBe(subject);
+    expect(receivedArgs[0][1]).toBe(ctx);
   });
 
   it('should support metadata', () => {
@@ -85,7 +85,7 @@ describe('State (via ProcessBuilder)', () => {
     const s1 = process.getState('s1');
     const transitions = Array.from(s1.getTransitions());
     expect(transitions).toHaveLength(1);
-    expect(transitions[0]!.getTargetState().getName()).toBe('s2');
+    expect(transitions[0].getTargetState().getName()).toBe('s2');
   });
 
   it('should auto-create events when adding transitions with event names', () => {
@@ -192,7 +192,7 @@ describe('Transition (via ProcessBuilder)', () => {
       .addState('target')
       .addTransition('s1', 'target', { event: 'go' })
       .build();
-    const t = Array.from(process.getState('s1').getTransitions())[0]!;
+    const t = Array.from(process.getState('s1').getTransitions())[0];
     expect(t.getTargetState().getName()).toBe('target');
     expect(t.getEventName()).toBe('go');
   });
@@ -203,7 +203,7 @@ describe('Transition (via ProcessBuilder)', () => {
       .addState('target')
       .addTransition('s1', 'target')
       .build();
-    const t = Array.from(process.getState('s1').getTransitions())[0]!;
+    const t = Array.from(process.getState('s1').getTransitions())[0];
     expect(t.getEventName()).toBeNull();
   });
 
@@ -213,7 +213,7 @@ describe('Transition (via ProcessBuilder)', () => {
       .addState('target')
       .addTransition('s1', 'target', { event: 'go' })
       .build();
-    const t = Array.from(process.getState('s1').getTransitions())[0]!;
+    const t = Array.from(process.getState('s1').getTransitions())[0];
     const event = new Event('go');
     expect(await t.isActive({}, new Map(), event)).toBe(true);
   });
@@ -224,7 +224,7 @@ describe('Transition (via ProcessBuilder)', () => {
       .addState('target')
       .addTransition('s1', 'target', { event: 'go' })
       .build();
-    const t = Array.from(process.getState('s1').getTransitions())[0]!;
+    const t = Array.from(process.getState('s1').getTransitions())[0];
     const event = new Event('stop');
     expect(await t.isActive({}, new Map(), event)).toBe(false);
   });
@@ -235,7 +235,7 @@ describe('Transition (via ProcessBuilder)', () => {
       .addState('target')
       .addTransition('s1', 'target')
       .build();
-    const t = Array.from(process.getState('s1').getTransitions())[0]!;
+    const t = Array.from(process.getState('s1').getTransitions())[0];
     expect(await t.isActive({}, new Map())).toBe(true);
   });
 
@@ -245,7 +245,7 @@ describe('Transition (via ProcessBuilder)', () => {
       .addState('target')
       .addTransition('s1', 'target', { event: 'go' })
       .build();
-    const t = Array.from(process.getState('s1').getTransitions())[0]!;
+    const t = Array.from(process.getState('s1').getTransitions())[0];
     expect(await t.isActive({}, new Map())).toBe(false);
   });
 
@@ -255,7 +255,7 @@ describe('Transition (via ProcessBuilder)', () => {
       .addState('target')
       .addTransition('s1', 'target', { weight: 5 })
       .build();
-    const t = Array.from(process.getState('s1').getTransitions())[0]!;
+    const t = Array.from(process.getState('s1').getTransitions())[0];
     expect(t.getWeight()).toBe(5);
   });
 
@@ -265,7 +265,7 @@ describe('Transition (via ProcessBuilder)', () => {
       .addState('target')
       .addTransition('s1', 'target', { event: 'go' })
       .build();
-    const t1 = Array.from(p1.getState('s1').getTransitions())[0]!;
+    const t1 = Array.from(p1.getState('s1').getTransitions())[0];
     expect(t1.getConditionName()).toBeNull();
 
     const cond = new CallbackCondition('myCondition', () => true);
@@ -274,7 +274,7 @@ describe('Transition (via ProcessBuilder)', () => {
       .addState('target')
       .addTransition('s1', 'target', { event: 'go', condition: cond })
       .build();
-    const t2 = Array.from(p2.getState('s1').getTransitions())[0]!;
+    const t2 = Array.from(p2.getState('s1').getTransitions())[0];
     expect(t2.getConditionName()).toBe('myCondition');
   });
 });

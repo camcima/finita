@@ -44,7 +44,7 @@ export abstract class CompositeCondition<
     const conditions = [...this.conditions];
     const from = (start: number): MaybePromise<boolean> => {
       for (let i = start; i < conditions.length; i++) {
-        const result = conditions[i]!.checkCondition(subject, context);
+        const result = conditions[i].checkCondition(subject, context);
         if (isPromiseLike<boolean>(result)) {
           return Promise.resolve(result).then((value) =>
             Boolean(value) === shortCircuitOn ? shortCircuitOn : from(i + 1),

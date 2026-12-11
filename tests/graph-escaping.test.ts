@@ -82,7 +82,7 @@ describe('Mermaid line-terminator injection', () => {
     const p = base();
     const a = p.getState('a');
     const [go] = Array.from(a.getTransitions());
-    const out = mermaidOf(renamedState(a, 'a', [withEventName(go!, 'go\r  s_x --> s_y : FORGED')]));
+    const out = mermaidOf(renamedState(a, 'a', [withEventName(go, 'go\r  s_x --> s_y : FORGED')]));
     const all = lines(out);
     // header (2) + two nodes + one edge
     expect(all).toHaveLength(5);

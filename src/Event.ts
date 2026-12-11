@@ -39,6 +39,7 @@ export class Event implements EventInterface {
     // called with no args), whereas a bare notify() passes undefined — letting
     // observers distinguish "invoked with zero args" ([]) from "no args
     // supplied" (undefined), e.g. CallbackObserver's legacy update(subject).
+    // oxlint-disable-next-line unicorn/no-useless-spread -- deliberate snapshot: an observer may detach during dispatch
     for (const observer of [...this.observers]) {
       await observer.update(this, args);
     }

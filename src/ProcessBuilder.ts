@@ -45,7 +45,7 @@ export interface BuildOptions {
 }
 
 /** C0 controls, DEL, C1 controls (incl. NEL), and the Unicode line/paragraph separators. */
-// eslint-disable-next-line no-control-regex
+// oxlint-disable-next-line no-control-regex
 const CONTROL_CHARACTER = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/;
 
 export class ProcessBuilder<TSubject = unknown> {

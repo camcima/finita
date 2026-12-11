@@ -7,5 +7,25 @@
   "options": {
     "typeAware": true
   },
-  "ignorePatterns": ["dist/", "docs/superpowers/"]
+  "overrides": [
+    {
+      // Async test doubles implement MaybePromise contracts (mutexes, observers, conditions): they
+      // must return promises, and their thrown errors must be rejections, even with no `await`.
+      // Async `it` callbacks without `await` are the same idiom. Removing `async` would change
+      // what these tests exercise.
+      "files": ["tests/**"],
+      "rules": {
+        "typescript/require-await": "off"
+      }
+    },
+    {
+      // `expect(mock.method)` on vi.fn() mocks reads the method without calling it, which is
+      // exactly what the assertion needs; typescript-eslint's own advice is to use a
+      // vitest-aware version of this rule, which oxlint does not offer for it.
+      "files": ["tests/**"],
+      "rules": {
+        "typescript/unbound-method": "off"
+      }
+    }
+  ]
 }

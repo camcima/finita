@@ -72,7 +72,11 @@ describe('locks and persisted state', () => {
         initialStateName: order.getCurrentStateName(),
         mutex: new LockAdapterMutex(locks, `order:${order.id}`),
       });
-      sm.attachAfter({ notify: () => void effects++ });
+      sm.attachAfter({
+        notify: () => {
+          effects++;
+        },
+      });
       return sm;
     };
 
@@ -95,7 +99,11 @@ describe('locks and persisted state', () => {
       new StatefulStateNameDetector(),
     );
     factory.attachAfterObserver(new StatefulStatusChanger());
-    factory.attachAfterObserver({ notify: () => void effects++ });
+    factory.attachAfterObserver({
+      notify: () => {
+        effects++;
+      },
+    });
 
     const approve = async (id: string): Promise<void> => {
       const resource = `order:${id}`;
@@ -116,6 +124,6 @@ describe('locks and persisted state', () => {
     expect(table.load('o1').getCurrentStateName()).toBe('approved');
     const rejected = results.filter((r) => r.status === 'rejected');
     expect(rejected).toHaveLength(1);
-    expect((rejected[0] as PromiseRejectedResult).reason).toBeInstanceOf(WrongEventForStateError);
+    expect(rejected[0].reason).toBeInstanceOf(WrongEventForStateError);
   });
 });

@@ -49,6 +49,8 @@ describe('FinitaError across two copies of the library', () => {
 
   it('leaves serialization unchanged (the brand is not enumerable)', async () => {
     const err = new a.WrongEventForStateError('draft', 'ship');
+    // Spreading an error instance is the point: it checks what a copy carries over.
+    // oxlint-disable-next-line typescript/no-misused-spread
     expect(Object.getOwnPropertySymbols({ ...err })).toEqual([]);
     expect(JSON.parse(JSON.stringify(err))).toEqual({
       code: 'wrongEventForState',

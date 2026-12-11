@@ -156,7 +156,7 @@ describe('error messages escape names that arrive at runtime', () => {
     const sm = new Statemachine({}, p);
     sm.attachAfter(new TransitionLogger(logger));
     await sm.triggerEvent('go');
-    const [, message] = (logger.log as ReturnType<typeof vi.fn>).mock.calls[0]!;
+    const [, message] = (logger.log as ReturnType<typeof vi.fn>).mock.calls[0] as unknown[];
     expect(message).toContain('FORGED');
     expect(message).not.toMatch(UNSAFE);
   });
@@ -193,7 +193,7 @@ describe('DOT output', () => {
 
 describe("Timeout's invalid-date error", () => {
   it.each([
-    ['a null-prototype object', Object.create(null), /type object/],
+    ['a null-prototype object', Object.create(null) as unknown, /type object/],
     ['a function', () => 'token-123', /type function/],
     ['null', null, /got null/],
   ])('describes %s by kind, without throwing or copying it', (_l, value, msg) => {

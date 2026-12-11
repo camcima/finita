@@ -196,7 +196,7 @@ describe('Generics - type assignability', () => {
       .build();
     const transition: TransitionInterface<Order> = Array.from(
       process.getState('s1').getTransitions(),
-    )[0]!;
+    )[0];
     expect(transition.getConditionName()).toBe('test');
   });
 

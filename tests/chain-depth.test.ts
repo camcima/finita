@@ -35,7 +35,11 @@ describe('maxChainDepth', () => {
     });
     sm.attachAfter(new OnEnterObserver());
     let transitions = 0;
-    sm.attachAfter({ notify: () => void transitions++ });
+    sm.attachAfter({
+      notify: () => {
+        transitions++;
+      },
+    });
 
     await sm.triggerEvent('go');
     await sm.whenIdle();
@@ -58,7 +62,11 @@ describe('maxChainDepth', () => {
     });
     sm.attachAfter(new OnEnterObserver());
     let transitions = 0;
-    sm.attachAfter({ notify: () => void transitions++ });
+    sm.attachAfter({
+      notify: () => {
+        transitions++;
+      },
+    });
 
     await sm.triggerEvent('go');
     await sm.whenIdle();

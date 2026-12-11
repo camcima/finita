@@ -26,7 +26,7 @@ export class GraphValidationError extends FinitaError {
       Object.fromEntries(
         Object.entries(details).map(([key, value]) => [
           key,
-          Array.isArray(value) ? Object.freeze([...value]) : value,
+          Array.isArray(value) ? Object.freeze([...(value as unknown[])]) : value,
         ]),
       ),
     );

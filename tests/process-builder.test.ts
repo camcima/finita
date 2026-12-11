@@ -30,8 +30,8 @@ describe('ProcessBuilder', () => {
     const draft = process.getState('draft');
     const draftTransitions = Array.from(draft.getTransitions());
     expect(draftTransitions).toHaveLength(1);
-    expect(draftTransitions[0]!.getTargetState().getName()).toBe('submitted');
-    expect(draftTransitions[0]!.getEventName()).toBe('submit');
+    expect(draftTransitions[0].getTargetState().getName()).toBe('submitted');
+    expect(draftTransitions[0].getEventName()).toBe('submit');
   });
 
   it('supports automatic transitions (no event name)', () => {
@@ -41,7 +41,7 @@ describe('ProcessBuilder', () => {
       .addTransition('a', 'b', { condition: new Tautology() })
       .build();
     const a = process.getState('a');
-    const t = Array.from(a.getTransitions())[0]!;
+    const t = Array.from(a.getTransitions())[0];
     expect(t.getEventName()).toBeNull();
     expect(t.getConditionName()).toBe('Tautology');
   });
@@ -52,7 +52,7 @@ describe('ProcessBuilder', () => {
       .addState('b')
       .addTransition('a', 'b', { event: 'go', weight: 5 })
       .build();
-    const t = Array.from(process.getState('a').getTransitions())[0]!;
+    const t = Array.from(process.getState('a').getTransitions())[0];
     expect(t.getWeight()).toBe(5);
   });
 
@@ -249,9 +249,9 @@ describe('ProcessBuilder', () => {
       .addTransition('a', 'b', { event: 'go' })
       .addTransition('b', 'c', { event: 'next' })
       .build();
-    const tA = Array.from(process.getState('a').getTransitions())[0]!;
+    const tA = Array.from(process.getState('a').getTransitions())[0];
     expect(tA.getTargetState()).toBe(process.getState('b'));
-    const tB = Array.from(process.getState('b').getTransitions())[0]!;
+    const tB = Array.from(process.getState('b').getTransitions())[0];
     expect(tB.getTargetState()).toBe(process.getState('c'));
   });
 
@@ -262,9 +262,9 @@ describe('ProcessBuilder', () => {
       .addTransition('a', 'b', { event: 'go' })
       .addTransition('b', 'a', { event: 'back' })
       .build();
-    const tA = Array.from(process.getState('a').getTransitions())[0]!;
+    const tA = Array.from(process.getState('a').getTransitions())[0];
     expect(tA.getTargetState()).toBe(process.getState('b'));
-    const tB = Array.from(process.getState('b').getTransitions())[0]!;
+    const tB = Array.from(process.getState('b').getTransitions())[0];
     expect(tB.getTargetState()).toBe(process.getState('a'));
   });
 
@@ -273,7 +273,7 @@ describe('ProcessBuilder', () => {
       .addState('a', { initial: true })
       .addTransition('a', 'a', { event: 'stay' })
       .build();
-    const t = Array.from(process.getState('a').getTransitions())[0]!;
+    const t = Array.from(process.getState('a').getTransitions())[0];
     expect(t.getTargetState()).toBe(process.getState('a'));
   });
 
@@ -294,7 +294,7 @@ describe('ProcessBuilder', () => {
       .addState('b')
       .addTransition('a', 'b', { event: 'go' })
       .build();
-    const t = Array.from(process.getState('a').getTransitions())[0]! as unknown as {
+    const t = Array.from(process.getState('a').getTransitions())[0] as unknown as {
       setWeight?: unknown;
     };
     expect(t.setWeight).toBeUndefined();

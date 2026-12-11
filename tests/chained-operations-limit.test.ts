@@ -40,9 +40,7 @@ describe('maxChainedOperations', () => {
     // The caller's transition plus at most 50 chained ones.
     expect(counter.n).toBeLessThanOrEqual(51);
     expect(counter.n).toBeGreaterThan(40);
-    const err = errors.find((e) => e instanceof ChainedOperationsExceededError) as
-      | ChainedOperationsExceededError
-      | undefined;
+    const err = errors.find((e) => e instanceof ChainedOperationsExceededError);
     expect(err).toBeInstanceOf(FinitaError);
     expect(err?.code).toBe('chainedOperationsExceeded');
     expect(err?.operationLimit).toBe(50);

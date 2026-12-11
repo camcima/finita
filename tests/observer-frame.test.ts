@@ -3,7 +3,6 @@ import { ProcessBuilder, Statemachine, OnEnterObserver } from '../src/index.js';
 import type {
   AfterTransitionObserver,
   BeforeTransitionObserver,
-  EnqueueContext,
   TransitionFrame,
   ProposedTransitionFrame,
 } from '../src/index.js';
@@ -165,8 +164,8 @@ describe('Observer frames and ordering (closes #2, #4)', () => {
     expect(calls).toEqual(['o1', 'o2', 'o3']);
     expect(caught).toBeInstanceOf(AggregateError);
     expect((caught as AggregateError).errors).toHaveLength(2);
-    expect((caught as AggregateError).errors[0]!.message).toBe('e1');
-    expect((caught as AggregateError).errors[1]!.message).toBe('e3');
+    expect(((caught as AggregateError).errors[0] as Error).message).toBe('e1');
+    expect(((caught as AggregateError).errors[1] as Error).message).toBe('e3');
   });
 
   it('single after-observer throw rethrown directly (not wrapped)', async () => {
@@ -316,8 +315,3 @@ describe('Observer frames and ordering (closes #2, #4)', () => {
     expect(Array.from(sm.getBeforeObservers())).toEqual([o2]);
   });
 });
-
-// Suppress unused import warnings.
-void (undefined as unknown as AfterTransitionObserver);
-void (undefined as unknown as BeforeTransitionObserver);
-void (undefined as unknown as EnqueueContext);

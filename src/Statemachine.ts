@@ -296,7 +296,7 @@ export class Statemachine<TSubject = unknown> implements StatemachineInterface<T
       // Passed by reference, not copied: event commands and the caller may
       // use it as a shared channel. Guards read it when the op RUNS, so a
       // caller must not mutate or reuse a Map while its op is queued.
-      context: context ?? new Map(),
+      context: context ?? new Map<string, unknown>(),
       ...chain,
       resolve,
       reject,
@@ -551,6 +551,7 @@ export class Statemachine<TSubject = unknown> implements StatemachineInterface<T
       // moment the first observer's update() yields. Iterate a snapshot so an
       // observer that detaches during dispatch can't shift the live set.
       const invokeArgs: readonly unknown[] = [this.subject, context];
+      // oxlint-disable-next-line unicorn/no-useless-spread -- deliberate snapshot (see above)
       for (const observer of [...userEvent.getObservers()]) {
         await this.guardSync(() => observer.update(userEvent, invokeArgs));
       }
@@ -600,6 +601,7 @@ export class Statemachine<TSubject = unknown> implements StatemachineInterface<T
         // Before phase — first observer to throw aborts. Iterate a snapshot
         // so observers that detach (themselves or others) during notify
         // can't shift the live array under the iterator.
+        // oxlint-disable-next-line unicorn/no-useless-spread -- deliberate snapshot (see above)
         for (const observer of [...this.beforeObservers]) {
           await this.guardSync(() => observer.notify(frame));
         }
@@ -661,6 +663,8 @@ export class Statemachine<TSubject = unknown> implements StatemachineInterface<T
         };
 
         const errors: unknown[] = [];
+        // Snapshot, as for the before observers: an observer may detach during dispatch.
+        // oxlint-disable-next-line unicorn/no-useless-spread -- deliberate snapshot
         for (const observer of [...this.afterObservers]) {
           try {
             await this.guardSync(() => observer.notify(frame, enqueueCtx));
@@ -692,6 +696,8 @@ export class Statemachine<TSubject = unknown> implements StatemachineInterface<T
           }
         }
         if (failure !== null) {
+          // Observers may throw any value; it is rethrown as-is (an AggregateError for several).
+          // oxlint-disable-next-line typescript/only-throw-error
           throw failure;
         }
       }

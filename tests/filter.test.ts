@@ -22,7 +22,7 @@ describe('ActiveTransitionFilter', () => {
     const s1 = process.getState('s1');
     const [t1, t2] = Array.from(s1.getTransitions());
     const event = new Event('go');
-    const result = await ActiveTransitionFilter.filter([t1!, t2!], {}, new Map(), event);
+    const result = await ActiveTransitionFilter.filter([t1, t2], {}, new Map(), event);
     expect(result).toEqual([t1]);
   });
 
@@ -35,7 +35,7 @@ describe('ActiveTransitionFilter', () => {
       .build();
     const s1 = process.getState('s1');
     const [t1, t2] = Array.from(s1.getTransitions());
-    const result = await ActiveTransitionFilter.filter([t1!, t2!], {}, new Map());
+    const result = await ActiveTransitionFilter.filter([t1, t2], {}, new Map());
     expect(result).toEqual([t1]);
   });
 });
@@ -96,7 +96,7 @@ describe('FilterTransitionByEvent', () => {
       .build();
     const s1 = process.getState('s1');
     const [t1, t2, t3] = Array.from(s1.getTransitions());
-    const result = Array.from(FilterTransitionByEvent.filter([t1!, t2!, t3!], 'go'));
+    const result = Array.from(FilterTransitionByEvent.filter([t1, t2, t3], 'go'));
     expect(result).toEqual([t1]);
   });
 });

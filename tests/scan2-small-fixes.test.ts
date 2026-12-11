@@ -20,9 +20,9 @@ describe('GraphBuilder edge metadata', () => {
     p.getState('a').getEvent('go').setMetadataValue('color', 'red');
     const gb = new GraphBuilder();
     gb.addStates(p.getStates());
-    const md = gb.getGraph().edges[0]!.metadata;
+    const md = gb.getGraph().edges[0].metadata;
     expect(Object.getPrototypeOf(md)).toBe(Object.prototype);
-    expect((md as Record<string, unknown>).polluted).toBeUndefined();
+    expect(md.polluted).toBeUndefined();
     expect(Object.prototype.hasOwnProperty.call(md, '__proto__')).toBe(true);
     expect(md.color).toBe('red');
   });
@@ -69,7 +69,7 @@ describe('FilterStateByTransition', () => {
       .build();
     const real = p.getState('a');
     const [go] = Array.from(real.getTransitions());
-    const emptyEvent = Object.create(go!, {
+    const emptyEvent = Object.create(go, {
       getEventName: { value: () => '' },
     }) as TransitionInterface;
     const state = Object.create(real, {

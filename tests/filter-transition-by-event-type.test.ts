@@ -26,6 +26,6 @@ describe('FilterTransitionByEvent event name type', () => {
   it('never returns automatic transitions for a string name', () => {
     const result = Array.from(FilterTransitionByEvent.filter(transitions(), 'go'));
     expect(result).toHaveLength(1);
-    expect(result[0]!.getEventName()).toBe('go');
+    expect(result[0].getEventName()).toBe('go');
   });
 });
