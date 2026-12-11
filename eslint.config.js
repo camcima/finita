@@ -15,7 +15,14 @@ export default tseslint.config(
     },
   },
   {
-    // The release scripts and config are plain .mjs copied from lib-standards.
-    ignores: ["dist/", "node_modules/", "**/*.mjs"],
+    // Byte-copied from lib-standards (same list as .prettierignore).
+    ignores: [
+      "dist/",
+      "node_modules/",
+      "scripts/lib/",
+      "scripts/release-guard.mjs",
+      "scripts/release-notes.mjs",
+      "scripts/verify-pack.mjs",
+    ],
   },
 );
