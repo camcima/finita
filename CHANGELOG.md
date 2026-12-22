@@ -1,5 +1,36 @@
 # Changelog
 
+## [5.2.0](https://github.com/camcima/finita/compare/v5.1.0...v5.2.0) (2026-12-22)
+
+Fixes from an architecture review of 5.1.0 ([#112](https://github.com/camcima/finita/pull/112)).
+
+If you copied the Redis or PostgreSQL lock adapter from the docs, update your copy: the old examples could leave a lock held after a failed acquire. See [the mutex guide](https://github.com/camcima/finita/blob/main/docs/mutex.md).
+
+### Behavior changes
+
+No API is removed, but these can surface in code that relied on the old behavior:
+
+* an operation rejects with `LockCanNotBeReleasedError` if its lock was released or lost while it ran, including a lock you hold manually; transitions it already committed are not rolled back ([691dd96](https://github.com/camcima/finita/commit/691dd961a918d4bac0800f370f112f699a0b2499))
+* `ProcessBuilder` rejects invalid process names with the new `invalidProcessName` code: empty, padded with whitespace, or containing control characters or line breaks ([691dd96](https://github.com/camcima/finita/commit/691dd961a918d4bac0800f370f112f699a0b2499))
+* `triggerEvent()`, `checkTransitions()` and `enqueue()` reject a context that is not a `Map`, and `enqueue()` rejects a non-string event name, before anything runs ([691dd96](https://github.com/camcima/finita/commit/691dd961a918d4bac0800f370f112f699a0b2499))
+* `addAnd()` and `addOr()` throw on a condition that is already part of a built process ([691dd96](https://github.com/camcima/finita/commit/691dd961a918d4bac0800f370f112f699a0b2499))
+* error messages escape bidirectional control characters in names ([691dd96](https://github.com/camcima/finita/commit/691dd961a918d4bac0800f370f112f699a0b2499))
+
+### Features
+
+* add the opt-in `strictSelfTransitions` build option, which rejects automatic self-transitions with the new `automaticSelfTransition` code ([691dd96](https://github.com/camcima/finita/commit/691dd961a918d4bac0800f370f112f699a0b2499))
+
+### Bug Fixes
+
+* keep a lock taken with `acquireLock()` while an operation is running; the operation used to release it when it ended ([691dd96](https://github.com/camcima/finita/commit/691dd961a918d4bac0800f370f112f699a0b2499))
+* escape Mermaid syntax in names, so a name can no longer inject transitions, change the diagram's configuration or break parsing; ordinary labels are unchanged ([691dd96](https://github.com/camcima/finita/commit/691dd961a918d4bac0800f370f112f699a0b2499))
+* re-check condition names in `build()`, so a composite extended after `addTransition()` cannot carry an invalid name into the process ([691dd96](https://github.com/camcima/finita/commit/691dd961a918d4bac0800f370f112f699a0b2499))
+
+### Documentation
+
+* correct the Redis and PostgreSQL lock adapter examples, and require in the `LockAdapterInterface` contract that a throwing `acquireLock()` does not leave the lock held ([691dd96](https://github.com/camcima/finita/commit/691dd961a918d4bac0800f370f112f699a0b2499))
+* explain that a machine must be discarded and reloaded after a failed persist ([691dd96](https://github.com/camcima/finita/commit/691dd961a918d4bac0800f370f112f699a0b2499))
+
 ## [5.1.0](https://github.com/camcima/finita/compare/v5.0.0...v5.1.0) (2026-12-04)
 
 Remediation of the second deepsec scan, run on 5.0.0 ([#100](https://github.com/camcima/finita/pull/100), [#102](https://github.com/camcima/finita/pull/102)), plus CI hardening ([#101](https://github.com/camcima/finita/pull/101)).
