@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { LockAdapterMutex, ProcessBuilder, Statemachine } from '../src/index.js';
-import type { LockAdapterInterface, StatemachineOptions } from '../src/index.js';
+import type { LockAdapterInterface, MutexInterface, StatemachineOptions } from '../src/index.js';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -120,7 +120,45 @@ describe('manual acquireLock() overlapping an operation', () => {
   });
 });
 
+describe('manual acquireLock() that does not get the lock', () => {
+  it('returns false and leaves later operations to release their own lock', async () => {
+    const { sm, held } = setup();
+    held.add('r'); // another machine has it
+
+    expect(await sm.acquireLock()).toBe(false);
+    expect(sm.isLockAcquired()).toBe(false);
+
+    held.delete('r');
+    await sm.triggerEvent('go');
+    expect(held.has('r')).toBe(false);
+  });
+});
+
 describe('lock released while an operation runs', () => {
+  it('does not fail a finished operation when the mutex cannot report ownership', async () => {
+    let probeFails = false;
+    const mutex: MutexInterface = {
+      acquireLock: () => Promise.resolve(true),
+      releaseLock: () => Promise.resolve(true),
+      isAcquired: () => {
+        if (probeFails) throw new Error('probe failed');
+        return true;
+      },
+      isLocked: () => true,
+    };
+    const { sm } = setup({ mutex, autoreleaseLock: false });
+    const { inside, finish } = pauseInAfterPhase(sm);
+    const op = sm.triggerEvent('go');
+    await inside;
+
+    probeFails = true;
+    finish();
+
+    await op;
+    expect(sm.getCurrentState().getName()).toBe('b');
+    await expect(sm.triggerEvent('go')).rejects.toThrow('probe failed');
+  });
+
   it('rejects an operation that ran under a manually held lock', async () => {
     const { sm } = setup({ autoreleaseLock: false });
     await sm.acquireLock();
