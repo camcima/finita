@@ -90,6 +90,13 @@ Install gitleaks if you can; CI scanning does not replace catching a secret befo
 Repo-specific lint settings go in `.oxlintrc.json`: turn a rule off only as narrowly as possible,
 with the reason in a comment. Format ignores go in `.prettierignore`.
 
+## TypeScript versions
+
+Two TypeScript versions are installed. `tsc` is TypeScript 7 (the `@typescript/native` alias), so type
+checks use it. The `typescript` package is an alias of Microsoft's `@typescript/typescript6`, because
+tsup generates the `.d.ts` files through the compiler API, which TypeScript 7 does not ship. Go back to a
+single `typescript` dependency once tsup supports TypeScript 7.
+
 ## Conventional Commits
 
 Commit messages and **pull request titles** must follow
