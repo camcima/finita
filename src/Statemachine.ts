@@ -26,7 +26,27 @@ import { QueueLimitExceededError } from './error/QueueLimitExceededError.js';
 import { ChainDepthExceededError } from './error/ChainDepthExceededError.js';
 import { ChainedOperationsExceededError } from './error/ChainedOperationsExceededError.js';
 import { ChainedOperationDiscardedError } from './error/ChainedOperationDiscardedError.js';
-import { isPromiseLike, formatName } from './util/index.js';
+import { isMap, isPromiseLike, formatName } from './util/index.js';
+
+/**
+ * The queue uses a null event name for checkTransitions(), so a non-string
+ * from an untyped caller (null from a JSON body) must not slip through and
+ * run the automatic transitions instead.
+ */
+function assertEventName(name: unknown, operation: string): void {
+  if (typeof name !== 'string') {
+    throw new TypeError(
+      `${operation} expects an event name string; got ${name === null ? 'null' : typeof name}`,
+    );
+  }
+}
+
+/** Checked before queuing: event commands would otherwise run before the bad context is noticed. */
+function assertContext(context: unknown, operation: string): void {
+  if (context != null && !isMap(context)) {
+    throw new TypeError(`${operation} expects context to be a Map`);
+  }
+}
 
 export class Statemachine<TSubject = unknown> implements StatemachineInterface<TSubject> {
   private readonly subject: TSubject;
@@ -51,6 +71,12 @@ export class Statemachine<TSubject = unknown> implements StatemachineInterface<T
   private inSyncCallback = false;
   /** Set when releasing a held lock fails; see LockOwnershipUncertainError. */
   private ownershipUncertainty: { err: unknown } | null = null;
+  /** True while the running operation holds a lock that it took and will release. */
+  private operationHoldsLock = false;
+  /** True from a successful manual acquireLock() until releaseLock(). */
+  private manualHold = false;
+  /** How many releases of a held lock have started; a change during an operation means it lost the lock. */
+  private heldReleases = 0;
   /** In-flight release shared by overlapping releaseMutex() calls. */
   private pendingRelease: Promise<{ err: unknown } | null> | null = null;
 
@@ -160,8 +186,30 @@ export class Statemachine<TSubject = unknown> implements StatemachineInterface<T
 
   // --- public locking ---
 
+  /**
+   * Acquires the mutex and keeps it until releaseLock(). When an operation is
+   * running on a lock it took itself, that lock is taken over: the operation
+   * no longer releases it when it ends.
+   */
   async acquireLock(): Promise<boolean> {
-    return this.mutex.acquireLock();
+    while (true) {
+      if (this.pendingRelease) await this.pendingRelease;
+      if (this.operationHoldsLock && this.mutexIsAcquired()) {
+        this.manualHold = true;
+        return true;
+      }
+      const releasesBefore = this.heldReleases;
+      if (!(await this.mutex.acquireLock())) return false;
+      // The mutex may have shared this acquire with an operation that has
+      // since ended and released the lock again; then it must be retaken.
+      if (
+        this.heldReleases === releasesBefore ||
+        (!this.pendingRelease && this.mutexIsAcquired())
+      ) {
+        this.manualHold = true;
+        return true;
+      }
+    }
   }
 
   /**
@@ -173,8 +221,16 @@ export class Statemachine<TSubject = unknown> implements StatemachineInterface<T
    *
    * A failed release of a held lock makes every later operation reject with
    * LockOwnershipUncertainError; a successful call here is how to recover.
+   *
+   * If acquireLock() took over the lock of an operation that is still running,
+   * the lock is handed back to that operation, which releases it when it ends.
+   * Any other release during an operation frees the lock at once, and the
+   * operation then rejects, because part of it ran without the lock.
    */
   async releaseLock(): Promise<void> {
+    const handBack = this.manualHold && this.operationHoldsLock;
+    this.manualHold = false;
+    if (handBack) return;
     await this.releaseMutex();
   }
 
@@ -213,14 +269,8 @@ export class Statemachine<TSubject = unknown> implements StatemachineInterface<T
 
   triggerEvent(name: string, context?: Map<string, unknown>): Promise<void> {
     return new Promise<void>((resolve, reject) => {
-      // The queue uses a null event name for checkTransitions(), so a
-      // non-string from an untyped caller (null from a JSON body) must not
-      // slip through and run the automatic transitions instead.
-      if (typeof name !== 'string') {
-        throw new TypeError(
-          `triggerEvent() expects an event name string; got ${name === null ? 'null' : typeof name}`,
-        );
-      }
+      assertEventName(name, 'triggerEvent()');
+      assertContext(context, 'triggerEvent()');
       this.assertNotReentrant(`triggerEvent(${formatName(name)})`);
       this.enqueueOperation(name, context, resolve, reject, { chainDepth: 0 });
     });
@@ -228,6 +278,7 @@ export class Statemachine<TSubject = unknown> implements StatemachineInterface<T
 
   checkTransitions(context?: Map<string, unknown>): Promise<void> {
     return new Promise<void>((resolve, reject) => {
+      assertContext(context, 'checkTransitions()');
       this.assertNotReentrant('checkTransitions()');
       this.enqueueOperation(null, context, resolve, reject, { chainDepth: 0 });
     });
@@ -383,6 +434,8 @@ export class Statemachine<TSubject = unknown> implements StatemachineInterface<T
     // calling setAutoreleaseLock() mid-operation must not strand the lock
     // the engine took. The new setting applies from the next operation.
     let releaseAfter = false;
+    /** heldReleases once this operation has the lock; null until then. */
+    let releasesAtStart: number | null = null;
     let failure: { err: unknown } | null = null;
     try {
       if (!this.mutexIsAcquired()) {
@@ -391,7 +444,9 @@ export class Statemachine<TSubject = unknown> implements StatemachineInterface<T
         }
         acquiredHere = true;
         releaseAfter = this.autoreleaseLock;
+        this.operationHoldsLock = releaseAfter;
       }
+      releasesAtStart = this.heldReleases;
 
       const event = op.eventName !== null ? this.resolveEvent(op.eventName) : null;
 
@@ -403,7 +458,11 @@ export class Statemachine<TSubject = unknown> implements StatemachineInterface<T
       // reports it is no longer held: that means it was released or lost
       // (an expired lease) while the operation ran, so part of it ran
       // without exclusion, and the caller must hear about it.
-      if (acquiredHere && releaseAfter) {
+      // The exception is a manual acquireLock() that took the lock over.
+      const releasing = acquiredHere && releaseAfter && !this.manualHold;
+      const lostLock = releasesAtStart !== null && this.lostLockSince(releasesAtStart, releasing);
+      this.operationHoldsLock = false;
+      if (releasing) {
         const releaseFailure = await this.releaseMutex();
         // A release failure must not mask an operation error, but when the
         // operation succeeded the caller must learn the lock may still be
@@ -411,11 +470,34 @@ export class Statemachine<TSubject = unknown> implements StatemachineInterface<T
         // (and never releases) the stuck lock.
         if (releaseFailure && !failure) failure = releaseFailure;
       }
+      if (lostLock && !failure) {
+        failure = {
+          err: new LockCanNotBeReleasedError(
+            'The lock was released or lost while the operation was running, so part of it ran without the lock. Transitions it committed are NOT rolled back.',
+          ),
+        };
+      }
     }
     if (failure) {
       op.reject(failure.err);
     } else {
       op.resolve();
+    }
+  }
+
+  /**
+   * Whether the lock an operation ran under went away before it ended. The
+   * counter also catches a lock that was released and taken again. The mutex
+   * itself is only asked when the operation is not about to release the lock:
+   * otherwise the release reports a lost lock.
+   */
+  private lostLockSince(releasesAtStart: number, releasing: boolean): boolean {
+    if (this.heldReleases !== releasesAtStart) return true;
+    if (releasing) return false;
+    try {
+      return !this.mutexIsAcquired();
+    } catch {
+      return false; // cannot tell; the next operation rejects on the same error
     }
   }
 
@@ -467,6 +549,10 @@ export class Statemachine<TSubject = unknown> implements StatemachineInterface<T
       held = this.mutexIsAcquired();
     } catch (err) {
       probeFailure = { err };
+    }
+    if (held) {
+      this.heldReleases++;
+      this.operationHoldsLock = false;
     }
     let failure: { err: unknown } | null = null;
     try {
@@ -626,6 +712,8 @@ export class Statemachine<TSubject = unknown> implements StatemachineInterface<T
         };
         const enqueueCtx: EnqueueContext = {
           enqueue: (chainedEventName, chainedCtx, ifStateName, options) => {
+            assertEventName(chainedEventName, 'enqueue()');
+            assertContext(chainedCtx, 'enqueue()');
             // One budget per caller-started operation, shared by every op
             // chained from it (created by the first enqueue of the chain).
             const budget = (op.chainBudget ??= { enqueued: 0 });

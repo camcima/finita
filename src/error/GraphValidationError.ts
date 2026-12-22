@@ -5,11 +5,13 @@ export type GraphValidationCode =
   | 'unknownSource'
   | 'missingInitialState'
   | 'multipleInitialStates'
+  | 'invalidProcessName'
   | 'invalidStateName'
   | 'invalidEventName'
   | 'invalidConditionName'
   | 'invalidTransitionWeight'
-  | 'orphanState';
+  | 'orphanState'
+  | 'automaticSelfTransition';
 
 export class GraphValidationError extends FinitaError {
   readonly code: GraphValidationCode;

@@ -95,6 +95,6 @@ describe('Mermaid line-terminator injection', () => {
 
   it('escapes # so a literal entity in a name is not decoded', () => {
     const p = new ProcessBuilder('p').addState('a#quot;b', { initial: true }).build();
-    expect(mermaidOf(p.getState('a#quot;b'))).toContain('"a#35;quot;b"');
+    expect(mermaidOf(p.getState('a#quot;b'))).toContain('"a#35;quot#59;b"');
   });
 });

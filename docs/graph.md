@@ -102,7 +102,7 @@ const graph = builder.getGraph();
 
 ### Duplicate Prevention
 
-Adding the same state twice (by name) does not create duplicate nodes. Transitions are always added.
+Adding the same state twice (by name) does not create duplicate nodes or edges.
 
 ---
 
@@ -209,7 +209,7 @@ const mermaid = builder.toMermaid({ direction: 'TB' });
 
 Multiline edge labels (event, condition, weight) are joined with `/` for single-line display.
 
-Mermaid source is line-oriented, so every line break inside a state, event, condition or command name — `\n`, `\r`, `\u2028`, `\u2029` — is folded to `/` as well, in node and edge labels alike. A name therefore cannot end its statement and inject Mermaid of its own. `\`, `"` and `#` are written as the Mermaid entity codes `#92;`, `#quot;` and `#35;`.
+Mermaid source is line-oriented, so every line break inside a state, event, condition or command name — `\n`, `\r`, `\u2028`, `\u2029` — is folded to `/` as well, in node and edge labels alike. A name therefore cannot end its statement and inject Mermaid of its own. `\`, `"` and `#` are written as the Mermaid entity codes `#92;`, `#quot;` and `#35;`. So are `;` (`#59;`), which also ends a statement, `%` (`#37;`), which can start a configuration directive, and consecutive colons (`#58;#58;`), which Mermaid cannot parse in a label.
 
 Example output:
 
