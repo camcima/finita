@@ -56,15 +56,17 @@ function toMermaidId(name: string): string {
  * Mermaid source is line-oriented, so every line terminator (including the
  * \r, \u2028 and \u2029 that JavaScript treats as one) is folded to " / "
  * — otherwise a name could end the statement and inject arbitrary Mermaid.
- * `#` is escaped first so the entity mapping stays injective: a name that
+ * `#` is escaped too so the entity mapping stays injective: a name that
  * literally contains "#quot;" must not render as a quote.
+ *
+ * `;` also ends a statement, `%%{` starts a directive that changes the
+ * diagram's configuration, and `::` is a parse error in a label. A single
+ * `:` is harmless and stays as written, so ordinary labels remain readable.
  */
 function escapeMermaidLabel(str: string): string {
   return str
     .replace(/\r\n|[\r\n\u2028\u2029]/g, ' / ')
-    .replace(/#/g, '#35;')
-    .replace(/\\/g, '#92;')
-    .replace(/"/g, '#quot;');
+    .replace(/[#\\";%]|:(?=:)|(?<=:):/g, (ch) => (ch === '"' ? '#quot;' : `#${ch.charCodeAt(0)};`));
 }
 
 export type GraphDirection = 'TB' | 'BT' | 'LR' | 'RL';

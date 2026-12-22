@@ -271,16 +271,18 @@ Thrown by `ProcessBuilder.build()` when the declared graph has a structural prob
 
 ### `GraphValidationCode` values
 
-| Code                    | When                                                                                |
-| ----------------------- | ----------------------------------------------------------------------------------- |
-| `missingInitialState`   | No state was declared with `{ initial: true }`                                      |
-| `multipleInitialStates` | More than one state declared with `{ initial: true }`                               |
-| `unknownTarget`         | A transition's `toState` name was never passed to `addState`                        |
-| `unknownSource`         | A transition's `fromState` name was never passed to `addState`                      |
-| `invalidStateName`      | `addState` was called with a name that breaks the [name rules](core.md#name-rules)  |
-| `invalidEventName`      | `addTransition` was called with an event name that breaks the name rules            |
-| `invalidConditionName`  | `addTransition` was called with a condition whose `getName()` breaks the name rules |
-| `orphanState`           | Unreachable state found (only when `strictOrphans: true`)                           |
+| Code                      | When                                                                                           |
+| ------------------------- | ---------------------------------------------------------------------------------------------- |
+| `missingInitialState`     | No state was declared with `{ initial: true }`                                                 |
+| `multipleInitialStates`   | More than one state declared with `{ initial: true }`                                          |
+| `unknownTarget`           | A transition's `toState` name was never passed to `addState`                                   |
+| `unknownSource`           | A transition's `fromState` name was never passed to `addState`                                 |
+| `invalidProcessName`      | `new ProcessBuilder` was called with a name that breaks the [name rules](core.md#name-rules)   |
+| `automaticSelfTransition` | An automatic transition leads from a state to itself (only with `strictSelfTransitions: true`) |
+| `invalidStateName`        | `addState` was called with a name that breaks the [name rules](core.md#name-rules)             |
+| `invalidEventName`        | `addTransition` was called with an event name that breaks the name rules                       |
+| `invalidConditionName`    | `addTransition` was called with a condition whose `getName()` breaks the name rules            |
+| `orphanState`             | Unreachable state found (only when `strictOrphans: true`)                                      |
 
 ### Example
 
