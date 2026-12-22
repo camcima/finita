@@ -1,0 +1,30 @@
+package.json
+  s_d2c096b4be754b::t_25c2ba8a0c731c 3
+CHANGELOG.md
+  s_d2c096b4be754b::t_f66af3bf279482 3-4,19,30,33
+  s_95c0ec98d51960::t_960e1acb80a345 5-18,20-29,31-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d0010d2714429f1753015740140ac188060e2ca6",
+  "prompts": {},
+  "sessions": {
+    "s_95c0ec98d51960": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0a492d5f-fa20-41d0-8385-93cd3a098a54",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": null
+    },
+    "s_d2c096b4be754b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9095c9f0-ddae-4a89-8dd0-055604a8a294",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Carlos Cima <camcima@users.noreply.github.com>"
+    }
+  }
+}
