@@ -1,12 +1,14 @@
 import type { ConditionInterface } from '../interfaces/ConditionInterface.js';
 import type { MaybePromise } from '../MaybePromise.js';
-import { isPromiseLike } from '../util/index.js';
+import { formatName, isPromiseLike } from '../util/index.js';
+import { SEAL_CONDITION, sealCondition } from '../internal/SealCondition.js';
 
 export abstract class CompositeCondition<
   TSubject = unknown,
 > implements ConditionInterface<TSubject> {
   protected readonly conditions: ConditionInterface<TSubject>[] = [];
   private readonly joinWord: string;
+  private sealed = false;
 
   constructor(joinWord: string, condition: ConditionInterface<TSubject>) {
     this.joinWord = joinWord;
@@ -14,8 +16,19 @@ export abstract class CompositeCondition<
   }
 
   protected addCondition(condition: ConditionInterface<TSubject>): this {
+    if (this.sealed) {
+      throw new Error(
+        `Cannot extend condition ${formatName(this.getName())}: it is already part of a built process, which every machine using that process shares. Compose the condition before calling build().`,
+      );
+    }
     this.conditions.push(condition);
     return this;
+  }
+
+  /** Internal: called by ProcessBuilder.build(). */
+  [SEAL_CONDITION](): void {
+    this.sealed = true;
+    for (const condition of this.conditions) sealCondition(condition);
   }
 
   getName(): string {

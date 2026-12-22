@@ -9,6 +9,7 @@ import { DuplicateStateError } from './error/DuplicateStateError.js';
 import { ProcessFinalizedError } from './error/ProcessFinalizedError.js';
 import { GraphValidationError } from './error/GraphValidationError.js';
 import { DuplicateTransitionError } from './error/DuplicateTransitionError.js';
+import { sealCondition } from './internal/SealCondition.js';
 import { formatName } from './util/index.js';
 
 interface StateSpec {
@@ -42,6 +43,14 @@ export interface BuildOptions {
    * When false (default), orphan states are silently allowed.
    */
   strictOrphans?: boolean;
+  /**
+   * When true, an automatic (eventless) transition from a state to itself
+   * causes GraphValidationError. Selecting one changes nothing and runs no
+   * observers, but the engine then evaluates the state again, so a guard that
+   * stays true always ends in AutomaticTransitionCycleError.
+   * When false (default), such transitions are allowed.
+   */
+  strictSelfTransitions?: boolean;
 }
 
 /** C0 controls, DEL, C1 controls (incl. NEL), and the Unicode line/paragraph separators. */
@@ -55,6 +64,12 @@ export class ProcessBuilder<TSubject = unknown> {
   private built = false;
 
   constructor(processName: string) {
+    this.validateName(
+      'invalidProcessName',
+      processName,
+      `new ProcessBuilder(${formatName(processName)})`,
+      { processName },
+    );
     this.processName = processName;
   }
 
@@ -95,13 +110,7 @@ export class ProcessBuilder<TSubject = unknown> {
       eventName = options.event;
     }
     if (options.condition) {
-      const conditionName = options.condition.getName();
-      this.validateName(
-        'invalidConditionName',
-        conditionName,
-        `addTransition called with an invalid condition name from ${formatName(fromState)} to ${formatName(toState)}`,
-        { fromState, toState, conditionName },
-      );
+      this.validateConditionName(options.condition, fromState, toState);
     }
     const weight = options.weight ?? 1;
     if (!Number.isFinite(weight)) {
@@ -129,6 +138,13 @@ export class ProcessBuilder<TSubject = unknown> {
     this.validateInitialState();
     this.validateTransitionEndpoints();
     this.validateNoConflictingDuplicates();
+    // Again: a composite may have been extended since addTransition().
+    for (const t of this.transitionSpecs) {
+      if (t.condition) this.validateConditionName(t.condition, t.fromState, t.toState);
+    }
+    if (options.strictSelfTransitions) {
+      this.validateNoAutomaticSelfTransitions();
+    }
 
     const initialName = this.findInitialStateName();
     const eventNamesByState = this.collectEventNamesByState();
@@ -143,6 +159,9 @@ export class ProcessBuilder<TSubject = unknown> {
     }
 
     const initialState = finalStates.get(initialName)!;
+    for (const t of this.transitionSpecs) {
+      if (t.condition) sealCondition(t.condition);
+    }
     this.built = true;
     return new Process(
       INTERNAL_CONSTRUCTION_KEY,
@@ -161,7 +180,7 @@ export class ProcessBuilder<TSubject = unknown> {
    * where a line break can forge content and a NUL can truncate it.
    */
   private validateName(
-    code: 'invalidStateName' | 'invalidEventName' | 'invalidConditionName',
+    code: 'invalidProcessName' | 'invalidStateName' | 'invalidEventName' | 'invalidConditionName',
     raw: string,
     description: string,
     details: Record<string, unknown>,
@@ -180,6 +199,33 @@ export class ProcessBuilder<TSubject = unknown> {
         code,
         `${description}: name ${formatName(raw)} contains a control character or line break (U+${codePoint})`,
         details,
+      );
+    }
+  }
+
+  private validateConditionName(
+    condition: ConditionInterface<TSubject>,
+    fromState: string,
+    toState: string,
+  ): void {
+    const conditionName = condition.getName();
+    this.validateName(
+      'invalidConditionName',
+      conditionName,
+      `addTransition called with an invalid condition name from ${formatName(fromState)} to ${formatName(toState)}`,
+      { fromState, toState, conditionName },
+    );
+  }
+
+  private validateNoAutomaticSelfTransitions(): void {
+    const found = this.transitionSpecs.find(
+      (t) => t.eventName === null && t.fromState === t.toState,
+    );
+    if (found) {
+      throw new GraphValidationError(
+        'automaticSelfTransition',
+        `State ${formatName(found.fromState)} has an automatic transition to itself`,
+        { stateName: found.fromState },
       );
     }
   }

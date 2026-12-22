@@ -15,6 +15,11 @@ import type { MaybePromise } from '../MaybePromise.js';
  *   held lock (see docs/mutex.md).
  * - releaseLock(name) releases only a lock this adapter acquired, and
  *   returns false if it could not — never another holder's lock.
+ * - If acquireLock(name) throws, the adapter must not leave the lock held.
+ *   A lost reply can hide a lock that was in fact taken, and only the adapter
+ *   can undo it safely: nothing else knows which attempt owns the lock. The
+ *   library therefore never releases after a failed acquire (see
+ *   docs/mutex.md).
  */
 export interface LockAdapterInterface {
   acquireLock(resourceName: string): MaybePromise<boolean>;

@@ -76,7 +76,8 @@ docs/                      # Component documentation
 - **pre-commit** (in parallel): `oxlint --deny-warnings` and `oxfmt --check` on staged files, plus
   `gitleaks git --pre-commit --staged --redact` when [gitleaks](https://github.com/gitleaks/gitleaks) is installed
 - **commit-msg**: commitlint validates the message against Conventional Commits
-- **pre-push**: gitleaks over the commits being pushed (`@{u}..HEAD`), when installed
+- **pre-push**: gitleaks over the commits being pushed (`@{u}..HEAD`, or `origin/main..HEAD` for a new
+  branch), when installed
 
 Install gitleaks if you can; CI scanning does not replace catching a secret before it is pushed.
 

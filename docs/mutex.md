@@ -279,7 +279,7 @@ Two further safeguards are worth adding:
 
 ### Redis Lock Adapter
 
-An async adapter that returns `Promise<boolean>`, which satisfies `MaybePromise<boolean>`. It stores a per-adapter ownership token and releases only a lock it still owns (atomic compare-and-delete via a Lua script):
+An async adapter that returns `Promise<boolean>`, which satisfies `MaybePromise<boolean>`. Each acquisition gets its own ownership token, and only the lock carrying that token is released (atomic compare-and-delete via a Lua script):
 
 ```typescript
 import { randomUUID } from 'node:crypto';
@@ -294,18 +294,38 @@ end
 `;
 
 class RedisLockAdapter implements LockAdapterInterface {
-  private readonly token = randomUUID();
+  /** Token of each lock this adapter holds. */
+  private readonly tokens = new Map<string, string>();
 
   constructor(private client: RedisClient) {}
 
   async acquireLock(name: string): Promise<boolean> {
-    const result = await this.client.set(`lock:${name}`, this.token, 'NX');
-    return result !== null;
+    const token = randomUUID();
+    let result: string | null;
+    try {
+      result = await this.client.set(`lock:${name}`, token, 'NX');
+    } catch (err) {
+      // The reply was lost, so the lock may have been taken. The token belongs
+      // to this attempt only, so this cannot free anyone else's lock.
+      await this.compareAndDelete(name, token).catch(() => {});
+      throw err;
+    }
+    if (result === null) return false;
+    this.tokens.set(name, token);
+    return true;
   }
 
   async releaseLock(name: string): Promise<boolean> {
-    const deleted = await this.client.eval(RELEASE_SCRIPT, 1, `lock:${name}`, this.token);
-    return deleted === 1;
+    const token = this.tokens.get(name);
+    if (token === undefined) return false; // not ours to release
+    const released = await this.compareAndDelete(name, token);
+    // Kept if the call threw, so the release can be retried.
+    this.tokens.delete(name);
+    return released;
+  }
+
+  private async compareAndDelete(name: string, token: string): Promise<boolean> {
+    return (await this.client.eval(RELEASE_SCRIPT, 1, `lock:${name}`, token)) === 1;
   }
 
   async isLocked(name: string): Promise<boolean> {
@@ -319,11 +339,18 @@ class RedisLockAdapter implements LockAdapterInterface {
 > implemented safely through it: if an operation outlives the TTL, another
 > worker acquires the lock, and an unconditional `DEL` would delete _that
 > worker's_ lock, breaking mutual exclusion. The adapter above therefore
-> keeps a per-adapter token, releases only its own lock, and does **not**
+> uses a token per acquisition, releases only its own lock, and does **not**
 > set a TTL. The trade-off: if a process crashes while holding the lock, the
 > lock must be cleared by operational tooling. True leases (TTL + renewal +
 > fencing tokens) require a token-aware locking API and are planned for the
 > next major version.
+
+> **Failed acquires:** if `acquireLock()` throws, the lock may have been taken
+> with its reply lost. The library does not release it for you: with an adapter
+> shared by several machines, that could free another machine's lock. The
+> adapter has to clean up after its own attempt, as above. If the cleanup also
+> fails (Redis is still unreachable), the lock must be cleared by operational
+> tooling.
 
 ### Database Lock Adapter
 
@@ -350,16 +377,20 @@ class PostgresLockAdapter implements LockAdapterInterface {
     // Already held through this adapter: refuse instead of re-entering.
     if (this.held.has(name)) return false;
     const client = await this.pool.connect();
-    let locked = false;
+    let locked: boolean;
     try {
       const { rows } = await client.query('SELECT pg_try_advisory_lock(hashtext($1)) AS locked', [
         name,
       ]);
       locked = rows[0].locked === true;
-    } finally {
-      if (locked) this.held.set(name, client);
-      else client.release();
+    } catch (err) {
+      // The lock may have been taken with its reply lost. Destroy the
+      // connection: ending its session drops any lock it holds.
+      client.release(true);
+      throw err;
     }
+    if (locked) this.held.set(name, client);
+    else client.release();
     return locked;
   }
 
@@ -453,7 +484,7 @@ A manual `releaseLock()` of a lock the mutex does not claim to hold is still rep
 
 Overlapping releases — two manual `releaseLock()` calls, or a manual call racing an operation's automatic release — share one underlying release and its outcome, in both `Statemachine` and `LockAdapterMutex`. Without this, the second call would release again, an ownership-checked lock would refuse it (the first call already freed the lock), and the machine would be left blocked although it holds nothing.
 
-Acquires and releases never overlap. An operation that starts while a release is still in flight waits for it, then acquires the lock afresh instead of running on the lock being handed back; `LockAdapterMutex` applies the same rule to direct calls, and a release issued during an in-flight acquire waits for that acquire and then releases. The automatic release is decided when the engine acquires the lock, so `setAutoreleaseLock()` called mid-operation applies from the next operation. If the lock is no longer held when the automatic release runs — a callback released it with `sm.releaseLock()`, or a lease expired — the operation rejects with a `LockCanNotBeReleasedError` that says so, because part of the operation ran without the lock. The machine is not blocked: the next operation acquires the lock afresh.
+Acquires and releases never overlap. An operation that starts while a release is still in flight waits for it, then acquires the lock afresh instead of running on the lock being handed back; `LockAdapterMutex` applies the same rule to direct calls, and a release issued during an in-flight acquire waits for that acquire and then releases. The automatic release is decided when the engine acquires the lock, so `setAutoreleaseLock()` called mid-operation applies from the next operation. If a lock is released or lost while an operation is running on it, that operation rejects with a `LockCanNotBeReleasedError`, even if the lock was taken by hand or has been taken again since. If the lock is no longer held when the automatic release runs — a callback released it with `sm.releaseLock()`, or a lease expired — the operation rejects with a `LockCanNotBeReleasedError` that says so, because part of the operation ran without the lock. The machine is not blocked: the next operation acquires the lock afresh.
 
 A mutex whose `isAcquired()` throws during a release is assumed to hold the lock, and the release is still attempted, so the lock is not orphaned. The `isAcquired()` error is reported as above. Later operations are blocked with `LockOwnershipUncertainError` only if the release itself also fails.
 
@@ -474,3 +505,9 @@ await sm.triggerEvent('step2');
 await sm.triggerEvent('step3');
 await sm.releaseLock();
 ```
+
+Await each step, as above. If the calls overlap an operation:
+
+- `acquireLock()` during an operation that took the lock itself takes that lock over. The operation no longer releases it when it ends; you do, with `releaseLock()`.
+- `releaseLock()` while that same operation is still running hands the lock back, and the operation releases it when it ends. Until then `isLockAcquired()` stays `true`.
+- Any other `releaseLock()` during an operation frees the lock at once, and the operation rejects, because part of it ran without the lock. Transitions it committed are not rolled back.

@@ -45,12 +45,13 @@ export function nameOrString(obj: unknown): string {
 
 /**
  * Characters JSON.stringify leaves as-is but that still break or forge log
- * lines: DEL, the C1 controls (including NEL) and the Unicode line and
- * paragraph separators. Built from code points so the source file itself
+ * lines: DEL, the C1 controls (including NEL), the Unicode line and
+ * paragraph separators, and the bidirectional embedding, override and
+ * isolate controls, which reorder the text displayed around them. Built from code points so the source file itself
  * never contains them.
  */
 const LINE_UNSAFE = new RegExp(
-  `[${String.fromCharCode(0x7f)}-${String.fromCharCode(0x9f)}${String.fromCharCode(0x2028, 0x2029)}]`,
+  `[${String.fromCharCode(0x7f)}-${String.fromCharCode(0x9f)}${String.fromCharCode(0x2028, 0x2029)}${String.fromCharCode(0x202a)}-${String.fromCharCode(0x202e)}${String.fromCharCode(0x2066)}-${String.fromCharCode(0x2069)}]`,
   'g',
 );
 
@@ -66,6 +67,14 @@ export function formatName(value: unknown): string {
     LINE_UNSAFE,
     (ch) => `\\u${ch.charCodeAt(0).toString(16).padStart(4, '0')}`,
   );
+}
+
+/**
+ * True for a Map from any realm (instanceof would reject one created in a
+ * node:vm context or another window).
+ */
+export function isMap(value: unknown): value is Map<unknown, unknown> {
+  return Object.prototype.toString.call(value) === '[object Map]';
 }
 
 /**

@@ -39,7 +39,7 @@ new ProcessBuilder<TSubject = unknown>(processName: string)
 
 ### Name rules
 
-State, event and condition names must be non-empty, must not start or end with whitespace, and must not contain control characters or line breaks: C0 controls (including tab, `\n`, `\r` and NUL), DEL, C1 controls (including NEL, U+0085), U+2028 and U+2029. A name that breaks a rule throws `GraphValidationError` with code `invalidStateName`, `invalidEventName` or `invalidConditionName`. Names end up in diagrams, error messages and log lines, where a line break could forge content and a NUL could truncate it. Interior spaces, punctuation and non-ASCII letters are fine.
+Process, state, event and condition names must be non-empty, must not start or end with whitespace, and must not contain control characters or line breaks: C0 controls (including tab, `\n`, `\r` and NUL), DEL, C1 controls (including NEL, U+0085), U+2028 and U+2029. A name that breaks a rule throws `GraphValidationError` with code `invalidProcessName`, `invalidStateName`, `invalidEventName` or `invalidConditionName`. Names end up in diagrams, error messages and log lines, where a line break could forge content and a NUL could truncate it. Interior spaces, punctuation and non-ASCII letters are fine.
 
 > **Behavior change:** earlier versions accepted control characters and line breaks inside names.
 
@@ -60,9 +60,10 @@ State, event and condition names must be non-empty, must not start or end with w
 
 ### `build` options
 
-| Option          | Type      | Default | Description                                                  |
-| --------------- | --------- | ------- | ------------------------------------------------------------ |
-| `strictOrphans` | `boolean` | `false` | When `true`, unreachable states throw `GraphValidationError` |
+| Option                  | Type      | Default | Description                                                                                                           |
+| ----------------------- | --------- | ------- | --------------------------------------------------------------------------------------------------------------------- |
+| `strictOrphans`         | `boolean` | `false` | When `true`, unreachable states throw `GraphValidationError`                                                          |
+| `strictSelfTransitions` | `boolean` | `false` | When `true`, an automatic transition from a state to itself throws `GraphValidationError` (`automaticSelfTransition`) |
 
 ### Errors thrown
 
@@ -316,7 +317,7 @@ A process defines a complete workflow as a named, frozen collection of states. I
 
 A `Process` is **immutable after construction**. `Process`, every `State`, and every `Transition` are frozen (`Object.freeze`) by the builder.
 
-Freezing is shallow by design: metadata **values** and condition objects are live references, and each state's `Event` objects keep runtime-mutable observer lists (that is how `event.attach()` works). The frozen layer is the graph topology — states, transitions, names, and weights.
+Freezing is shallow by design: metadata **values** and condition objects are live references (though `addAnd()` and `addOr()` throw on a composite once a built process uses it), and each state's `Event` objects keep runtime-mutable observer lists (that is how `event.attach()` works). The frozen layer is the graph topology — states, transitions, names, and weights.
 
 ### Example
 
@@ -400,6 +401,8 @@ Every `triggerEvent(name, context?)` and `checkTransitions(context?)` call
 becomes one operation on the machine's FIFO queue. A single runner executes
 operations one at a time, so a call made while another operation runs waits
 its turn. Each operation runs these steps:
+
+> **The context must be a `Map`.** Anything else rejects with a `TypeError` before the operation is queued.
 
 > **The context Map is passed by reference, not copied.** Event commands and
 > guards receive the very Map you passed, and they read it when the operation

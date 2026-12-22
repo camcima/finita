@@ -216,6 +216,8 @@ On every state change, this observer calls `subject.setCurrentStateName()` with 
 
 `setCurrentStateName()` may be async. The observer returns its promise, so the engine awaits the write before the operation releases the lock and before `await sm.triggerEvent(...)` resolves — another worker cannot acquire the lock and read the old state while the write is in flight. A rejected write rejects the caller's promise like any after-observer error; the transition stays committed.
 
+> **After a failed write, do not retry on the same machine.** The machine is already in the new state while your database still holds the old one, so if the new state accepts the same event, triggering it again performs a _second_ step. Discard the machine, reload the subject, and build a new machine from the persisted state before retrying.
+
 ### Constructor
 
 ```typescript

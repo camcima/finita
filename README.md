@@ -188,6 +188,7 @@ src/
 
 - **CodeQL** -- static analysis for security vulnerabilities (push, PR, weekly)
 - **OSV-Scanner** -- dependency vulnerability scanning against the [OSV database](https://osv.dev/) (push, PR, weekly)
+- **Gitleaks** -- secret scanning of the full history (push, PR, weekly)
 - **Dependabot** -- automated PRs for dependency and GitHub Actions updates (weekly)
 
 ### Local (via Lefthook)
