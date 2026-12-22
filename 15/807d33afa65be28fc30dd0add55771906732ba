@@ -1,0 +1,20 @@
+tests/manual-lock-ownership.test.ts
+  s_95c0ec98d51960::t_5c869ba46384e8 3
+  s_95c0ec98d51960::t_f6559c86e9e9e4 123-136,138-161
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "15807d33afa65be28fc30dd0add55771906732ba",
+  "prompts": {},
+  "sessions": {
+    "s_95c0ec98d51960": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0a492d5f-fa20-41d0-8385-93cd3a098a54",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Carlos Cima <camcima@users.noreply.github.com>"
+    }
+  }
+}
